@@ -2,7 +2,7 @@
 
 // Integration tests against a real PostgreSQL. Run with:
 //
-//	OURPANEL_TEST_PG_DSN='postgres://op@127.0.0.1:55432/ourpanel_test?sslmode=require' \
+//	ULTRAPANEL_TEST_PG_DSN='postgres://op@127.0.0.1:55432/ultrapanel_test?sslmode=require' \
 //	  go test -tags integration ./internal/paneldb/
 //
 // The database is wiped first. On PG < 18 a stand-in uuidv7() is created.
@@ -21,9 +21,9 @@ import (
 
 func openTestDB(t *testing.T) *DB {
 	t.Helper()
-	dsn := os.Getenv("OURPANEL_TEST_PG_DSN")
+	dsn := os.Getenv("ULTRAPANEL_TEST_PG_DSN")
 	if dsn == "" {
-		t.Skip("OURPANEL_TEST_PG_DSN not set")
+		t.Skip("ULTRAPANEL_TEST_PG_DSN not set")
 	}
 	ctx := context.Background()
 	db, err := Open(ctx, dsn)

@@ -53,7 +53,7 @@ func (u *user) GetPrivateKey() crypto.PrivateKey        { return u.key }
 // New loads (or creates and registers) the ACME account.
 func New(cfg Config) (*Issuer, error) {
 	if !cfg.AcceptTOS {
-		return nil, errors.New("acme: set OURPANEL_ACME_ACCEPT_TOS=true after reading the CA's subscriber agreement")
+		return nil, errors.New("acme: set ULTRAPANEL_ACME_ACCEPT_TOS=true after reading the CA's subscriber agreement")
 	}
 	if cfg.DirectoryURL == "" {
 		cfg.DirectoryURL = LetsEncrypt

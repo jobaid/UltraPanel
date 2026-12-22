@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
 )
 
 type exitErr int
@@ -104,13 +104,13 @@ func TestBackupJob(t *testing.T) {
 		return m
 	}}
 	state := filepath.Join(t.TempDir(), "jobs.json")
-	b := &BackupRunner{Root: "/srv/tenants", WorkDir: "/var/lib/ourpanel/backup", SecretDir: "/run/ourpanel/backup", Host: "web1.example.net",
-		MySQLSocket: "/run/mysqld/mysqld.sock", MySQLUser: "ourpanel_agent", StateFile: state, Runner: run, FS: fs}
+	b := &BackupRunner{Root: "/srv/tenants", WorkDir: "/var/lib/ultrapanel/backup", SecretDir: "/run/ultrapanel/backup", Host: "web1.example.net",
+		MySQLSocket: "/run/mysqld/mysqld.sock", MySQLUser: "ultrapanel_agent", StateFile: state, Runner: run, FS: fs}
 	if err := b.Load(); err != nil {
 		t.Fatal(err)
 	}
 	// What mysqldump would leave behind.
-	fs.WriteFile("/var/lib/ourpanel/backup/100001/databases/t100001_shop.sql", []byte("-- dump"), 0o600)
+	fs.WriteFile("/var/lib/ultrapanel/backup/100001/databases/t100001_shop.sql", []byte("-- dump"), 0o600)
 	if err := b.Start(backupReq(jobA)); err != nil {
 		t.Fatal(err)
 	}
@@ -121,25 +121,25 @@ func TestBackupJob(t *testing.T) {
 	// A new repository is made; every restic call uses the job's rclone config and password file.
 	initCmd := run.took("init")
 	if initCmd == nil || !slices.Equal(initCmd[:7], []string{"restic", "-r", "rclone:dest:bucket/panel/node-1", "--password-file",
-		"/run/ourpanel/backup/" + jobA + ".pw", "-o", "rclone.args=serve restic --stdio --config /run/ourpanel/backup/" + jobA + ".conf"}) {
+		"/run/ultrapanel/backup/" + jobA + ".pw", "-o", "rclone.args=serve restic --stdio --config /run/ultrapanel/backup/" + jobA + ".conf"}) {
 		t.Fatalf("init: %q", initCmd)
 	}
-	conf := run.seen["/run/ourpanel/backup/"+jobA+".conf"]
+	conf := run.seen["/run/ultrapanel/backup/"+jobA+".conf"]
 	if !strings.HasPrefix(conf, "[dest]\ntype = s3\nprovider = Other\nendpoint = https://s3.example.com\n") || !strings.Contains(conf, "secret_access_key = SECRETKEY\n") ||
-		run.seen["/run/ourpanel/backup/"+jobA+".pw"] != "repo-password-0123456789abcdef" {
+		run.seen["/run/ultrapanel/backup/"+jobA+".pw"] != "repo-password-0123456789abcdef" {
 		t.Fatalf("job secrets: %q", run.seen)
 	}
-	if fs.Exists("/run/ourpanel/backup/"+jobA+".conf") || fs.Exists("/run/ourpanel/backup/"+jobA+".pw") {
+	if fs.Exists("/run/ultrapanel/backup/"+jobA+".conf") || fs.Exists("/run/ultrapanel/backup/"+jobA+".pw") {
 		t.Fatal("the credentials must be gone after the job")
 	}
 	dump := run.took("mysqldump")
-	if !slices.Contains(dump, "--single-transaction") || !slices.Contains(dump, "--result-file=/var/lib/ourpanel/backup/100001/databases/t100001_shop.sql") ||
+	if !slices.Contains(dump, "--single-transaction") || !slices.Contains(dump, "--result-file=/var/lib/ultrapanel/backup/100001/databases/t100001_shop.sql") ||
 		!slices.Contains(dump, "--socket=/run/mysqld/mysqld.sock") {
 		t.Fatalf("dump: %q", dump)
 	}
 	bk := run.took("backup")
 	if !slices.Contains(bk, "uid=100001") || !slices.Contains(bk, "web1.example.net") || !slices.Contains(bk, "/srv/tenants/100001") ||
-		!slices.Contains(bk, "/var/lib/ourpanel/backup/100001") {
+		!slices.Contains(bk, "/var/lib/ultrapanel/backup/100001") {
 		t.Fatalf("backup: %q", bk)
 	}
 	if !slices.Contains(bk, "/srv/tenants/100001/.local/share/containers") || !slices.Contains(bk, "/srv/tenants/100001/.cache") {
@@ -149,7 +149,7 @@ func TestBackupJob(t *testing.T) {
 	if !slices.Contains(fg, "14d") || !slices.Contains(fg, "--prune") || !slices.Contains(fg, "uid=100001") {
 		t.Fatalf("forget: %q", fg)
 	}
-	if fs.Exists("/var/lib/ourpanel/backup/100001/databases/t100001_shop.sql") {
+	if fs.Exists("/var/lib/ultrapanel/backup/100001/databases/t100001_shop.sql") {
 		t.Fatal("dumps must be removed")
 	}
 
@@ -277,8 +277,8 @@ func (r *resticRunner) at(key string) int {
 func TestRestoreJob(t *testing.T) {
 	snaps := `[{"id":"4f3c2b1a9d8e7f60","tags":["uid=100001"],"hostname":"web1.example.net"}]`
 	run := &resticRunner{out: map[string]string{"snapshots": snaps}, files: func() map[string]string { return nil }}
-	b := &BackupRunner{Root: "/srv/tenants", WorkDir: "/var/lib/ourpanel/backup", SecretDir: "/run/ourpanel/backup", Host: "web1.example.net",
-		MySQLSocket: "/run/mysqld/mysqld.sock", MySQLUser: "ourpanel_agent", StateFile: filepath.Join(t.TempDir(), "jobs.json"), Runner: run, FS: &DryFS{}}
+	b := &BackupRunner{Root: "/srv/tenants", WorkDir: "/var/lib/ultrapanel/backup", SecretDir: "/run/ultrapanel/backup", Host: "web1.example.net",
+		MySQLSocket: "/run/mysqld/mysqld.sock", MySQLUser: "ultrapanel_agent", StateFile: filepath.Join(t.TempDir(), "jobs.json"), Runner: run, FS: &DryFS{}}
 	b.Load()
 	const r1 = "0190ffff-0000-7000-8000-00000000f001"
 	stage := "/srv/tenants/.restore/" + r1
@@ -293,10 +293,10 @@ func TestRestoreJob(t *testing.T) {
 	}
 	rs := run.took("restore")
 	if !slices.Contains(rs, "--verify") || !slices.Contains(rs, stage) || !slices.Contains(rs, "/srv/tenants/100001") ||
-		!slices.Contains(rs, "/var/lib/ourpanel/backup/100001/databases/t100001_shop.sql") {
+		!slices.Contains(rs, "/var/lib/ultrapanel/backup/100001/databases/t100001_shop.sql") {
 		t.Fatalf("restore: %q", rs)
 	}
-	if g := run.took("grep"); g[len(g)-1] != stage+"/var/lib/ourpanel/backup/100001/databases/t100001_shop.sql" {
+	if g := run.took("grep"); g[len(g)-1] != stage+"/var/lib/ultrapanel/backup/100001/databases/t100001_shop.sql" {
 		t.Fatalf("dump check: %q", g)
 	}
 	cp := run.took("as:cp")
@@ -310,7 +310,7 @@ func TestRestoreJob(t *testing.T) {
 			mysql = append(mysql, a)
 		}
 	}
-	if len(mysql) != 1 || mysql[0][len(mysql[0])-1] != "DROP DATABASE IF EXISTS `t100001_shop`; source "+stage+"/var/lib/ourpanel/backup/100001/databases/t100001_shop.sql" {
+	if len(mysql) != 1 || mysql[0][len(mysql[0])-1] != "DROP DATABASE IF EXISTS `t100001_shop`; source "+stage+"/var/lib/ultrapanel/backup/100001/databases/t100001_shop.sql" {
 		t.Fatalf("import: %q", mysql)
 	}
 	sw := run.took("as:sh")

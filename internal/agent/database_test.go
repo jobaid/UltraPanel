@@ -13,9 +13,9 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	perconamysql "github.com/ourpanel/ourpanel/internal/datastore/percona_mysql"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	perconamysql "github.com/jobaid/UltraPanel/internal/datastore/percona_mysql"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 type fakeEngine struct {

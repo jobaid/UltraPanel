@@ -18,20 +18,20 @@ import (
 	"testing"
 	"time"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/agent"
-	perconamysql "github.com/ourpanel/ourpanel/internal/datastore/percona_mysql"
-	"github.com/ourpanel/ourpanel/internal/enroll"
-	"github.com/ourpanel/ourpanel/internal/mtls"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/pki"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/agent"
+	perconamysql "github.com/jobaid/UltraPanel/internal/datastore/percona_mysql"
+	"github.com/jobaid/UltraPanel/internal/enroll"
+	"github.com/jobaid/UltraPanel/internal/mtls"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/pki"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 // TestMoveHelperProcess stands in for mysqldump and mysql in the move test.
 func TestMoveHelperProcess(t *testing.T) {
-	if os.Getenv("OURPANEL_MOVE_HELPER") != "1" {
+	if os.Getenv("ULTRAPANEL_MOVE_HELPER") != "1" {
 		return
 	}
 	args := os.Args[slices.Index(os.Args, "--")+1:]
@@ -40,13 +40,13 @@ func TestMoveHelperProcess(t *testing.T) {
 		io.WriteString(os.Stdout, "-- dump of "+args[len(args)-1]+"\n")
 	case "mysql":
 		b, _ := io.ReadAll(os.Stdin)
-		f, _ := os.OpenFile(os.Getenv("OURPANEL_MOVE_SINK"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+		f, _ := os.OpenFile(os.Getenv("ULTRAPANEL_MOVE_SINK"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 		f.Write(b)
 		f.Close()
 	case "setpriv": // an import's tar and mysql, run as the tenant
 		b, _ := io.ReadAll(os.Stdin)
 		if slices.Contains(args, "mysql") {
-			f, _ := os.OpenFile(os.Getenv("OURPANEL_MOVE_SINK"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+			f, _ := os.OpenFile(os.Getenv("ULTRAPANEL_MOVE_SINK"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 			fmt.Fprintf(f, "%s %s %s\n%s", args[len(args)-2], args[len(args)-1], os.Getenv("MYSQL_PWD"), b)
 			f.Close()
 		}
@@ -145,7 +145,7 @@ func startNode(t *testing.T, ctx context.Context, db *paneldb.DB, ca *pki.CA, ma
 	if err := sites.Init(); err != nil {
 		t.Fatal(err)
 	}
-	n.mover = &agent.Mover{Root: "/srv/tenants", Dir: "/var/lib/ourpanel/moves", Self: "/usr/sbin/panel-agent",
+	n.mover = &agent.Mover{Root: "/srv/tenants", Dir: "/var/lib/ultrapanel/moves", Self: "/usr/sbin/panel-agent",
 		CertFiles: paths.CertFiles, DB: n.moveDB, Runner: n.run, FS: n.fs, Log: log,
 		Dial: func(nodeID, endpoint string) (agentv1.NodeAgentClient, error) {
 			return dial(t, endpoint, mtls.ClientConfig(kp, pool, nodeID)), nil
@@ -157,7 +157,7 @@ func startNode(t *testing.T, ctx context.Context, db *paneldb.DB, ca *pki.CA, ma
 			}
 			n.mu.Unlock()
 			cmd := exec.CommandContext(ctx, os.Args[0], append([]string{"-test.run=TestMoveHelperProcess", "--", name}, args...)...)
-			cmd.Env = append(os.Environ(), "OURPANEL_MOVE_HELPER=1", "OURPANEL_MOVE_SINK="+n.sink)
+			cmd.Env = append(os.Environ(), "ULTRAPANEL_MOVE_HELPER=1", "ULTRAPANEL_MOVE_SINK="+n.sink)
 			return cmd
 		}}
 	svc := &agent.Service{NodeID: id, Hostname: host, Roles: []string{"web", "db"}, Applied: applied, Specs: specs, Sites: sites, Log: log,
@@ -299,7 +299,7 @@ func TestIntegrationAccountMove(t *testing.T) {
 	}
 	for _, n := range []*testNode{web1, web2} {
 		for p := range n.fs.Files {
-			if strings.HasPrefix(p, "/var/lib/ourpanel/moves/") {
+			if strings.HasPrefix(p, "/var/lib/ultrapanel/moves/") {
 				t.Errorf("%s kept ticket %s", n.host, p)
 			}
 		}

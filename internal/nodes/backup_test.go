@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 func TestBackupJobRequest(t *testing.T) {
@@ -73,10 +73,10 @@ func TestBackupJobRequest(t *testing.T) {
 	token := `{"access_token":"at","token_type":"Bearer","refresh_token":"rt","expiry":"2026-12-21T10:00:00Z"}`
 	oauth := map[string]oauthdest.Provider{"gdrive": oauthdest.Google("gcid", "gcs"), "onedrive": oauthdest.Microsoft("mcid", "")}
 	g := j
-	g.Provider, g.Config, g.SecretEnc = "gdrive", map[string]string{"path": "ourpanel-backups"}, seal(`{"token":`+strconvQuote(token)+`}`, "secret")
+	g.Provider, g.Config, g.SecretEnc = "gdrive", map[string]string{"path": "ultrapanel-backups"}, seal(`{"token":`+strconvQuote(token)+`}`, "secret")
 	req, err = jobRequest(g, box, oauth)
 	json.Unmarshal(req.GetSecret(), &sec)
-	if err != nil || req.GetParams()["repository"] != "ourpanel-backups/node-1" || sec.Rclone["type"] != "drive" || sec.Rclone["scope"] != "drive.file" ||
+	if err != nil || req.GetParams()["repository"] != "ultrapanel-backups/node-1" || sec.Rclone["type"] != "drive" || sec.Rclone["scope"] != "drive.file" ||
 		sec.Rclone["client_id"] != "gcid" || sec.Rclone["client_secret"] != "gcs" || sec.Rclone["token"] != token {
 		t.Fatalf("gdrive: %v %+v", err, sec)
 	}
@@ -89,7 +89,7 @@ func TestBackupJobRequest(t *testing.T) {
 		sec.Rclone["client_id"] != "mcid" || sec.Rclone["client_secret"] != "" || sec.Rclone["token"] != token || req.GetParams()["repository"] != "bk/node-1" {
 		t.Fatalf("onedrive: %v %+v", err, sec)
 	}
-	if _, err := jobRequest(o, box, nil); err == nil || !strings.Contains(err.Error(), "OURPANEL_ONEDRIVE_CLIENT_ID") {
+	if _, err := jobRequest(o, box, nil); err == nil || !strings.Contains(err.Error(), "ULTRAPANEL_ONEDRIVE_CLIENT_ID") {
 		t.Fatalf("no client set up: %v", err)
 	}
 
@@ -127,7 +127,7 @@ func TestFreshTokenOncePerRound(t *testing.T) {
 		t.Fatal("S3 destinations have no token")
 	}
 	none := &Manager{opt: Options{Secrets: box}}
-	if err := none.freshToken(context.Background(), &j1, map[string][]byte{}); err == nil || !strings.Contains(err.Error(), "OURPANEL_GDRIVE_CLIENT_ID") {
+	if err := none.freshToken(context.Background(), &j1, map[string][]byte{}); err == nil || !strings.Contains(err.Error(), "ULTRAPANEL_GDRIVE_CLIENT_ID") {
 		t.Fatalf("no client: %v", err)
 	}
 }

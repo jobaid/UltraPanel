@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 // fakeVarnish answers varnishadm and records every command.
@@ -60,7 +60,7 @@ func TestSiteCache(t *testing.T) {
 		return len(cs) == 2 && cs[1].Type == "Cache" && !cs[1].Status
 	}
 	const ban, alias = "varnishadm ban obj.http.X-Cache-Host == example.com", "varnishadm ban obj.http.X-Cache-Host == www.example.com"
-	load, use := "varnishadm vcl.load "+name+" /etc/varnish/ourpanel.vcl", "varnishadm vcl.use "+name
+	load, use := "varnishadm vcl.load "+name+" /etc/varnish/ultrapanel.vcl", "varnishadm vcl.use "+name
 
 	if conf(p.VCLFile) != string(webstack.VCL) {
 		t.Fatal("VCL not written")
@@ -78,7 +78,7 @@ func TestSiteCache(t *testing.T) {
 		t.Fatalf("order %q", v.ran)
 	}
 	if !strings.Contains(conf(p.VhconfFile("example.com")), "op-varnish") || !strings.Contains(conf(p.OriginConfFile("example.com")), "lsapi") ||
-		!strings.Contains(conf(p.HTTPDConfig()), "listener ourpanel-origin") {
+		!strings.Contains(conf(p.HTTPDConfig()), "listener ultrapanel-origin") {
 		t.Fatal("not routed through Varnish")
 	}
 

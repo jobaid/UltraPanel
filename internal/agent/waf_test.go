@@ -11,7 +11,7 @@ func TestSiteFirewall(t *testing.T) {
 	h.addTenant(t, 100001)
 	p := h.r.Paths
 	conf := func(f string) string { b, _ := h.fs.ReadFile(f); return string(b) }
-	if !strings.Contains(conf(p.WAFConfFile()), "SecRuleEngine Off") || !strings.Contains(conf("/etc/logrotate.d/ourpanel-firewall"), "/var/log/ourpanel/web/*.firewall.log {\n\tsu nobody nobody") {
+	if !strings.Contains(conf(p.WAFConfFile()), "SecRuleEngine Off") || !strings.Contains(conf("/etc/logrotate.d/ultrapanel-firewall"), "/var/log/ultrapanel/web/*.firewall.log {\n\tsu nobody nobody") {
 		t.Fatal("firewall files not written")
 	}
 	apply := func() (missing bool) {
@@ -25,7 +25,7 @@ func TestSiteFirewall(t *testing.T) {
 		}
 		return len(cs) == 2 && cs[1].Type == "Firewall" && !cs[1].Status
 	}
-	touch := []string{"runuser", "-u", "nobody", "--", "touch", "--", "/var/log/ourpanel/web/example.com.firewall.log"}
+	touch := []string{"runuser", "-u", "nobody", "--", "touch", "--", "/var/log/ultrapanel/web/example.com.firewall.log"}
 	active := func() bool {
 		a, b := strings.Contains(conf(p.VhconfFile("example.com")), "SecRuleRemoveById 942100"), strings.Contains(conf(p.HTTPDConfig()), "mod_security")
 		if a != b || a != h.ran(touch...) {

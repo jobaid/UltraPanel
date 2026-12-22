@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
 )
 
 func hostFacts(info *agentv1.NodeInfo, tenantRoot string) {

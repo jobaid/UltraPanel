@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // listScope is the set of accounts a list shows: a customer's own; for an admin every

@@ -4,9 +4,9 @@
 // The agent connects over the unix socket as a dedicated account that uses the
 // auth_socket plugin (no password on disk):
 //
-//	CREATE USER 'ourpanel_agent'@'localhost' IDENTIFIED WITH auth_socket AS 'root';
+//	CREATE USER 'ultrapanel_agent'@'localhost' IDENTIFIED WITH auth_socket AS 'root';
 //	GRANT CREATE, DROP, ALTER, CREATE USER, RELOAD, PROCESS, BACKUP_ADMIN,
-//	      CONNECTION_ADMIN, SELECT ON *.* TO 'ourpanel_agent'@'localhost' WITH GRANT OPTION;
+//	      CONNECTION_ADMIN, SELECT ON *.* TO 'ultrapanel_agent'@'localhost' WITH GRANT OPTION;
 //
 // (CONNECTION_ADMIN lets an account move end a tenant's open connections.)
 //

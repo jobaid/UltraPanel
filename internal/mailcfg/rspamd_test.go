@@ -22,7 +22,7 @@ func TestServices(t *testing.T) {
 	if r := string(RenderRspamdRedis(pw)); !strings.Contains(r, `servers = "/run/valkey/valkey.sock";`) || !strings.Contains(r, `password = "`+pw+`";`) {
 		t.Errorf("redis.conf:\n%s", r)
 	}
-	d := string(RenderDKIMSigning("/var/lib/rspamd/dkim", "/etc/rspamd/local.d/ourpanel_selectors.map"))
+	d := string(RenderDKIMSigning("/var/lib/rspamd/dkim", "/etc/rspamd/local.d/ultrapanel_selectors.map"))
 	for _, want := range []string{`path = "/var/lib/rspamd/dkim/$domain.$selector.key";`, "try_fallback = false;", "allow_username_mismatch = false;", "sign_authenticated = true;"} {
 		if !strings.Contains(d, want) {
 			t.Errorf("dkim_signing.conf lacks %q", want)
@@ -36,8 +36,8 @@ func TestServices(t *testing.T) {
 func TestRatelimit(t *testing.T) {
 	got := string(RenderRatelimit(map[string]int{"b@x.com": 100, "a@x.com": 100, "c@y.org": 20, "free@z.net": 0}))
 	want := "rates {\n" +
-		"  ourpanel_20 = {\n    selector = \"user.lower.in('c@y.org')\";\n    bucket = { burst = 20; rate = \"20 / 1h\"; };\n  }\n" +
-		"  ourpanel_100 = {\n    selector = \"user.lower.in('a@x.com','b@x.com')\";\n    bucket = { burst = 100; rate = \"100 / 1h\"; };\n  }\n}\n"
+		"  ultrapanel_20 = {\n    selector = \"user.lower.in('c@y.org')\";\n    bucket = { burst = 20; rate = \"20 / 1h\"; };\n  }\n" +
+		"  ultrapanel_100 = {\n    selector = \"user.lower.in('a@x.com','b@x.com')\";\n    bucket = { burst = 100; rate = \"100 / 1h\"; };\n  }\n}\n"
 	if !strings.HasSuffix(got, want) || strings.Contains(got, "free@") {
 		t.Errorf("ratelimit.conf:\n%s", got)
 	}

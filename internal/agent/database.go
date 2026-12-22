@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"strings"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	perconamysql "github.com/ourpanel/ourpanel/internal/datastore/percona_mysql"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	perconamysql "github.com/jobaid/UltraPanel/internal/datastore/percona_mysql"
 )
 
 const (

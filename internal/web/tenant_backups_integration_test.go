@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 // TestIntegrationCustomerBackups: a customer connects their own Drive, schedules backups

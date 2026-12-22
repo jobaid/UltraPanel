@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
 )
 
 func spec() *agentv1.TenantSpec {

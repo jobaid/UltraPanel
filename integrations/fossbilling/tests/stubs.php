@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Minimal stand-ins for the FOSSBilling classes the OurPanel manager uses, for tests only.
+ * Minimal stand-ins for the FOSSBilling classes the UltraPanel manager uses, for tests only.
  * Written from FOSSBilling's public Server_Manager interface (Apache-2.0); they store values
  * and send HTTP with PHP streams in place of the Symfony client. Never load them in
  * FOSSBilling itself.

@@ -21,10 +21,10 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/mailcfg"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/mailcfg"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 const (
@@ -38,7 +38,7 @@ const (
 // Dovecot passwd-file from the specs it holds, so mail keeps flowing while the master
 // is down. Postfix and Dovecot notice changed tables by themselves; no reload is needed.
 type MailReconciler struct {
-	Dir     string // Postfix tables and the Dovecot passwd-file, e.g. /etc/ourpanel/mail
+	Dir     string // Postfix tables and the Dovecot passwd-file, e.g. /etc/ultrapanel/mail
 	DKIMDir string // one private key per domain and selector, read by Rspamd
 	// RspamdDir is Rspamd's local.d; ValkeyConf is valkey.conf (its ACL file goes beside
 	// it); RoundcubeDir is Roundcube's install folder; StateDir keeps the secrets this node
@@ -177,7 +177,7 @@ func (r *MailReconciler) write(ctx context.Context, st mailState) error {
 			return fmt.Errorf("postmap %s: %w", t.name, err)
 		}
 	}
-	selectorMap := path.Join(r.RspamdDir, "ourpanel_selectors.map")
+	selectorMap := path.Join(r.RspamdDir, "ultrapanel_selectors.map")
 	return r.rspamd(ctx, map[string][]byte{
 		path.Join(r.RspamdDir, "dkim_signing.conf"): mailcfg.RenderDKIMSigning(r.DKIMDir, selectorMap),
 		selectorMap:                              mailcfg.RenderSelectors(selectors),
@@ -288,7 +288,7 @@ func (r *MailReconciler) secret(name string, n int) (s string, made bool, err er
 // Webmail paths: one-time tokens live on tmpfs, readable by Roundcube's PHP user (group
 // roundcube), and Roundcube keeps its SQLite database in roundcubeData.
 const (
-	webmailTokens = "/run/ourpanel/webmail"
+	webmailTokens = "/run/ultrapanel/webmail"
 	roundcubeData = "/var/lib/roundcube"
 )
 
@@ -337,7 +337,7 @@ func (r *MailReconciler) webmail(ctx context.Context) error {
 			return err
 		}
 	}
-	return r.FS.WriteFile(path.Join(r.RoundcubeDir, "plugins/ourpanel_sso/ourpanel_sso.php"), mailcfg.SSOPlugin, 0o644)
+	return r.FS.WriteFile(path.Join(r.RoundcubeDir, "plugins/ultrapanel_sso/ultrapanel_sso.php"), mailcfg.SSOPlugin, 0o644)
 }
 
 // Errors of WebmailLogin.

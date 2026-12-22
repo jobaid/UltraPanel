@@ -18,9 +18,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/billingsig"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/billingsig"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 const (
@@ -200,7 +200,7 @@ func (s *Server) provCreate(w http.ResponseWriter, r *http.Request) {
 		bad("Enter a valid email address.")
 		return
 	case q.Plan == "" || len(q.Plan) > 64:
-		bad("Name the plan (its name in OurPanel, or its id).")
+		bad("Name the plan (its name in UltraPanel, or its id).")
 		return
 	case len(q.Node) > 255:
 		bad("node is too long.")
@@ -226,7 +226,7 @@ func (s *Server) provCreate(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, http.StatusGone, "This service's account was terminated; its username stays reserved. Use a new service.")
 		return
 	case errors.Is(err, paneldb.ErrNoSuchPlan):
-		bad("No plan named " + strconvQuote(q.Plan) + " in OurPanel.")
+		bad("No plan named " + strconvQuote(q.Plan) + " in UltraPanel.")
 		return
 	case errors.Is(err, paneldb.ErrNoNode):
 		if q.Node != "" {
@@ -356,7 +356,7 @@ func (s *Server) provPlan(w http.ResponseWriter, r *http.Request) {
 	}
 	plan, err := s.db.PlanByName(r.Context(), strings.TrimSpace(q.Plan))
 	if errors.Is(err, paneldb.ErrNotFound) {
-		jsonError(w, http.StatusUnprocessableEntity, "No plan named "+strconvQuote(q.Plan)+" in OurPanel.")
+		jsonError(w, http.StatusUnprocessableEntity, "No plan named "+strconvQuote(q.Plan)+" in UltraPanel.")
 		return
 	} else if err != nil {
 		s.apiServerError(w, r, err)

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 func TestAPIDenied(t *testing.T) {

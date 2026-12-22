@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ourpanel/ourpanel/internal/dnszone"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/dnszone"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 type dnsData struct {
@@ -89,7 +89,7 @@ func dnsError(r *http.Request, err error) (int, string, bool) {
 	case errors.Is(err, paneldb.ErrNoDNSNode) && provider:
 		return http.StatusUnprocessableEntity, "No DNS server is ready. Add a node with the dns role on Nodes.", true
 	case errors.Is(err, paneldb.ErrNoNameservers) && provider:
-		return http.StatusUnprocessableEntity, "Set the name servers first: OURPANEL_NAMESERVERS on the panel server.", true
+		return http.StatusUnprocessableEntity, "Set the name servers first: ULTRAPANEL_NAMESERVERS on the panel server.", true
 	case errors.Is(err, paneldb.ErrNoDNSNode), errors.Is(err, paneldb.ErrNoNameservers):
 		return http.StatusUnprocessableEntity, "DNS hosting isn't available yet. Contact your hosting provider.", true
 	case frozen(err):

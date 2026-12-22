@@ -3,7 +3,7 @@
 //
 //   - a random 256-bit data key (DEK) per secret encrypts the plaintext (AES-256-GCM)
 //   - the key-encryption key (KEK) wraps the DEK (AES-256-GCM)
-//   - the KEK is a 0600 file on the master (/etc/ourpanel/kek), never stored in the database
+//   - the KEK is a 0600 file on the master (/etc/ultrapanel/kek), never stored in the database
 //
 // Both layers authenticate the caller's associated data (AAD), so a sealed value only
 // opens in the context it was sealed for (e.g. "outbox:database_user:<id>:<generation>").

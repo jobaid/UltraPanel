@@ -1,4 +1,4 @@
--- OurPanel control-plane schema v1
+-- UltraPanel control-plane schema v1
 -- Target: Percona Distribution for PostgreSQL 19.0 (uses built-in uuidv7(), PG >= 18)
 -- Applied by internal/paneldb/migrate.go inside one transaction under an advisory lock.
 --

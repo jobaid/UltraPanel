@@ -2,10 +2,10 @@
 //
 // Identities are SPIFFE-style URI SANs, not DNS names:
 //
-//	spiffe://ourpanel/control-plane   the master (gRPC client)
-//	spiffe://ourpanel/node/<uuid>     a node agent (gRPC server)
+//	spiffe://ultrapanel/control-plane   the master (gRPC client)
+//	spiffe://ultrapanel/node/<uuid>     a node agent (gRPC server)
 //
-// Both chain to the OurPanel internal CA. Hostname verification is replaced by an
+// Both chain to the UltraPanel internal CA. Hostname verification is replaced by an
 // exact URI-SAN match, so a valid cert for node A can never impersonate node B.
 package mtls
 
@@ -19,7 +19,7 @@ import (
 	"sync/atomic"
 )
 
-const TrustDomain = "ourpanel"
+const TrustDomain = "ultrapanel"
 
 // ControlPlaneID is the URI SAN carried by the master's client certificate.
 const ControlPlaneID = "spiffe://" + TrustDomain + "/control-plane"

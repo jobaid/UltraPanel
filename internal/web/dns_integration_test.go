@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/dnszone"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/dnszone"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 func TestIntegrationDNS(t *testing.T) {

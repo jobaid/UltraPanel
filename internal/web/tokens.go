@@ -8,7 +8,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // tokenLifetimes are the expiry choices, in days ("never" = no expiry).

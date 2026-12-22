@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 var (
@@ -36,7 +36,7 @@ func dbPassword() string {
 
 func (s *Server) seal(plaintext, aad []byte) ([]byte, error) {
 	if s.opt.Secrets == nil {
-		return nil, errors.New("no secret key configured (OURPANEL_KEK_FILE)")
+		return nil, errors.New("no secret key configured (ULTRAPANEL_KEK_FILE)")
 	}
 	return s.opt.Secrets.Seal(plaintext, aad)
 }

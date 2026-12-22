@@ -3,30 +3,30 @@
 declare(strict_types=1);
 
 /**
- * OurPanel server manager for FOSSBilling.
+ * UltraPanel server manager for FOSSBilling.
  *
- * Install: copy this file to FOSSBilling's library/Server/Manager/OurPanel.php, then in
- * FOSSBilling add a server of type "OurPanel" with the settings the panel's Billing page
+ * Install: copy this file to FOSSBilling's library/Server/Manager/UltraPanel.php, then in
+ * FOSSBilling add a server of type "UltraPanel" with the settings the panel's Billing page
  * shows: hostname, secure connection, Username = integration id, Access hash = billing key.
  *
- * Each FOSSBilling hosting order becomes one OurPanel account. The order's username is the
+ * Each FOSSBilling hosting order becomes one UltraPanel account. The order's username is the
  * account's service id, so every call is idempotent and FOSSBilling can retry safely.
- * The FOSSBilling hosting plan name must match an OurPanel plan name, or the plan can set a
- * custom value "ourpanel_plan" (and optionally "ourpanel_node" to pin a web server).
+ * The FOSSBilling hosting plan name must match an UltraPanel plan name, or the plan can set a
+ * custom value "ultrapanel_plan" (and optionally "ultrapanel_node" to pin a web server).
  *
- * Requests are signed: X-OurPanel-Signature: t=<unix>,n=<nonce>,v1=hex(HMAC-SHA256(key,
+ * Requests are signed: X-UltraPanel-Signature: t=<unix>,n=<nonce>,v1=hex(HMAC-SHA256(key,
  * "<t>\n<nonce>\n<METHOD>\n<path>\n<body>")), with the integration id in
- * X-OurPanel-Integration. The nonce is new for every request, so the panel can refuse
+ * X-UltraPanel-Integration. The nonce is new for every request, so the panel can refuse
  * replays while a quick retry of the same call still goes through.
  */
-class Server_Manager_OurPanel extends Server_Manager
+class Server_Manager_UltraPanel extends Server_Manager
 {
     private const API = '/api/v1/provisioning';
 
     public static function getForm(): array
     {
         return [
-            'label' => 'OurPanel',
+            'label' => 'UltraPanel',
             'form' => [
                 'credentials' => [
                     'fields' => [
@@ -34,7 +34,7 @@ class Server_Manager_OurPanel extends Server_Manager
                             'name' => 'username',
                             'type' => 'text',
                             'label' => 'Integration id',
-                            'placeholder' => 'Shown on the OurPanel Billing page',
+                            'placeholder' => 'Shown on the UltraPanel Billing page',
                             'required' => true,
                         ],
                         [
@@ -59,13 +59,13 @@ class Server_Manager_OurPanel extends Server_Manager
     public function init(): void
     {
         if (trim((string) ($this->_config['host'] ?? '')) === '') {
-            throw new Server_Exception('Enter the OurPanel hostname in the server settings.');
+            throw new Server_Exception('Enter the UltraPanel hostname in the server settings.');
         }
         if (!preg_match('/^[0-9a-f-]{36}$/', (string) ($this->_config['username'] ?? ''))) {
-            throw new Server_Exception('Enter the OurPanel integration id as the username.');
+            throw new Server_Exception('Enter the UltraPanel integration id as the username.');
         }
         if (!str_starts_with((string) ($this->_config['accesshash'] ?? ''), 'opbk_')) {
-            throw new Server_Exception('Enter the OurPanel billing key (it starts with opbk_) as the access hash.');
+            throw new Server_Exception('Enter the UltraPanel billing key (it starts with opbk_) as the access hash.');
         }
     }
 
@@ -82,7 +82,7 @@ class Server_Manager_OurPanel extends Server_Manager
             return (string) $reply['url'];
         } catch (Throwable $e) {
             // A failed link shouldn't break the client area: fall back to the sign-in page.
-            $this->getLog()->warning('OurPanel login link failed: ' . $e->getMessage());
+            $this->getLog()->warning('UltraPanel login link failed: ' . $e->getMessage());
 
             return $this->baseUrl() . '/login';
         }
@@ -104,7 +104,7 @@ class Server_Manager_OurPanel extends Server_Manager
 
     public function generateUsername(string $domain): string
     {
-        // OurPanel usernames: 3–31 lowercase letters and digits, starting with a letter.
+        // UltraPanel usernames: 3–31 lowercase letters and digits, starting with a letter.
         $prefix = strtolower((string) preg_replace('/[^A-Za-z0-9]/', '', (string) ($this->_config['config']['userprefix'] ?? '')));
         $base = strtolower((string) preg_replace('/[^A-Za-z0-9]/', '', $domain));
         $name = substr($prefix . $base, 0, 8);
@@ -125,14 +125,14 @@ class Server_Manager_OurPanel extends Server_Manager
             'username' => strtolower((string) $account->getUsername()),
             'email' => $client?->getEmail() ?? '',
             'password' => (string) $account->getPassword(),
-            'plan' => $package->getCustomValue('ourpanel_plan') ?: (string) $package->getName(),
-            'node' => $package->getCustomValue('ourpanel_node') ?: '',
+            'plan' => $package->getCustomValue('ultrapanel_plan') ?: (string) $package->getName(),
+            'node' => $package->getCustomValue('ultrapanel_node') ?: '',
             'domain' => (string) $account->getDomain(),
         ];
         $reply = $this->call('POST', '/accounts', $body);
         $site = $reply['site']['status'] ?? 'none';
         if ($site === 'skipped') {
-            $this->getLog()->warning('OurPanel created the account but not its site: ' . ($reply['site']['reason'] ?? ''));
+            $this->getLog()->warning('UltraPanel created the account but not its site: ' . ($reply['site']['reason'] ?? ''));
         }
 
         return true;
@@ -178,24 +178,24 @@ class Server_Manager_OurPanel extends Server_Manager
     public function changeAccountPackage(Server_Account $account, Server_Package $package): bool
     {
         $this->call('PUT', $this->path($account, '/plan'),
-            ['plan' => $package->getCustomValue('ourpanel_plan') ?: (string) $package->getName()]);
+            ['plan' => $package->getCustomValue('ultrapanel_plan') ?: (string) $package->getName()]);
 
         return true;
     }
 
     public function changeAccountUsername(Server_Account $account, string $newUsername): bool
     {
-        throw new Server_Exception('OurPanel usernames can\'t be changed: the username is also the Linux user.');
+        throw new Server_Exception('UltraPanel usernames can\'t be changed: the username is also the Linux user.');
     }
 
     public function changeAccountDomain(Server_Account $account, string $newDomain): bool
     {
-        throw new Server_Exception('Change sites in OurPanel: an account can have several, and the order\'s domain is only its first.');
+        throw new Server_Exception('Change sites in UltraPanel: an account can have several, and the order\'s domain is only its first.');
     }
 
     public function changeAccountIp(Server_Account $account, string $newIp): bool
     {
-        throw new Server_Exception('OurPanel assigns addresses per server; an account\'s IP can\'t be changed.');
+        throw new Server_Exception('UltraPanel assigns addresses per server; an account\'s IP can\'t be changed.');
     }
 
     // ───────────────────────────── HTTP
@@ -203,7 +203,7 @@ class Server_Manager_OurPanel extends Server_Manager
     private function refuseReseller(Server_Account $account): void
     {
         if ($account->getReseller()) {
-            throw new Server_Exception('OurPanel reseller accounts aren\'t available through billing yet.');
+            throw new Server_Exception('UltraPanel reseller accounts aren\'t available through billing yet.');
         }
     }
 
@@ -239,8 +239,8 @@ class Server_Manager_OurPanel extends Server_Manager
         $json = $body === null ? '' : json_encode($body, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $headers = [
             'Accept' => 'application/json',
-            'X-OurPanel-Integration' => (string) $this->_config['username'],
-            'X-OurPanel-Signature' => self::signature((string) $this->_config['accesshash'], time(),
+            'X-UltraPanel-Integration' => (string) $this->_config['username'],
+            'X-UltraPanel-Signature' => self::signature((string) $this->_config['accesshash'], time(),
                 rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '='), $method, $uri, $json),
         ];
         if ($json !== '') {
@@ -255,14 +255,14 @@ class Server_Manager_OurPanel extends Server_Manager
             $status = $response->getStatusCode();
             $content = $response->getContent(false);
         } catch (Throwable $e) {
-            throw new Server_Exception('Couldn\'t reach OurPanel: ' . $e->getMessage());
+            throw new Server_Exception('Couldn\'t reach UltraPanel: ' . $e->getMessage());
         }
         $reply = json_decode($content, true);
         if (!is_array($reply)) {
-            throw new Server_Exception('OurPanel sent an unexpected reply (HTTP ' . $status . ').');
+            throw new Server_Exception('UltraPanel sent an unexpected reply (HTTP ' . $status . ').');
         }
         if ($status >= 400) {
-            throw new Server_Exception('OurPanel: ' . ($reply['error'] ?? ('HTTP ' . $status)));
+            throw new Server_Exception('UltraPanel: ' . ($reply['error'] ?? ('HTTP ' . $status)));
         }
 
         return $reply;

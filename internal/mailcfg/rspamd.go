@@ -91,7 +91,7 @@ func RenderRatelimit(caps map[string]int) []byte {
 	for _, n := range keys {
 		addrs := groups[n]
 		slices.Sort(addrs)
-		fmt.Fprintf(&b, "  ourpanel_%d = {\n    selector = \"user.lower.in('%s')\";\n    bucket = { burst = %d; rate = \"%d / 1h\"; };\n  }\n",
+		fmt.Fprintf(&b, "  ultrapanel_%d = {\n    selector = \"user.lower.in('%s')\";\n    bucket = { burst = %d; rate = \"%d / 1h\"; };\n  }\n",
 			n, strings.Join(addrs, "','"), n, n)
 	}
 	b.WriteString("}\n")

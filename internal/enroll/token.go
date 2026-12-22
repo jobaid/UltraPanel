@@ -6,7 +6,7 @@
 //  2. On the node: panel-agent enroll -master https://panel.example.com -token opj1...
 //     The agent generates its own ECDSA P-256 key (it never leaves the node) and a CSR.
 //  3. The master redeems the token (single use, 15 min), signs the CSR with SAN
-//     spiffe://ourpanel/node/<id>, and returns the certificate and the CA.
+//     spiffe://ultrapanel/node/<id>, and returns the certificate and the CA.
 //  4. The agent checks that the CA matches the fingerprint in the token, that the cert
 //     chains to it, carries its node ID and matches its own key, then saves everything.
 //

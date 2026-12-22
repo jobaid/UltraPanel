@@ -10,8 +10,8 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/auth"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/auth"
 )
 
 const relayPW = "Rel4y-password_0123456789abcdef"
@@ -25,12 +25,12 @@ func relaySpec(pw *string) *agentv1.TenantSpec {
 func TestTenantRelay(t *testing.T) {
 	ctx := context.Background()
 	fs, run := &DryFS{}, &scriptRunner{fail: map[string]error{}}
-	r := &TenantReconciler{Root: "/srv/tenants", Runner: run, FS: fs, RelayDir: "/etc/ourpanel/relay"}
-	const file = "/etc/ourpanel/relay/100001/msmtprc"
+	r := &TenantReconciler{Root: "/srv/tenants", Runner: run, FS: fs, RelayDir: "/etc/ultrapanel/relay"}
+	const file = "/etc/ultrapanel/relay/100001/msmtprc"
 	read := func() string { b, _ := fs.ReadFile(file); return string(b) }
 
 	// No mail: the folder (mounted in every PHP container) exists, the file doesn't.
-	if _, err := r.Apply(ctx, spec(), false); err != nil || !run.took("install", "-d", "-m", "0755", "/etc/ourpanel/relay/100001") || fs.Exists(file) {
+	if _, err := r.Apply(ctx, spec(), false); err != nil || !run.took("install", "-d", "-m", "0755", "/etc/ultrapanel/relay/100001") || fs.Exists(file) {
 		t.Fatalf("no relay: %v %v", err, run.ran)
 	}
 	conds, err := r.Apply(ctx, relaySpec(proto.String(relayPW)), false)
@@ -74,7 +74,7 @@ func TestServiceTenantNoStoredPassword(t *testing.T) {
 	applied, _ := OpenAppliedStore(dir)
 	specs, _ := OpenSpecStore(filepath.Join(dir, "specs"))
 	svc := &Service{Roles: []string{"web"}, Applied: applied, Specs: specs, Log: quiet,
-		Tenants: &TenantReconciler{Root: "/srv/tenants", Runner: &DryRunner{}, DryRun: true, FS: &DryFS{}, RelayDir: "/etc/ourpanel/relay"}}
+		Tenants: &TenantReconciler{Root: "/srv/tenants", Runner: &DryRunner{}, DryRun: true, FS: &DryFS{}, RelayDir: "/etc/ultrapanel/relay"}}
 	const id = "0190cccc-0000-7000-8000-0000000000aa"
 	resp, err := svc.Apply(ctx, &agentv1.ApplyRequest{Kind: agentv1.ResourceKind_RESOURCE_KIND_TENANT, ResourceId: id, Generation: 1,
 		Spec: &agentv1.ApplyRequest_Tenant{Tenant: relaySpec(proto.String(relayPW))}})

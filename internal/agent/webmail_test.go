@@ -10,9 +10,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/mailcfg"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/mailcfg"
 )
 
 func TestWebmail(t *testing.T) {
@@ -31,7 +31,7 @@ func TestWebmail(t *testing.T) {
 	hash := strings.TrimSuffix(strings.TrimPrefix(masters[strings.Index(masters, "\nroundcube:")+len("\nroundcube:"):], ""), "::::::\n")
 	if ok, _ := auth.VerifyPassword(pw, strings.TrimPrefix(hash, "{ARGON2ID}")); !ok || strings.Contains(masters, pw) ||
 		!strings.Contains(conf, "'imap_auth_pw'] = '"+pw+"'") || !run.took("chgrp", "roundcube", "/rc/config/config.inc.php") ||
-		file("/rc/plugins/ourpanel_sso/ourpanel_sso.php") != string(mailcfg.SSOPlugin) || len(file("/s/webmail.des_key")) != 24 ||
+		file("/rc/plugins/ultrapanel_sso/ultrapanel_sso.php") != string(mailcfg.SSOPlugin) || len(file("/s/webmail.des_key")) != 24 ||
 		!run.took("install", "-d", "-m", "2770", "-g", "roundcube", webmailTokens) {
 		t.Fatalf("webmail setup:\n%s\n%s\n%v", masters, conf, run.ran)
 	}

@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"testing"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/dnszone"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/dnszone"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 // The panel's zone payload must arrive as the agent's DNSZoneSpec, field by field.

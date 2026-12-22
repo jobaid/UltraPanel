@@ -1,4 +1,4 @@
-// Command panel-agent runs on every OurPanel node (web, db, mail, dns roles).
+// Command panel-agent runs on every UltraPanel node (web, db, mail, dns roles).
 //
 //	panel-agent enroll -master https://panel.example.com -token opj1....   (once)
 //	panel-agent [serve]                                                     (the service)
@@ -28,15 +28,15 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/acme"
-	"github.com/ourpanel/ourpanel/internal/agent"
-	"github.com/ourpanel/ourpanel/internal/config"
-	perconamysql "github.com/ourpanel/ourpanel/internal/datastore/percona_mysql"
-	"github.com/ourpanel/ourpanel/internal/enroll"
-	"github.com/ourpanel/ourpanel/internal/mtls"
-	"github.com/ourpanel/ourpanel/internal/version"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/acme"
+	"github.com/jobaid/UltraPanel/internal/agent"
+	"github.com/jobaid/UltraPanel/internal/config"
+	perconamysql "github.com/jobaid/UltraPanel/internal/datastore/percona_mysql"
+	"github.com/jobaid/UltraPanel/internal/enroll"
+	"github.com/jobaid/UltraPanel/internal/mtls"
+	"github.com/jobaid/UltraPanel/internal/version"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 func main() {
@@ -80,7 +80,7 @@ func enrollCmd(args []string) error {
 		return err
 	}
 	if *token == "" {
-		*token = os.Getenv("OURPANEL_JOIN_TOKEN") // keeps the token out of shell history if preferred
+		*token = os.Getenv("ULTRAPANEL_JOIN_TOKEN") // keeps the token out of shell history if preferred
 	}
 	if *master == "" || *token == "" {
 		return errors.New("-master and -token are required")
@@ -190,7 +190,7 @@ func serve(log *slog.Logger) error {
 		}
 		svc.Sites = sites
 		svc.Tenants.RelayDir = sites.Paths.RelayDir
-		svc.Backups = &agent.BackupRunner{Root: cfg.TenantRoot, WorkDir: "/var/lib/ourpanel/backup", SecretDir: "/run/ourpanel/backup",
+		svc.Backups = &agent.BackupRunner{Root: cfg.TenantRoot, WorkDir: "/var/lib/ultrapanel/backup", SecretDir: "/run/ultrapanel/backup",
 			Host: st.Hostname, MySQLSocket: cfg.MySQLSocket, MySQLUser: cfg.MySQLUser, StateFile: filepath.Join(cfg.StateDir, "jobs.json"),
 			DryRun: cfg.DryRun, Runner: runner, FS: hostFS, Log: log}
 		if err := svc.Backups.Load(); err != nil {

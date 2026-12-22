@@ -64,11 +64,11 @@ func TestRenderVhconf(t *testing.T) {
 	conf := string(b)
 	for _, want := range []string{
 		"docRoot                   $VH_ROOT/public_html",
-		"address                 uds://run/ourpanel/php/100001/lsphp84.sock",
+		"address                 uds://run/ultrapanel/php/100001/lsphp84.sock",
 		"add                     lsapi:lsphp84-t100001 php",
-		"location                /var/lib/ourpanel/acme-webroot/.well-known/acme-challenge/",
+		"location                /var/lib/ultrapanel/acme-webroot/.well-known/acme-challenge/",
 		"Strict-Transport-Security: max-age=31536000",
-		"keyFile                 /etc/ourpanel/certs/example.com/privkey.pem",
+		"keyFile                 /etc/ultrapanel/certs/example.com/privkey.pem",
 		"indexFiles              index.php, index.html",
 	} {
 		if !strings.Contains(conf, want) {
@@ -86,7 +86,7 @@ func TestRenderVhconf(t *testing.T) {
 	sus := site()
 	sus.Suspended, sus.RedirectTo = true, "https://other.example.com/"
 	b, _ = p.RenderVhconf(sus, false)
-	if !strings.Contains(string(b), "docRoot                   /var/lib/ourpanel/suspended") ||
+	if !strings.Contains(string(b), "docRoot                   /var/lib/ultrapanel/suspended") ||
 		strings.Contains(string(b), "lsapi") || strings.Contains(string(b), "other.example.com") {
 		t.Errorf("suspended site:\n%s", b)
 	}
@@ -133,7 +133,7 @@ func TestManagedSection(t *testing.T) {
 		t.Fatal("accepted a block without END marker")
 	}
 	empty, _ := p.RenderManaged(nil)
-	if !strings.Contains(string(empty), "listener ourpanel-https") {
+	if !strings.Contains(string(empty), "listener ultrapanel-https") {
 		t.Fatal("no listeners without sites")
 	}
 }
@@ -146,10 +146,10 @@ func TestQuadlet(t *testing.T) {
 	}
 	q := string(b)
 	for _, want := range []string{
-		"Rootfs=/var/lib/ourpanel/php/8.4", "Tmpfs=/srv/tenants:rw,",
-		"ExecStartPre=/usr/bin/rm -f /run/ourpanel/php/100001/lsphp84.sock\n", "chmod 0777 /run/ourpanel/php/100001/lsphp84.sock ", "Exec=lsphp -b /run/php/lsphp84.sock",
-		"Volume=/srv/tenants/100001:/srv/tenants/100001:rw", "Volume=/run/ourpanel/php/100001:/run/php:rw",
-		"DropCapability=all", "ReadOnly=true", "NoNewPrivileges=true", "Volume=/etc/ourpanel/relay/100001:/etc/ourpanel/relay:ro",
+		"Rootfs=/var/lib/ultrapanel/php/8.4", "Tmpfs=/srv/tenants:rw,",
+		"ExecStartPre=/usr/bin/rm -f /run/ultrapanel/php/100001/lsphp84.sock\n", "chmod 0777 /run/ultrapanel/php/100001/lsphp84.sock ", "Exec=lsphp -b /run/php/lsphp84.sock",
+		"Volume=/srv/tenants/100001:/srv/tenants/100001:rw", "Volume=/run/ultrapanel/php/100001:/run/php:rw",
+		"DropCapability=all", "ReadOnly=true", "NoNewPrivileges=true", "Volume=/etc/ultrapanel/relay/100001:/etc/ultrapanel/relay:ro",
 	} {
 		if !strings.Contains(q, want) {
 			t.Errorf("quadlet lacks %q", want)
@@ -245,7 +245,7 @@ func TestFirewall(t *testing.T) {
 	}
 	on := render(p.RenderVhconf(s, false))
 	want := "module mod_security {\n  modsecurity             on\n  modsecurity_rules       `\nSecRuleEngine On\n" +
-		"SecAuditLog /var/log/ourpanel/web/example.com.firewall.log\nSecRuleRemoveById 942100\nSecRuleRemoveById 911100\n  `\n"
+		"SecAuditLog /var/log/ultrapanel/web/example.com.firewall.log\nSecRuleRemoveById 942100\nSecRuleRemoveById 911100\n  `\n"
 	if !strings.Contains(on, want) {
 		t.Errorf("vhconf lacks the firewall:\n%s", on)
 	}
@@ -254,7 +254,7 @@ func TestFirewall(t *testing.T) {
 		t.Errorf("detect:\n%s", c)
 	}
 	managed := render(p.RenderManaged([]Site{s}))
-	if !strings.Contains(managed, "modsecurity             off\n  modsecurity_rules_file  /etc/ourpanel/waf/waf.conf") {
+	if !strings.Contains(managed, "modsecurity             off\n  modsecurity_rules_file  /etc/ultrapanel/waf/waf.conf") {
 		t.Errorf("managed:\n%s", managed)
 	}
 

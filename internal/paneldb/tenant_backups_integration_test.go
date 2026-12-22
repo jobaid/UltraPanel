@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 // TestIntegrationTenantBackups: customers' own destinations and policy stay theirs, within

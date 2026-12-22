@@ -77,7 +77,7 @@
     switch (err && err.name) {
       case 'NotAllowedError': return 'The passkey request was cancelled or timed out.';
       case 'InvalidStateError': return 'This device already has a passkey for your account.';
-      case 'SecurityError': return "Passkeys don't work at this address. Open the panel at its configured address (OURPANEL_UI_URL).";
+      case 'SecurityError': return "Passkeys don't work at this address. Open the panel at its configured address (ULTRAPANEL_UI_URL).";
       case 'NotSupportedError': return "This browser or device doesn't support passkeys.";
       default: return 'The passkey request failed. Try again.';
     }

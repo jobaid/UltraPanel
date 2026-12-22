@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/ourpanel/ourpanel/internal/dnszone"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	"github.com/jobaid/UltraPanel/internal/dnszone"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 // Error is a message for the user.

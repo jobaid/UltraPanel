@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // Backups page: destinations, a policy and recent runs. For the admin (ADR-023) the

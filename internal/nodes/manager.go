@@ -27,12 +27,12 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/mtls"
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/pki"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/mtls"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/pki"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 type Options struct {

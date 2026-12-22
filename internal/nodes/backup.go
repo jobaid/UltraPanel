@@ -13,10 +13,10 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 // backupTimeout: a run with no outcome after this long is given up.
@@ -162,7 +162,7 @@ func jobRequest(j paneldb.BackupJob, secrets *secretbox.Box, oauth map[string]oa
 	case "gdrive", "onedrive":
 		p, ok := oauth[j.Provider]
 		if !ok {
-			return nil, fmt.Errorf("%s destinations aren't set up on this panel (OURPANEL_%s_CLIENT_ID)", j.Provider, strings.ToUpper(j.Provider))
+			return nil, fmt.Errorf("%s destinations aren't set up on this panel (ULTRAPANEL_%s_CLIENT_ID)", j.Provider, strings.ToUpper(j.Provider))
 		}
 		// rclone refreshes the access token with the same client during long jobs.
 		rc["client_id"], rc["token"] = p.ClientID, sec["token"]
@@ -205,7 +205,7 @@ func (m *Manager) freshToken(ctx context.Context, j *paneldb.BackupJob, fresh ma
 	}
 	p, ok := m.opt.OAuth[j.Provider]
 	if !ok || m.opt.Secrets == nil {
-		return fmt.Errorf("%s destinations aren't set up on this panel (OURPANEL_%s_CLIENT_ID)", j.Provider, strings.ToUpper(j.Provider))
+		return fmt.Errorf("%s destinations aren't set up on this panel (ULTRAPANEL_%s_CLIENT_ID)", j.Provider, strings.ToUpper(j.Provider))
 	}
 	aad := paneldb.BackupSecretAAD(j.DestinationID, "secret")
 	raw, err := m.opt.Secrets.Open(j.SecretEnc, aad)

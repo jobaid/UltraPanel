@@ -1,4 +1,4 @@
-# OurPanel — Master Blueprint
+# UltraPanel — Master Blueprint
 
 **Target OS:** EL10 (AlmaLinux 10 / Rocky Linux 10), x86_64 and aarch64
 **Language:** Go 1.27 · **Control-plane DB:** Percona PostgreSQL 19.0 · **Workload DB:** Percona Server 8.4 LTS
@@ -70,7 +70,7 @@
   `MailDomain`, `Mailbox`, `DNSZone`, `CronJob`, `BackupPolicy`.
 * Runs as root but **drops to the tenant uid** (`SysProcAttr.Credential`) for any I/O inside
   `/srv/tenants/<uid>`. Paths are opened with `os.Root` (RESOLVE_BENEATH semantics).
-* Keeps a **local state cache** (`/var/lib/ourpanel/agent/state.json`) so it can
+* Keeps a **local state cache** (`/var/lib/ultrapanel/agent/state.json`) so it can
   re-converge after a reboot while the master is down.
 
 ## 4. Resource lifecycle — desired state with generation fencing
@@ -105,7 +105,7 @@ dispatcher (SKIP LOCKED) ──Apply{kind,id,generation,spec}──► agent
 | End-user | Passkey / password (+ TOTP per plan policy) | own account |
 | API token | `op_<id>_<secret>` (Argon2id-hashed) | scopes ∩ plan features, optional read-only, expiry |
 | Billing system | HMAC-SHA256 signed requests, per-integration key | provisioning endpoints only |
-| Node agent | mTLS cert, SAN `spiffe://ourpanel/node/<uuid>` | gRPC only |
+| Node agent | mTLS cert, SAN `spiffe://ultrapanel/node/<uuid>` | gRPC only |
 
 * Sessions: opaque 256-bit id in a `__Host-` cookie, stored as **SHA-256 hash** in UNLOGGED `sessions`.
   Idle and absolute TTLs. Optional IP binding.
@@ -148,8 +148,8 @@ dispatcher (SKIP LOCKED) ──Apply{kind,id,generation,spec}──► agent
 ## 8. Repository layout
 
 ```
-OurPanel/
-├── api/proto/ourpanel/agent/v1/agent.proto   # mTLS gRPC contract
+UltraPanel/
+├── api/proto/ultrapanel/agent/v1/agent.proto   # mTLS gRPC contract
 ├── cmd/
 │   ├── panel-api/                            # master
 │   └── panel-agent/                          # node

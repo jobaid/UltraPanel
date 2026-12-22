@@ -1,4 +1,4 @@
-module github.com/ourpanel/ourpanel/tools/protogen
+module github.com/jobaid/UltraPanel/tools/protogen
 
 go 1.27
 

@@ -5,7 +5,7 @@
 // minute, to a folder only Roundcube's PHP user can read; the panel sends the browser here
 // with it. Every other login is refused: this Roundcube signs in to IMAP and SMTP as the
 // master user, so a login form would let any password in.
-class ourpanel_sso extends rcube_plugin
+class ultrapanel_sso extends rcube_plugin
 {
     public $task = 'login|logout';
 
@@ -20,9 +20,9 @@ class ourpanel_sso extends rcube_plugin
 
     public function startup($args)
     {
-        $token = isset($_GET['ourpanel_sso']) ? (string) $_GET['ourpanel_sso'] : '';
+        $token = isset($_GET['ultrapanel_sso']) ? (string) $_GET['ultrapanel_sso'] : '';
         if ($token !== '' && $args['task'] === 'login') {
-            $this->address = self::claim(rcmail::get_instance()->config->get('ourpanel_sso_dir'), $token, time());
+            $this->address = self::claim(rcmail::get_instance()->config->get('ultrapanel_sso_dir'), $token, time());
             if ($this->address !== null) {
                 $args['action'] = 'login';
             }

@@ -2,7 +2,7 @@
 
 // End-to-end UI tests against a real PostgreSQL (the database is wiped):
 //
-//	OURPANEL_TEST_PG_DSN='postgres://op@127.0.0.1:55432/ourpanel_test?sslmode=require' \
+//	ULTRAPANEL_TEST_PG_DSN='postgres://op@127.0.0.1:55432/ultrapanel_test?sslmode=require' \
 //	  go test -tags integration ./internal/web/
 package web
 
@@ -22,17 +22,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 func setup(t *testing.T) (*paneldb.DB, *httptest.Server) {
 	t.Helper()
-	dsn := os.Getenv("OURPANEL_TEST_PG_DSN")
+	dsn := os.Getenv("ULTRAPANEL_TEST_PG_DSN")
 	if dsn == "" {
-		t.Skip("OURPANEL_TEST_PG_DSN not set")
+		t.Skip("ULTRAPANEL_TEST_PG_DSN not set")
 	}
 	ctx := context.Background()
 	db, err := paneldb.Open(ctx, dsn)
@@ -140,7 +140,7 @@ func TestIntegrationAdminUI(t *testing.T) {
 	c := newClient(t, srv.URL)
 
 	// ── anonymous → login page
-	if code, body := c.get("/"); code != 200 || !strings.Contains(body, "Sign in to OurPanel") {
+	if code, body := c.get("/"); code != 200 || !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatalf("anonymous / → %d", code)
 	}
 
@@ -478,7 +478,7 @@ func TestIntegrationAdminUI(t *testing.T) {
 	if code, _ := c.post("/logout", url.Values{"csrf_token": {csrf}}, nil); code != 200 {
 		t.Fatalf("logout → %d", code)
 	}
-	if _, body := c.get("/"); !strings.Contains(body, "Sign in to OurPanel") {
+	if _, body := c.get("/"); !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatal("still signed in after logout")
 	}
 

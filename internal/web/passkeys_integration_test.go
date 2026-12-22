@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/auth"
 )
 
 var (

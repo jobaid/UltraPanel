@@ -1,18 +1,18 @@
 #!/bin/bash
-# Sets up one EMPTY AlmaLinux/Rocky Linux 10 server as an OurPanel test machine: control
+# Sets up one EMPTY AlmaLinux/Rocky Linux 10 server as an UltraPanel test machine: control
 # panel, web node and database node together. Safe to run again after a failure.
 #
 #   ./setup.sh                        tenants' files in a disk image (default 10G)
 #   TENANT_DEV=/dev/disk/by-id/... ./setup.sh   tenants' files on an empty disk (names like
 #                                     /dev/sdb can change when the server restarts)
 #
-# Next to this file: panel-api, panel-agent, Containerfile, ourpanel.cil and the two .service files.
+# Next to this file: panel-api, panel-agent, Containerfile, ultrapanel.cil and the two .service files.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 PHP_VERSIONS=${PHP_VERSIONS:-8.4}
 TENANT_DEV=${TENANT_DEV:-}
 TENANT_IMAGE_SIZE=${TENANT_IMAGE_SIZE:-10G}
-PHP_ROOT=/var/lib/ourpanel/php         # one folder for each PHP version
+PHP_ROOT=/var/lib/ultrapanel/php         # one folder for each PHP version
 say() { printf '\n== %s\n' "$*"; }
 die() { echo "setup: $*" >&2; exit 1; }
 
@@ -21,15 +21,15 @@ say "Checks"
 . /etc/os-release
 [[ " $ID ${ID_LIKE:-} " == *" rhel "* && "$VERSION_ID" == 10* ]] || die "this needs EL10, not $PRETTY_NAME"
 [ "$(uname -m)" = x86_64 ] || die "this needs x86_64"
-for f in panel-api panel-agent Containerfile ourpanel-api.service ourpanel-agent.service; do [ -f "$f" ] || die "$f is missing"; done
-if [ ! -e /etc/ourpanel/.setup ]; then # not ours yet: refuse a server that is in use
+for f in panel-api panel-agent Containerfile ultrapanel-api.service ultrapanel-agent.service; do [ -f "$f" ] || die "$f is missing"; done
+if [ ! -e /etc/ultrapanel/.setup ]; then # not ours yet: refuse a server that is in use
   for u in httpd nginx mariadb mysqld postgresql lshttpd docker; do
     ! systemctl is-active --quiet "$u" || die "$u is running here; use an empty server"
   done
   [ ! -e /var/lib/mysql/ibdata1 ] || die "/var/lib/mysql holds databases; use an empty server"
 fi
-install -d -m 0755 /etc/ourpanel /var/lib/ourpanel
-touch /etc/ourpanel/.setup
+install -d -m 0755 /etc/ultrapanel /var/lib/ultrapanel
+touch /etc/ultrapanel/.setup
 echo "$PRETTY_NAME, $(nproc) CPUs, $(free -m | awk '/^Mem/{print $2}') MB memory, SELinux $(getenforce)"
 
 say "Packages"
@@ -56,7 +56,7 @@ if ! mountpoint -q /srv/tenants; then
     mkfs.xfs "$TENANT_DEV"
     src="UUID=$(blkid -s UUID -o value "$TENANT_DEV")" opts=prjquota,nodev,nosuid
   else
-    src=/var/lib/ourpanel/tenants.img opts=loop,prjquota,nodev,nosuid
+    src=/var/lib/ultrapanel/tenants.img opts=loop,prjquota,nodev,nosuid
     [ -e "$src" ] || { truncate -s "$TENANT_IMAGE_SIZE" "$src.new"; mkfs.xfs -q "$src.new"; mv "$src.new" "$src"; }
   fi
   install -d -m 0755 /srv/tenants
@@ -68,7 +68,7 @@ fi
 
 say "Percona Server for MySQL"
 if [ ! -d /var/lib/mysql/mysql ]; then
-  [ -e /etc/my.cnf.before-ourpanel ] || cp -a /etc/my.cnf /etc/my.cnf.before-ourpanel 2>/dev/null || true
+  [ -e /etc/my.cnf.before-ultrapanel ] || cp -a /etc/my.cnf /etc/my.cnf.before-ultrapanel 2>/dev/null || true
   # The socket gets a folder of its own, because that folder is mounted into PHP containers.
   cat > /etc/my.cnf <<'CNF'
 [mysqld]
@@ -87,26 +87,26 @@ CNF
   mysqld --initialize-insecure --user=mysql   # root without a password, for the next few lines only
   restorecon -R /var/lib/mysql /var/log/mysqld.log
 fi
-echo 'd /run/mysqld 0755 mysql mysql -' > /etc/tmpfiles.d/ourpanel-mysql.conf
-systemd-tmpfiles --create /etc/tmpfiles.d/ourpanel-mysql.conf
+echo 'd /run/mysqld 0755 mysql mysql -' > /etc/tmpfiles.d/ultrapanel-mysql.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/ultrapanel-mysql.conf
 systemctl enable --now mysqld
 # Both accounts sign in only as the Linux user root over the socket: no password exists.
 [ -n "$(mysql -u root -Ne "SELECT 1 FROM information_schema.plugins WHERE plugin_name = 'auth_socket'")" ] ||
   mysql -u root -e "INSTALL PLUGIN auth_socket SONAME 'auth_socket.so'"
 mysql -u root <<'SQL'
 ALTER USER root@localhost IDENTIFIED WITH auth_socket;
-CREATE USER IF NOT EXISTS ourpanel_agent@localhost IDENTIFIED WITH auth_socket AS 'root';
-GRANT ALL ON *.* TO ourpanel_agent@localhost WITH GRANT OPTION;
+CREATE USER IF NOT EXISTS ultrapanel_agent@localhost IDENTIFIED WITH auth_socket AS 'root';
+GRANT ALL ON *.* TO ultrapanel_agent@localhost WITH GRANT OPTION;
 SQL
 
 say "PostgreSQL 19"
 [ -e /var/lib/pgsql/19/data/PG_VERSION ] || /usr/pgsql-19/bin/postgresql-19-setup initdb
 systemctl enable --now postgresql-19
-id ourpanel >/dev/null 2>&1 || useradd --system --home-dir /var/lib/ourpanel-api --shell /sbin/nologin ourpanel
+id ultrapanel >/dev/null 2>&1 || useradd --system --home-dir /var/lib/ultrapanel-api --shell /sbin/nologin ultrapanel
 pg() { runuser -u postgres -- /usr/pgsql-19/bin/psql -X -d postgres -tAc "$1"; }
-# Signs in over the socket as the Linux user ourpanel ("peer", the default for sockets).
-[ -n "$(pg "SELECT 1 FROM pg_roles WHERE rolname = 'ourpanel'")" ] || pg "CREATE ROLE ourpanel LOGIN"
-[ -n "$(pg "SELECT 1 FROM pg_database WHERE datname = 'ourpanel'")" ] || pg "CREATE DATABASE ourpanel OWNER ourpanel"
+# Signs in over the socket as the Linux user ultrapanel ("peer", the default for sockets).
+[ -n "$(pg "SELECT 1 FROM pg_roles WHERE rolname = 'ultrapanel'")" ] || pg "CREATE ROLE ultrapanel LOGIN"
+[ -n "$(pg "SELECT 1 FROM pg_database WHERE datname = 'ultrapanel'")" ] || pg "CREATE DATABASE ultrapanel OWNER ultrapanel"
 
 say "PHP images: $PHP_VERSIONS"
 # Each version becomes one folder, which every tenant's container uses read-only.
@@ -115,9 +115,9 @@ cp /etc/yum.repos.d/litespeed.repo /etc/pki/rpm-gpg/RPM-GPG-KEY-litespeed .
 install -d -m 0755 "$PHP_ROOT"
 for v in $PHP_VERSIONS; do
   [ ! -e "$PHP_ROOT/$v" ] || continue
-  podman build --build-arg TAG="${v//./}" -t "localhost/ourpanel/lsphp:$v" -f Containerfile .
+  podman build --build-arg TAG="${v//./}" -t "localhost/ultrapanel/lsphp:$v" -f Containerfile .
   rm -rf "$PHP_ROOT/$v.new"; install -d -m 0755 "$PHP_ROOT/$v.new"
-  c="$(podman create "localhost/ourpanel/lsphp:$v" true)"
+  c="$(podman create "localhost/ultrapanel/lsphp:$v" true)"
   podman export "$c" | tar -xp --numeric-owner -C "$PHP_ROOT/$v.new"
   podman rm "$c" >/dev/null
   rm -rf "$PHP_ROOT/$v.new"/run/* # Podman copies /run into memory, as the tenant: it must be readable
@@ -127,42 +127,42 @@ done
 say "SELinux labels"
 label() { semanage fcontext -a -t "$1" "$2" 2>/dev/null || semanage fcontext -m -t "$1" "$2"; }
 label container_file_t '/srv/tenants(/.*)?'
-label container_file_t '/run/ourpanel/php(/.*)?'
-label container_file_t '/etc/ourpanel/relay(/.*)?'
+label container_file_t '/run/ultrapanel/php(/.*)?'
+label container_file_t '/etc/ultrapanel/relay(/.*)?'
 label container_ro_file_t "$PHP_ROOT(/.*)?"
-install -d -m 0755 /etc/ourpanel/relay # so what the agent makes in it gets the label too
-restorecon -R /srv/tenants /etc/ourpanel "$PHP_ROOT"
-semodule -i ourpanel.cil
+install -d -m 0755 /etc/ultrapanel/relay # so what the agent makes in it gets the label too
+restorecon -R /srv/tenants /etc/ultrapanel "$PHP_ROOT"
+semodule -i ultrapanel.cil
 
-say "OurPanel"
+say "UltraPanel"
 install -m 0755 panel-api panel-agent /usr/sbin/
-install -m 0644 ourpanel-api.service ourpanel-agent.service /etc/systemd/system/
-restorecon /usr/sbin/panel-api /usr/sbin/panel-agent /etc/systemd/system/ourpanel-*.service
+install -m 0644 ultrapanel-api.service ultrapanel-agent.service /etc/systemd/system/
+restorecon /usr/sbin/panel-api /usr/sbin/panel-agent /etc/systemd/system/ultrapanel-*.service
 # The panel listens on this server only; reach it through an SSH tunnel.
-[ -e /etc/ourpanel/api.env ] || cat > /etc/ourpanel/api.env <<'ENV'
-OURPANEL_API_LISTEN=127.0.0.1:8080
-OURPANEL_PG_DSN='host=/run/postgresql user=ourpanel dbname=ourpanel'
-OURPANEL_AUTO_MIGRATE=true
-OURPANEL_CA_DIR=/var/lib/ourpanel-api/ca
-OURPANEL_KEK_FILE=/var/lib/ourpanel-api/kek
-OURPANEL_UI_URL=http://localhost:8080
-OURPANEL_COOKIE_SECURE=false
+[ -e /etc/ultrapanel/api.env ] || cat > /etc/ultrapanel/api.env <<'ENV'
+ULTRAPANEL_API_LISTEN=127.0.0.1:8080
+ULTRAPANEL_PG_DSN='host=/run/postgresql user=ultrapanel dbname=ultrapanel'
+ULTRAPANEL_AUTO_MIGRATE=true
+ULTRAPANEL_CA_DIR=/var/lib/ultrapanel-api/ca
+ULTRAPANEL_KEK_FILE=/var/lib/ultrapanel-api/kek
+ULTRAPANEL_UI_URL=http://localhost:8080
+ULTRAPANEL_COOKIE_SECURE=false
 ENV
-[ -e /etc/ourpanel/agent.env ] || cat > /etc/ourpanel/agent.env <<'ENV'
-OURPANEL_AGENT_LISTEN=127.0.0.1:7443
-OURPANEL_MYSQL_SOCKET=/run/mysqld/mysqld.sock
+[ -e /etc/ultrapanel/agent.env ] || cat > /etc/ultrapanel/agent.env <<'ENV'
+ULTRAPANEL_AGENT_LISTEN=127.0.0.1:7443
+ULTRAPANEL_MYSQL_SOCKET=/run/mysqld/mysqld.sock
 # Real certificates: uncomment to accept Let's Encrypt's subscriber agreement.
-#OURPANEL_ACME_ACCEPT_TOS=true
+#ULTRAPANEL_ACME_ACCEPT_TOS=true
 ENV
 # Not used, and tenants' PHP could reach them: the web server's own admin page and sample site.
 sed -i -e 's/^disableWebAdmin .*/disableWebAdmin 1/' -e 's/^\( *address  *\)\*:8088/\1127.0.0.1:8088/' /usr/local/lsws/conf/httpd_config.conf
 grep -q '^disableWebAdmin 1' /usr/local/lsws/conf/httpd_config.conf || die "couldn't turn off OpenLiteSpeed's WebAdmin"
 systemctl daemon-reload
-systemctl enable --now lshttpd ourpanel-api
+systemctl enable --now lshttpd ultrapanel-api
 systemctl restart lshttpd
-systemctl restart ourpanel-api # a new binary on a second run
-systemctl enable ourpanel-agent
-if [ -e /etc/ourpanel/agent/node.key ]; then systemctl restart ourpanel-agent; fi
+systemctl restart ultrapanel-api # a new binary on a second run
+systemctl enable ultrapanel-agent
+if [ -e /etc/ultrapanel/agent/node.key ]; then systemctl restart ultrapanel-agent; fi
 
 say "Firewall"
 # ssh is allowed by default; if sshd listens elsewhere, stop before locking anyone out.
@@ -173,13 +173,13 @@ firewall-cmd -q --reload
 
 say "Done"
 for i in $(seq 20); do curl -fsS http://127.0.0.1:8080/readyz && break; sleep 1; done; echo
-systemctl is-active mysqld postgresql-19 lshttpd ourpanel-api
+systemctl is-active mysqld postgresql-19 lshttpd ultrapanel-api
 cat <<'NEXT'
 Next:
   1. Make an administrator (the password is shown once):
-       set -a; . /etc/ourpanel/api.env; set +a
-       runuser -u ourpanel -- /usr/sbin/panel-api create-admin -username admin -email you@example.com
+       set -a; . /etc/ultrapanel/api.env; set +a
+       runuser -u ultrapanel -- /usr/sbin/panel-api create-admin -username admin -email you@example.com
   2. In the panel, add a node with the address 127.0.0.1:7443 and the roles web and db.
   3. panel-agent enroll -insecure-http -master http://127.0.0.1:8080 -token <join token>
-     systemctl start ourpanel-agent
+     systemctl start ultrapanel-agent
 NEXT

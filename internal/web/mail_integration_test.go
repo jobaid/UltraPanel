@@ -16,10 +16,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/dnszone"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/dnszone"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 func TestIntegrationMail(t *testing.T) {
@@ -337,7 +337,7 @@ func TestIntegrationMail(t *testing.T) {
 		}
 		return resp.StatusCode, html.UnescapeString(string(b))
 	}
-	if code, loc := webmail(aliceC, "/my", aliceCSRF, am, info); code != 303 || loc != "https://mail1.example.net/?_task=login&ourpanel_sso="+tok ||
+	if code, loc := webmail(aliceC, "/my", aliceCSRF, am, info); code != 303 || loc != "https://mail1.example.net/?_task=login&ultrapanel_sso="+tok ||
 		len(asked) != 1 || asked[0] != mail1+" info@alice.example" {
 		t.Fatalf("webmail → %d %s %v", code, loc, asked)
 	}

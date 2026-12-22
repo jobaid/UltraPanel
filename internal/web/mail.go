@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/mailcfg"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/mailcfg"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 type mailData struct {
@@ -224,7 +224,7 @@ func (s *Server) mailboxWebmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit(r, "mailbox.webmail", "mail_domain", id, map[string]any{"mailbox": mid, "address": address})
-	http.Redirect(w, r, "https://"+host+"/?_task=login&ourpanel_sso="+token, http.StatusSeeOther)
+	http.Redirect(w, r, "https://"+host+"/?_task=login&ultrapanel_sso="+token, http.StatusSeeOther)
 }
 
 func (s *Server) mailboxDelete(w http.ResponseWriter, r *http.Request) {

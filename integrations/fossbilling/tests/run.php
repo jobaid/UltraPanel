@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Runs the OurPanel server manager against a running panel, without FOSSBilling.
+ * Runs the UltraPanel server manager against a running panel, without FOSSBilling.
  *
  * stubs.php has small stand-ins for the FOSSBilling classes the manager uses (written from
  * FOSSBilling's public interface; they hold values and send HTTP, nothing more).
@@ -15,7 +15,7 @@ declare(strict_types=1);
  */
 
 require __DIR__ . '/stubs.php';
-require __DIR__ . '/../OurPanel.php';
+require __DIR__ . '/../UltraPanel.php';
 
 $failures = 0;
 function check(bool $ok, string $what): void
@@ -39,7 +39,7 @@ function expectError(callable $f, string $contains, string $what): void
 
 // The same vector as internal/billingsig (computed there with openssl).
 check(
-    Server_Manager_OurPanel::signature('test-key', 1700000000, 'nonce-0123456789', 'POST', '/api/v1/provisioning/accounts', '{"external_id":"abc"}')
+    Server_Manager_UltraPanel::signature('test-key', 1700000000, 'nonce-0123456789', 'POST', '/api/v1/provisioning/accounts', '{"external_id":"abc"}')
         === 't=1700000000,n=nonce-0123456789,v1=75d1e296bf0dea39eabd1fb7daf1f7bcb64d24a567464da8617c56ca6faa7cca',
     'signature matches the Go vector'
 );
@@ -56,12 +56,12 @@ $options = [
     'username' => $id,
     'accesshash' => getenv('OP_KEY') ?: '',
 ];
-$m = new Server_Manager_OurPanel($options);
+$m = new Server_Manager_UltraPanel($options);
 
-expectError(fn () => new Server_Manager_OurPanel(['host' => 'x', 'username' => $id, 'accesshash' => 'nope']),
+expectError(fn () => new Server_Manager_UltraPanel(['host' => 'x', 'username' => $id, 'accesshash' => 'nope']),
     'billing key', 'init refuses a key without opbk_');
 check($m->testConnection(), 'testConnection');
-expectError(fn () => (new Server_Manager_OurPanel(['accesshash' => 'opbk_' . str_repeat('A', 43)] + $options))->testConnection(),
+expectError(fn () => (new Server_Manager_UltraPanel(['accesshash' => 'opbk_' . str_repeat('A', 43)] + $options))->testConnection(),
     'Bad signature', 'a wrong key is refused');
 
 $user = $m->generateUsername('9Shop-Example.COM');
@@ -91,12 +91,12 @@ expectError(fn () => $m->changeAccountPackage($account, (new Server_Package())->
     'changeAccountPackage to a missing plan');
 check($m->changeAccountPassword($account, 'Another-Pass-456'), 'changeAccountPassword');
 expectError(fn () => $m->changeAccountPassword($account, 'short'), 'at least 8', 'a short password is refused');
-expectError(fn () => $m->changeAccountDomain($account, 'other.example'), 'Change sites in OurPanel', 'changeAccountDomain is refused');
+expectError(fn () => $m->changeAccountDomain($account, 'other.example'), 'Change sites in UltraPanel', 'changeAccountDomain is refused');
 
 $url = $m->getLoginUrl($account);
 check((bool) preg_match('#/login/link/[A-Za-z0-9_-]{43}$#', $url), "getLoginUrl gives a login link ($url)");
 check(str_ends_with($m->getLoginUrl(null), '/login'), 'getLoginUrl without an account');
-file_put_contents(sys_get_temp_dir() . '/ourpanel-login-link.txt', $url);
+file_put_contents(sys_get_temp_dir() . '/ultrapanel-login-link.txt', $url);
 
 $other = (clone $account)->setUsername('nosuch' . random_int(1000, 9999));
 expectError(fn () => $m->suspendAccount($other), "didn't create it", 'suspend an unknown service');

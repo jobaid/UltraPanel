@@ -9,8 +9,8 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/pki"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/pki"
 )
 
 // Request is the JSON body of POST /api/v1/enroll.
@@ -69,7 +69,7 @@ func Handler(db *paneldb.DB, ca *pki.CA, log *slog.Logger) http.Handler {
 			return
 		}
 		if fp != ca.Fingerprint() {
-			fail(http.StatusBadRequest, "this join token was issued by a different OurPanel master")
+			fail(http.StatusBadRequest, "this join token was issued by a different UltraPanel master")
 			return
 		}
 		block, _ := pem.Decode([]byte(req.CSRPEM))

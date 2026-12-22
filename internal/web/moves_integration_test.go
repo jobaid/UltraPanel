@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // TestIntegrationMovePage: an admin starts a move from the account page and follows it;

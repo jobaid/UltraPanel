@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/cpbackup"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/cpbackup"
 )
 
 // TestImportHelperProcess stands in for "setpriv … tar" and "setpriv … mysql": it records
@@ -132,7 +132,7 @@ func TestImport(t *testing.T) {
 		"docroot":       func(r *agentv1.RunJobRequest) { r.Params["docroots"] = "../x" },
 		"other db":      func(r *agentv1.RunJobRequest) { r.Params["databases"] = "a=t100002_x" },
 		"old name":      func(r *agentv1.RunJobRequest) { r.Params["databases"] = "a/b=t100001_x" },
-		"other user":    func(r *agentv1.RunJobRequest) { r.Params["db_user"] = "ourpanel_agent" },
+		"other user":    func(r *agentv1.RunJobRequest) { r.Params["db_user"] = "ultrapanel_agent" },
 		"no password":   func(r *agentv1.RunJobRequest) { r.Secret = nil },
 		"tenant's user": func(r *agentv1.RunJobRequest) { r.Params["db_user"] = "t100002_x" },
 	} {

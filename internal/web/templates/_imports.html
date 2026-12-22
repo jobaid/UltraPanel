@@ -58,7 +58,7 @@
     <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
     <label>File name <input name="file" required maxlength="210" autocomplete="off" placeholder="cpmove-example.tar.gz"></label>
     <button class="btn" type="submit">Read backup</button>
-    <p class="muted small">Copy the full backup to <span class="mono">/var/lib/ourpanel/agent/import</span> on {{$a.Node}} first.
+    <p class="muted small">Copy the full backup to <span class="mono">/var/lib/ultrapanel/agent/import</span> on {{$a.Node}} first.
       You see what it holds before anything is imported. Mail, DNS and cron jobs don't come along.</p>
   </form>
   {{end}}

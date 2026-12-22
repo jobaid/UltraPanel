@@ -11,10 +11,10 @@ import (
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/mailcfg"
-	"github.com/ourpanel/ourpanel/internal/storage/xfsquota"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/mailcfg"
+	"github.com/jobaid/UltraPanel/internal/storage/xfsquota"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 // TenantReconciler converges one tenant's Linux identity and resource limits
@@ -121,7 +121,7 @@ func (t *TenantReconciler) plan(s *agentv1.TenantSpec, deleted bool) (tenantPlan
 	// Tenant ids are above login.defs' UID_MAX and GID_MAX. Without raising those, useradd
 	// picks another group id and gives no subordinate ids, which rootless Podman needs.
 	p.CreateUser = [][]string{{"useradd", "-K", "UID_MAX=" + uid, "-K", "GID_MAX=" + uid, "--uid", uid, "--user-group", "--home-dir", home,
-		"--no-create-home", "--shell", "/sbin/nologin", "--comment", "OurPanel tenant", user}}
+		"--no-create-home", "--shell", "/sbin/nologin", "--comment", "UltraPanel tenant", user}}
 
 	l := s.GetLimits()
 	slice := []string{"systemctl", "set-property", "user-" + uid + ".slice"}

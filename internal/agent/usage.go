@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/storage/xfsquota"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/storage/xfsquota"
 )
 
 // UsageCollector measures what each tenant on this node uses (Phase 6): disk and inodes

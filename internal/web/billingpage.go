@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 const maxAllowedIPs = 50

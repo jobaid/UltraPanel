@@ -1,17 +1,17 @@
 [Unit]
-Description=OurPanel control panel
+Description=UltraPanel control panel
 After=network-online.target postgresql-19.service
 Wants=network-online.target
 Requires=postgresql-19.service
 
 [Service]
-User=ourpanel
-Group=ourpanel
-EnvironmentFile=/etc/ourpanel/api.env
+User=ultrapanel
+Group=ultrapanel
+EnvironmentFile=/etc/ultrapanel/api.env
 ExecStart=/usr/sbin/panel-api serve
 Restart=on-failure
 RestartSec=3
-StateDirectory=ourpanel-api
+StateDirectory=ultrapanel-api
 StateDirectoryMode=0700
 NoNewPrivileges=yes
 ProtectSystem=strict

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 func TestIntegrationAccountLifecycle(t *testing.T) {
@@ -235,7 +235,7 @@ func TestIntegrationAccountLifecycle(t *testing.T) {
 		t.Fatalf("password reset → %d", code)
 	}
 	newPW := first(t, reSecret, body)
-	if _, body := customer.get("/my"); !strings.Contains(body, "Sign in to OurPanel") {
+	if _, body := customer.get("/my"); !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatal("customer still signed in after the password reset")
 	}
 	if code, _ := customer.post("/login", url.Values{"username": {"alice"}, "password": {alicePW}}, nil); code == 200 {
@@ -268,7 +268,7 @@ func TestIntegrationAccountLifecycle(t *testing.T) {
 		count(`SELECT count(*) FROM sessions s JOIN principals p ON p.id = s.principal_id WHERE p.username = 'alice'`) != 0 {
 		t.Fatal("terminate left grants, an enabled principal or sessions")
 	}
-	if _, body := customer.get("/my"); !strings.Contains(body, "Sign in to OurPanel") {
+	if _, body := customer.get("/my"); !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatal("customer still signed in after termination")
 	}
 	if _, body := customer.post("/login", url.Values{"username": {"alice"}, "password": {newPW}}, nil); strings.Contains(body, "<h1>Overview</h1>") {

@@ -1,10 +1,10 @@
 // Package pki is the master's internal certificate authority (ADR-011).
 //
 // The CA signs exactly two kinds of leaf certificates:
-//   - node certificates, from a CSR sent at enrollment: URI SAN spiffe://ourpanel/node/<uuid>,
+//   - node certificates, from a CSR sent at enrollment: URI SAN spiffe://ultrapanel/node/<uuid>,
 //     ServerAuth, 30 days
 //   - the control-plane client certificate, created in memory by panel-api at start:
-//     URI SAN spiffe://ourpanel/control-plane, ClientAuth, 24 hours, renewed automatically
+//     URI SAN spiffe://ultrapanel/control-plane, ClientAuth, 24 hours, renewed automatically
 //
 // The CA key lives on the master only (0600 file). Phase 6 moves it to a PKCS#11/TPM
 // key or an offline root plus an online intermediate.
@@ -30,7 +30,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/mtls"
+	"github.com/jobaid/UltraPanel/internal/mtls"
 )
 
 const (
@@ -97,14 +97,14 @@ func create(dir, certPath, keyPath string) error {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          randomSerial(),
-		Subject:               pkix.Name{CommonName: "OurPanel Internal CA", Organization: []string{"OurPanel"}},
+		Subject:               pkix.Name{CommonName: "UltraPanel Internal CA", Organization: []string{"UltraPanel"}},
 		NotBefore:             time.Now().Add(-clockSkew),
 		NotAfter:              time.Now().AddDate(10, 0, 0),
 		IsCA:                  true,
 		BasicConstraintsValid: true,
 		MaxPathLenZero:        true, // signs leaves only
 		KeyUsage:              x509.KeyUsageCertSign | x509.KeyUsageCRLSign,
-		PermittedURIDomains:   []string{mtls.TrustDomain}, // name constraint: spiffe://ourpanel/... only
+		PermittedURIDomains:   []string{mtls.TrustDomain}, // name constraint: spiffe://ultrapanel/... only
 	}
 	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
 	if err != nil {
@@ -195,7 +195,7 @@ func (c *CA) IssueControlPlane() (tls.Certificate, time.Time, error) {
 		return tls.Certificate{}, time.Time{}, err
 	}
 	u, _ := url.Parse(mtls.ControlPlaneID)
-	sc, err := c.sign(&key.PublicKey, pkix.Name{CommonName: "OurPanel control plane"}, u, ControlPlaneCertTTL, x509.ExtKeyUsageClientAuth)
+	sc, err := c.sign(&key.PublicKey, pkix.Name{CommonName: "UltraPanel control plane"}, u, ControlPlaneCertTTL, x509.ExtKeyUsageClientAuth)
 	if err != nil {
 		return tls.Certificate{}, time.Time{}, err
 	}

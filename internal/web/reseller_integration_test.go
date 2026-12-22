@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/auth"
 )
 
 var reH1Overview = regexp.MustCompile(`<h1>Overview</h1>`)
@@ -336,7 +336,7 @@ func TestIntegrationResellers(t *testing.T) {
 	}
 	code, body = admin.post("/resellers/"+hostcoID+"/status", url.Values{"csrf_token": {csrf}, "status": {"disabled"}}, nil)
 	expect("turn hostco off", code, body, 200, "Reseller turned off")
-	if _, body := hostco.get("/r"); !strings.Contains(body, "Sign in to OurPanel") {
+	if _, body := hostco.get("/r"); !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatal("a turned-off reseller is still signed in")
 	}
 	if code, _ := newClient(t, srv.URL).post("/login", url.Values{"username": {"hostco"}, "password": {hostcoPW}}, nil); code != 401 {
@@ -347,7 +347,7 @@ func TestIntegrationResellers(t *testing.T) {
 	}
 	code, body = admin.post("/resellers/"+hostcoID+"/status", url.Values{"csrf_token": {csrf}, "status": {"active"}}, nil)
 	expect("turn hostco on", code, body, 200, "turned on")
-	if _, body := idle.get("/r"); !strings.Contains(body, "Sign in to OurPanel") {
+	if _, body := idle.get("/r"); !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatal("an old session came back when the reseller was turned on again")
 	}
 	code, body = admin.post("/resellers/"+hostcoID+"/password", url.Values{"csrf_token": {csrf}}, nil)

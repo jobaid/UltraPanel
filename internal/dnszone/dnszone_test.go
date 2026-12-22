@@ -126,7 +126,7 @@ func TestCatalogAndConf(t *testing.T) {
 		"0195f6a0-0000-7000-8000-000000000002": "b.example",
 		"0195f6a0-0000-7000-8000-000000000001": "a.example",
 	})
-	want := "$ORIGIN catalog.ourpanel.invalid.\n$TTL 0\n@ IN SOA invalid. invalid. ( 77 3600 600 86400 0 )\n@ IN NS invalid.\nversion IN TXT \"2\"\n" +
+	want := "$ORIGIN catalog.ultrapanel.invalid.\n$TTL 0\n@ IN SOA invalid. invalid. ( 77 3600 600 86400 0 )\n@ IN NS invalid.\nversion IN TXT \"2\"\n" +
 		"0195f6a0000070008000000000000001.zones IN PTR a.example.\n0195f6a0000070008000000000000002.zones IN PTR b.example.\n"
 	if !strings.HasSuffix(string(cat), want) {
 		t.Errorf("catalog:\n%s", cat)
@@ -134,10 +134,10 @@ func TestCatalogAndConf(t *testing.T) {
 	if CatalogSerial(cat) != 77 || CatalogSerial(nil) != 0 {
 		t.Error("CatalogSerial")
 	}
-	conf := string(RenderConf("/var/named/ourpanel", []string{"b.example", "a.example"}))
-	want = `zone "catalog.ourpanel.invalid" { type primary; file "/var/named/ourpanel/catalog.zone"; };
-zone "a.example" { type primary; file "/var/named/ourpanel/a.example.zone"; };
-zone "b.example" { type primary; file "/var/named/ourpanel/b.example.zone"; };
+	conf := string(RenderConf("/var/named/ultrapanel", []string{"b.example", "a.example"}))
+	want = `zone "catalog.ultrapanel.invalid" { type primary; file "/var/named/ultrapanel/catalog.zone"; };
+zone "a.example" { type primary; file "/var/named/ultrapanel/a.example.zone"; };
+zone "b.example" { type primary; file "/var/named/ultrapanel/b.example.zone"; };
 `
 	if !strings.HasSuffix(conf, want) {
 		t.Errorf("conf:\n%s", conf)

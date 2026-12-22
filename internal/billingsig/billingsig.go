@@ -2,8 +2,8 @@
 //
 // A billing system sends two headers:
 //
-//	X-OurPanel-Integration: <integration id>
-//	X-OurPanel-Signature:   t=<unix seconds>,n=<nonce>,v1=<hex HMAC-SHA256(key, message)>
+//	X-UltraPanel-Integration: <integration id>
+//	X-UltraPanel-Signature:   t=<unix seconds>,n=<nonce>,v1=<hex HMAC-SHA256(key, message)>
 //
 // where message is "<t>\n<nonce>\n<METHOD>\n<path and query, as sent>\n<body>" and the
 // nonce is 16–64 random characters from [A-Za-z0-9_-], new for every request. Signing the
@@ -27,8 +27,8 @@ import (
 
 const (
 	// HeaderIntegration and HeaderSignature are the request headers.
-	HeaderIntegration = "X-OurPanel-Integration"
-	HeaderSignature   = "X-OurPanel-Signature"
+	HeaderIntegration = "X-UltraPanel-Integration"
+	HeaderSignature   = "X-UltraPanel-Signature"
 	// MaxSkew is how far a request's time may be from the panel's clock.
 	MaxSkew = 5 * time.Minute
 )

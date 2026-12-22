@@ -52,14 +52,14 @@ func TestValidateUserGrantsStayInTenant(t *testing.T) {
 
 func TestBackupArgv(t *testing.T) {
 	argv, err := BackupArgv(BackupOptions{
-		TargetDir: "/var/lib/ourpanel/backups/2026-12-20", Socket: "/var/lib/mysql/mysql.sock",
-		User: "ourpanel_agent", Parallel: 4, Compress: true,
+		TargetDir: "/var/lib/ultrapanel/backups/2026-12-20", Socket: "/var/lib/mysql/mysql.sock",
+		User: "ultrapanel_agent", Parallel: 4, Compress: true,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"xtrabackup", "--backup", "--target-dir=/var/lib/ourpanel/backups/2026-12-20",
-		"--socket=/var/lib/mysql/mysql.sock", "--user=ourpanel_agent", "--parallel=4", "--compress=zstd"}
+	want := []string{"xtrabackup", "--backup", "--target-dir=/var/lib/ultrapanel/backups/2026-12-20",
+		"--socket=/var/lib/mysql/mysql.sock", "--user=ultrapanel_agent", "--parallel=4", "--compress=zstd"}
 	if !slices.Equal(argv, want) {
 		t.Fatalf("got %q", argv)
 	}

@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 var (

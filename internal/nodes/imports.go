@@ -11,9 +11,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/cpbackup"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/cpbackup"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // imports drives open imports (ADR-031): the node reads the backup, and after the admin

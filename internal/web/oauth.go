@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // Google Drive and OneDrive destinations (ADR-025, ADR-026): the admin, or a customer for

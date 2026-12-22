@@ -18,9 +18,9 @@ import (
 	"sync"
 	"time"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/cpbackup"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/cpbackup"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 // jobTable keeps job states in memory: after an agent restart the panel sees NotFound and
@@ -71,7 +71,7 @@ func (t *jobTable) launch(id string, do func(context.Context) (map[string]string
 // in as a MySQL user that has only the tenant's databases.
 type Importer struct {
 	Root        string // tenant homes, e.g. /srv/tenants
-	Dir         string // where the operator puts backups (root only), e.g. /var/lib/ourpanel/agent/import
+	Dir         string // where the operator puts backups (root only), e.g. /var/lib/ultrapanel/agent/import
 	MySQLSocket string
 	DryRun      bool // read the backup, but unpack and load nothing
 	Command     func(ctx context.Context, name string, args ...string) *exec.Cmd

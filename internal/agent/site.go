@@ -14,8 +14,8 @@ import (
 	"sort"
 	"sync"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 const (
@@ -94,7 +94,7 @@ func (r *SiteReconciler) Init() error {
 		return err
 	}
 	rotate := fmt.Sprintf(wafRotate, path.Join(r.Paths.LogDir, "*.firewall.log"), r.OLSUser, r.OLSGroup)
-	if err := r.FS.WriteFile("/etc/logrotate.d/ourpanel-firewall", []byte(rotate), 0o644); err != nil {
+	if err := r.FS.WriteFile("/etc/logrotate.d/ultrapanel-firewall", []byte(rotate), 0o644); err != nil {
 		return err
 	}
 	return r.FS.WriteFile(path.Join(r.Paths.SuspendedDir, "index.html"), []byte(suspendedIndex), 0o644)
@@ -418,7 +418,7 @@ func (r *SiteReconciler) syncPHP(ctx context.Context, uid uint32, sites map[stri
 		sock := r.Paths.PHPSocketDir(uid)
 		// systemd-tmpfiles also makes the folder after a restart, and gives it its SELinux
 		// label, without which the container can't write there.
-		conf := fmt.Sprintf("/etc/tmpfiles.d/ourpanel-php-%d.conf", uid)
+		conf := fmt.Sprintf("/etc/tmpfiles.d/ultrapanel-php-%d.conf", uid)
 		line := fmt.Sprintf("d %s 0750 %d %s -\n", sock, uid, r.OLSGroup)
 		if err := r.FS.WriteFile(conf, []byte(line), 0o644); err != nil {
 			return err
@@ -501,7 +501,7 @@ func (r *SiteReconciler) syncPHP(ctx context.Context, uid uint32, sites map[stri
 	}
 	if len(want) == 0 {
 		delete(units, uid)
-		if err := r.FS.RemoveAll(fmt.Sprintf("/etc/tmpfiles.d/ourpanel-php-%d.conf", uid)); err != nil {
+		if err := r.FS.RemoveAll(fmt.Sprintf("/etc/tmpfiles.d/ultrapanel-php-%d.conf", uid)); err != nil {
 			return err
 		}
 	} else {

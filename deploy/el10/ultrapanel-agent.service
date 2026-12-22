@@ -1,14 +1,14 @@
 [Unit]
-Description=OurPanel node agent
+Description=UltraPanel node agent
 After=network-online.target mysqld.service lshttpd.service
 Wants=network-online.target
 RequiresMountsFor=/srv/tenants
-ConditionPathExists=/etc/ourpanel/agent/node.key
+ConditionPathExists=/etc/ultrapanel/agent/node.key
 
 # Root without a sandbox: it makes users, mounts nothing but sets quotas, writes /etc and
 # starts the tenants' own systemd units.
 [Service]
-EnvironmentFile=/etc/ourpanel/agent.env
+EnvironmentFile=/etc/ultrapanel/agent.env
 ExecStart=/usr/sbin/panel-agent serve
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure

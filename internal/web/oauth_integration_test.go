@@ -13,10 +13,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 // fakeProvider is an OAuth server: it remembers the challenge of each code it hands out
@@ -115,7 +115,7 @@ func TestIntegrationOAuthDestinations(t *testing.T) {
 	expect("bad folder", code, body, 422, "without .. or a leading /")
 
 	// Start → provider → callback (bounces, no session needed) → finish.
-	code, body = c.post("/backups/oauth/start", url.Values{"csrf_token": {csrf}, "provider": {"gdrive"}, "name": {"Drive"}, "path": {"ourpanel-backups"}}, nil)
+	code, body = c.post("/backups/oauth/start", url.Values{"csrf_token": {csrf}, "provider": {"gdrive"}, "name": {"Drive"}, "path": {"ultrapanel-backups"}}, nil)
 	if code != 200 || !strings.HasPrefix(next(body), prov.URL+"/auth?") {
 		t.Fatalf("start → %d %s", code, body)
 	}
@@ -167,7 +167,7 @@ func TestIntegrationOAuthDestinations(t *testing.T) {
 	expect("wrong verifier", code, body, 502, "Signing in to Google Drive didn't work")
 
 	// OneDrive records the drive.
-	code, body = c.post("/backups/oauth/start", url.Values{"csrf_token": {csrf}, "provider": {"onedrive"}, "name": {"One"}, "path": {"ourpanel-backups"}}, nil)
+	code, body = c.post("/backups/oauth/start", url.Values{"csrf_token": {csrf}, "provider": {"onedrive"}, "name": {"One"}, "path": {"ultrapanel-backups"}}, nil)
 	code, body = c.get(next(stranger.getBody(fake.authorize(t, next(body), "code-2"))))
 	expect("onedrive", code, body, 200, "Destination One connected to OneDrive.")
 	var odest, driveID string

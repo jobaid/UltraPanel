@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
-// SSOPlugin is Roundcube's plugins/ourpanel_sso/ourpanel_sso.php.
+// SSOPlugin is Roundcube's plugins/ultrapanel_sso/ultrapanel_sso.php.
 //
-//go:embed ourpanel_sso.php
+//go:embed ultrapanel_sso.php
 var SSOPlugin []byte
 
 // MasterUser is the Dovecot master login Roundcube uses on behalf of a mailbox.
@@ -47,8 +47,8 @@ $config['smtp_auth_type'] = 'PLAIN';
 $config['smtp_auth_cid'] = '%[6]s';
 $config['smtp_auth_pw'] = '%[2]s';
 $config['des_key'] = '%[3]s';
-$config['plugins'] = ['ourpanel_sso'];
-$config['ourpanel_sso_dir'] = '%[4]s';
+$config['plugins'] = ['ultrapanel_sso'];
+$config['ultrapanel_sso_dir'] = '%[4]s';
 $config['product_name'] = 'Webmail';
 $config['login_autocomplete'] = 0;
 $config['force_https'] = true;

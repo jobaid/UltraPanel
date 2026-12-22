@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/dnszone"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/dnszone"
 )
 
 // scriptRunner records commands and fails those listed in fail.
@@ -41,12 +41,12 @@ func TestDNSReconciler(t *testing.T) {
 	ctx := context.Background()
 	specs, _ := OpenSpecStore(filepath.Join(t.TempDir(), "specs"))
 	fs, run := &DryFS{}, &scriptRunner{fail: map[string]error{}}
-	const dir, conf, zoneA, zoneB = "/var/named/ourpanel", "/etc/named/ourpanel.conf",
+	const dir, conf, zoneA, zoneB = "/var/named/ultrapanel", "/etc/named/ultrapanel.conf",
 		"0190bbbb-0000-7000-8000-00000000000a", "0190bbbb-0000-7000-8000-00000000000b"
 	r := &DNSReconciler{Dir: dir, Conf: conf, Runner: run, FS: fs, Specs: specs}
 	file := func(p string) string { b, _ := fs.ReadFile(p); return string(b) }
 
-	if err := r.Init(); err != nil || !strings.Contains(file(conf), "catalog.ourpanel.invalid") {
+	if err := r.Init(); err != nil || !strings.Contains(file(conf), "catalog.ultrapanel.invalid") {
 		t.Fatalf("Init: %v\n%s", err, file(conf))
 	}
 	catalog := dir + "/catalog.zone"
@@ -62,7 +62,7 @@ func TestDNSReconciler(t *testing.T) {
 	if fs.Exists(dir + "/example.com.zone.new") {
 		t.Fatal("the staging file was left behind")
 	}
-	if !strings.Contains(file(conf), `zone "example.com" { type primary; file "/var/named/ourpanel/example.com.zone"; };`) ||
+	if !strings.Contains(file(conf), `zone "example.com" { type primary; file "/var/named/ultrapanel/example.com.zone"; };`) ||
 		!strings.Contains(file(catalog), "\n0190bbbb00007000800000000000000a.zones IN PTR example.com.\n") {
 		t.Fatalf("include or catalog lacks the zone:\n%s\n%s", file(conf), file(catalog))
 	}

@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/ourpanel/ourpanel/internal/cpbackup"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/cpbackup"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // importError answers what an import can run into. It reports whether it handled err.

@@ -26,7 +26,7 @@ param(
     [string]$Token,
     [string]$Master = 'http://127.0.0.1:8080',
     [string]$Listen = '127.0.0.1:7443',
-    [string]$Dir = (Join-Path $env:LOCALAPPDATA 'OurPanel\dev-node'),
+    [string]$Dir = (Join-Path $env:LOCALAPPDATA 'UltraPanel\dev-node'),
     [switch]$Reset
 )
 $ErrorActionPreference = 'Stop'
@@ -45,17 +45,17 @@ try {
 } finally { Pop-Location }
 $agent = Join-Path $ProjectRoot 'bin\panel-agent.exe'
 
-$env:OURPANEL_AGENT_DIR = Join-Path $Dir 'identity'
-$env:OURPANEL_STATE_DIR = Join-Path $Dir 'state'
-$env:OURPANEL_AGENT_LISTEN = $Listen
-$env:OURPANEL_AGENT_DRYRUN = 'true'
-$env:OURPANEL_MYSQL_SOCKET = Join-Path $Dir 'no-percona-on-windows.sock'
-$env:OURPANEL_TENANT_ROOT = '/srv/tenants'
+$env:ULTRAPANEL_AGENT_DIR = Join-Path $Dir 'identity'
+$env:ULTRAPANEL_STATE_DIR = Join-Path $Dir 'state'
+$env:ULTRAPANEL_AGENT_LISTEN = $Listen
+$env:ULTRAPANEL_AGENT_DRYRUN = 'true'
+$env:ULTRAPANEL_MYSQL_SOCKET = Join-Path $Dir 'no-percona-on-windows.sock'
+$env:ULTRAPANEL_TENANT_ROOT = '/srv/tenants'
 
 # From here on the agent's log lines go to stderr. Windows PowerShell 5.1 would turn
 # those into terminating errors under 'Stop' when output is redirected, so check exit codes instead.
 $ErrorActionPreference = 'Continue'
-$enrolled = Test-Path (Join-Path $env:OURPANEL_AGENT_DIR 'node.json')
+$enrolled = Test-Path (Join-Path $env:ULTRAPANEL_AGENT_DIR 'node.json')
 if ($Token) {
     $enrollArgs = @('enroll', '-master', $Master, '-token', $Token)
     if ($Master.StartsWith('http://')) { $enrollArgs += '-insecure-http' }  # local dev only

@@ -22,10 +22,10 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	perconamysql "github.com/ourpanel/ourpanel/internal/datastore/percona_mysql"
-	"github.com/ourpanel/ourpanel/internal/mtls"
-	"github.com/ourpanel/ourpanel/internal/pki"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	perconamysql "github.com/jobaid/UltraPanel/internal/datastore/percona_mysql"
+	"github.com/jobaid/UltraPanel/internal/mtls"
+	"github.com/jobaid/UltraPanel/internal/pki"
 )
 
 const (
@@ -112,7 +112,7 @@ func waitMove(t *testing.T, m *Mover, id string) *agentv1.JobProgress {
 
 // TestMoveHelperProcess stands in for rsync, mysqldump and mysql in TestMovePull.
 func TestMoveHelperProcess(t *testing.T) {
-	if os.Getenv("OURPANEL_MOVE_HELPER") != "1" {
+	if os.Getenv("ULTRAPANEL_MOVE_HELPER") != "1" {
 		return
 	}
 	args := os.Args[slices.Index(os.Args, "--")+1:]
@@ -121,7 +121,7 @@ func TestMoveHelperProcess(t *testing.T) {
 		io.WriteString(os.Stdout, "-- dump of "+args[len(args)-1]+"\n")
 	case "mysql": // the load: keep what arrived
 		b, _ := io.ReadAll(os.Stdin)
-		f, _ := os.OpenFile(os.Getenv("OURPANEL_MOVE_SINK"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+		f, _ := os.OpenFile(os.Getenv("ULTRAPANEL_MOVE_SINK"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 		f.Write(b)
 		f.Close()
 	case "rsync": // the sender: answer what the receiver says, then name the folder it serves
@@ -140,7 +140,7 @@ func helper(sink string, fail map[string]bool) func(ctx context.Context, name st
 			name = "fail"
 		}
 		cmd := exec.CommandContext(ctx, os.Args[0], append([]string{"-test.run=TestMoveHelperProcess", "--", name}, args...)...)
-		cmd.Env = append(os.Environ(), "OURPANEL_MOVE_HELPER=1", "OURPANEL_MOVE_SINK="+sink)
+		cmd.Env = append(os.Environ(), "ULTRAPANEL_MOVE_HELPER=1", "ULTRAPANEL_MOVE_SINK="+sink)
 		return cmd
 	}
 }

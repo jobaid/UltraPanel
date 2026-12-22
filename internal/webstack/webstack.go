@@ -30,32 +30,32 @@ import (
 type Paths struct {
 	OLSRoot      string // /usr/local/lsws
 	TenantRoot   string // /srv/tenants
-	CertDir      string // /etc/ourpanel/certs
-	ACMEWebroot  string // /var/lib/ourpanel/acme-webroot (served at /.well-known/acme-challenge/)
-	PHPRunDir    string // /run/ourpanel/php (one 0750 dir per tenant, group = OLS group)
+	CertDir      string // /etc/ultrapanel/certs
+	ACMEWebroot  string // /var/lib/ultrapanel/acme-webroot (served at /.well-known/acme-challenge/)
+	PHPRunDir    string // /run/ultrapanel/php (one 0750 dir per tenant, group = OLS group)
 	QuadletDir   string // /etc/containers/systemd/users (root-owned; rootless units per uid)
-	LogDir       string // /var/log/ourpanel/web
+	LogDir       string // /var/log/ultrapanel/web
 	SuspendedDir string // static page served for suspended sites
 	LSPHPRoot    string // root folder of the PHP containers; "{version}" is replaced with e.g. "8.4"
 	// RelayDir holds one folder per tenant with its msmtp file for PHP mail, mounted
-	// read-only at /etc/ourpanel/relay in the tenant's PHP containers.
+	// read-only at /etc/ultrapanel/relay in the tenant's PHP containers.
 	RelayDir string
 	// MySQLSocketDir, when set (nodes with the db role), is mounted read-only at the same
 	// path in every lsphp container, so PHP reaches the local Percona over its unix socket.
 	// Use a directory that holds only the socket, e.g. /run/mysqld.
 	MySQLSocketDir string
-	VCLFile        string // /etc/varnish/ourpanel.vcl
-	WAFDir         string // /etc/ourpanel/waf: our waf.conf, and the Core Rule Set in crs/
+	VCLFile        string // /etc/varnish/ultrapanel.vcl
+	WAFDir         string // /etc/ultrapanel/waf: our waf.conf, and the Core Rule Set in crs/
 }
 
 const (
 	varnishAddr = "127.0.0.1:6081"
-	originAddr  = "127.0.0.1:8090" // also the backend in ourpanel.vcl
+	originAddr  = "127.0.0.1:8090" // also the backend in ultrapanel.vcl
 )
 
 // VCL is Varnish's configuration, the same for every node and site.
 //
-//go:embed ourpanel.vcl
+//go:embed ultrapanel.vcl
 var VCL []byte
 
 // WAFConf is the firewall's server-wide configuration. It includes the Core Rule Set.
@@ -76,16 +76,16 @@ func (p Paths) WAFFiles() []string {
 func (p Paths) WAFLog(domain string) string { return path.Join(p.LogDir, domain+".firewall.log") }
 
 // VCLName names VCL inside Varnish, so a changed file gets loaded under a new name.
-func VCLName() string { return fmt.Sprintf("ourpanel-%x", sha256.Sum256(VCL))[:21] }
+func VCLName() string { return fmt.Sprintf("ultrapanel-%x", sha256.Sum256(VCL))[:23] }
 
 func DefaultPaths() Paths {
 	return Paths{
-		OLSRoot: "/usr/local/lsws", TenantRoot: "/srv/tenants", CertDir: "/etc/ourpanel/certs",
-		ACMEWebroot: "/var/lib/ourpanel/acme-webroot", PHPRunDir: "/run/ourpanel/php",
-		QuadletDir: "/etc/containers/systemd/users", LogDir: "/var/log/ourpanel/web",
-		SuspendedDir: "/var/lib/ourpanel/suspended", LSPHPRoot: "/var/lib/ourpanel/php/{version}",
-		RelayDir: "/etc/ourpanel/relay", VCLFile: "/etc/varnish/ourpanel.vcl",
-		WAFDir: "/etc/ourpanel/waf",
+		OLSRoot: "/usr/local/lsws", TenantRoot: "/srv/tenants", CertDir: "/etc/ultrapanel/certs",
+		ACMEWebroot: "/var/lib/ultrapanel/acme-webroot", PHPRunDir: "/run/ultrapanel/php",
+		QuadletDir: "/etc/containers/systemd/users", LogDir: "/var/log/ultrapanel/web",
+		SuspendedDir: "/var/lib/ultrapanel/suspended", LSPHPRoot: "/var/lib/ultrapanel/php/{version}",
+		RelayDir: "/etc/ultrapanel/relay", VCLFile: "/etc/varnish/ultrapanel.vcl",
+		WAFDir: "/etc/ultrapanel/waf",
 	}
 }
 
@@ -426,8 +426,8 @@ func (p Paths) renderVhost(s Site, proxy, origin bool) ([]byte, error) {
 // ── httpd_config.conf managed section
 
 const (
-	BeginMarker = "# BEGIN OURPANEL (managed by panel-agent; do not edit inside this block)"
-	EndMarker   = "# END OURPANEL"
+	BeginMarker = "# BEGIN ULTRAPANEL (managed by panel-agent; do not edit inside this block)"
+	EndMarker   = "# END ULTRAPANEL"
 )
 
 var managedTmpl = template.Must(template.New("managed").Parse(BeginMarker + `
@@ -459,7 +459,7 @@ virtualhost {{.Vhost}}-origin {
 {{- end}}
 {{- end}}
 
-listener ourpanel-http {
+listener ultrapanel-http {
   address                 [ANY]:80
   secure                  0
 {{- range .Sites}}
@@ -467,7 +467,7 @@ listener ourpanel-http {
 {{- end}}
 }
 
-listener ourpanel-https {
+listener ultrapanel-https {
   address                 [ANY]:443
   secure                  1
   keyFile                 {{.DefaultKey}}
@@ -479,7 +479,7 @@ listener ourpanel-https {
 }
 {{- if .Cached}}
 
-listener ourpanel-origin {
+listener ultrapanel-origin {
   address                 {{.OriginAddr}}
   secure                  0
 {{- range .Sites}}
@@ -536,7 +536,7 @@ func SpliceManaged(existing, managed []byte) ([]byte, error) {
 	}
 	rel := strings.Index(s[start:], EndMarker)
 	if rel < 0 {
-		return nil, errors.New("webstack: httpd_config.conf has a BEGIN OURPANEL marker without its END marker; fix the file by hand")
+		return nil, errors.New("webstack: httpd_config.conf has a BEGIN ULTRAPANEL marker without its END marker; fix the file by hand")
 	}
 	end := start + rel + len(EndMarker)
 	if end < len(s) && s[end] == '\n' {
@@ -549,7 +549,7 @@ func SpliceManaged(existing, managed []byte) ([]byte, error) {
 
 var quadletTmpl = template.Must(template.New("quadlet").Parse(`# Managed by panel-agent. Root-owned: the tenant can't change it.
 [Unit]
-Description=OurPanel lsphp {{.Version}} for tenant t{{.UID}}
+Description=UltraPanel lsphp {{.Version}} for tenant t{{.UID}}
 
 [Container]
 # One read-only folder for every tenant. An image would be copied into each tenant's home:
@@ -562,8 +562,8 @@ Exec=lsphp -b /run/php/{{.Unit}}.sock
 Tmpfs={{.TenantRoot}}:rw,size=64k,mode=0755
 Volume={{.Home}}:{{.Home}}:rw
 Volume={{.SocketDir}}:/run/php:rw
-# PHP's sendmail_path is msmtp -C /etc/ourpanel/relay/msmtprc (the mail relay login).
-Volume={{.RelayDir}}:/etc/ourpanel/relay:ro
+# PHP's sendmail_path is msmtp -C /etc/ultrapanel/relay/msmtprc (the mail relay login).
+Volume={{.RelayDir}}:/etc/ultrapanel/relay:ro
 {{- if .MySQLDir}}
 Volume={{.MySQLDir}}:{{.MySQLDir}}:ro
 {{- end}}

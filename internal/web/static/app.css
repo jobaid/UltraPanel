@@ -1,4 +1,4 @@
-/* OurPanel admin UI. Hand-written until the Tailwind standalone build is added (ADR-005).
+/* UltraPanel admin UI. Hand-written until the Tailwind standalone build is added (ADR-005).
    Tokens first; components below. Light and dark follow the OS setting. */
 :root {
   --bg: #f6f7f9;

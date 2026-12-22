@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 // useVCL makes the agent's VCL the active one in the running Varnish. It asks every time:

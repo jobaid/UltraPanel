@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 const (
@@ -51,7 +51,7 @@ func (s *Server) api(rt apiRoute, h http.HandlerFunc) http.Handler {
 				jsonError(w, http.StatusTooManyRequests, "Too many failed attempts. Try again later.")
 				return
 			}
-			w.Header().Set("WWW-Authenticate", `Bearer realm="ourpanel"`)
+			w.Header().Set("WWW-Authenticate", `Bearer realm="ultrapanel"`)
 			jsonError(w, http.StatusUnauthorized, "Missing, invalid, expired or revoked API token.")
 		}
 		raw, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")

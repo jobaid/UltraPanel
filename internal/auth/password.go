@@ -78,7 +78,7 @@ func VerifyPassword(password, phc string) (bool, error) {
 
 // dummyHash is verified when the username doesn't exist, so response time doesn't
 // reveal which usernames are valid.
-var dummyHash, _ = HashPassword("ourpanel-timing-equalizer")
+var dummyHash, _ = HashPassword("ultrapanel-timing-equalizer")
 
 // VerifyDummy burns the same CPU as a real verification.
 func VerifyDummy(password string) { VerifyPassword(password, dummyHash) }

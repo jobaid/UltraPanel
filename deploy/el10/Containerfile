@@ -15,8 +15,8 @@ RUN printf 'timeout=10\nminrate=20k\n' >> /etc/dnf/dnf.conf \
  && ln -s /usr/local/lsws/lsphp${TAG}/bin/lsphp /usr/local/bin/lsphp
 RUN set -e; dir=$(lsphp -i | sed -n 's/<[^>]*>/ /g; s/^ *Scan this dir for additional .ini files *\(=>\)\? *//p' | tr -d ' '); \
     test -d "$dir"; \
-    printf '%s\n' 'sendmail_path = "/usr/bin/msmtp -C /etc/ourpanel/relay/msmtprc -t -i --read-envelope-from"' \
+    printf '%s\n' 'sendmail_path = "/usr/bin/msmtp -C /etc/ultrapanel/relay/msmtprc -t -i --read-envelope-from"' \
       'mysqli.default_socket = /run/mysqld/mysqld.sock' 'pdo_mysql.default_socket = /run/mysqld/mysqld.sock' \
-      'expose_php = Off' 'upload_max_filesize = 64M' 'post_max_size = 64M' > "$dir/99-ourpanel.ini"
+      'expose_php = Off' 'upload_max_filesize = 64M' 'post_max_size = 64M' > "$dir/99-ultrapanel.ini"
 # Places for the container's mounts: its root is read-only.
-RUN mkdir -p /srv/tenants /etc/ourpanel/relay
+RUN mkdir -p /srv/tenants /etc/ultrapanel/relay

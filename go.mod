@@ -1,4 +1,4 @@
-module github.com/ourpanel/ourpanel
+module github.com/jobaid/UltraPanel
 
 go 1.27
 

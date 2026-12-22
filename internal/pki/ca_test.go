@@ -9,7 +9,7 @@ import (
 	"crypto/x509/pkix"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/mtls"
+	"github.com/jobaid/UltraPanel/internal/mtls"
 )
 
 func csrFor(t *testing.T, key any, cn string) []byte {
@@ -37,7 +37,7 @@ func TestCAPersistsAndSigns(t *testing.T) {
 
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	// The CSR asks for an evil CN; the CA must ignore it.
-	sc, err := ca.SignNodeCSR(csrFor(t, key, "spiffe://ourpanel/control-plane"), "node-1")
+	sc, err := ca.SignNodeCSR(csrFor(t, key, "spiffe://ultrapanel/control-plane"), "node-1")
 	if err != nil {
 		t.Fatal(err)
 	}

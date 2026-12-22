@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Local development runner for OurPanel's panel-api on Windows.
+  Local development runner for UltraPanel's panel-api on Windows.
 
 .DESCRIPTION
   Starts a private PostgreSQL cluster just for development, using the PostgreSQL that is
@@ -24,7 +24,7 @@
 [CmdletBinding()]
 param(
     [int]$Port = 55432,
-    [string]$DataDir = (Join-Path $env:LOCALAPPDATA 'OurPanel\dev-pg'),
+    [string]$DataDir = (Join-Path $env:LOCALAPPDATA 'UltraPanel\dev-pg'),
     [string]$ApiListen = '127.0.0.1:8080',
     [switch]$NoRun,
     [switch]$Stop,
@@ -33,7 +33,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$Database = 'ourpanel'
+$Database = 'ultrapanel'
 $DbUser = 'op'
 
 function Find-PgBin {
@@ -98,7 +98,7 @@ if (-not (Test-Path (Join-Path $DataDir 'PG_VERSION'))) {
 
     Add-Content -Encoding ascii (Join-Path $DataDir 'postgresql.conf') @"
 
-# ── OurPanel dev settings
+# ── UltraPanel dev settings
 port = $Port
 listen_addresses = '127.0.0.1'
 ssl = on
@@ -137,17 +137,17 @@ try {
     Invoke-Native 'go' @('build', '-o', 'bin\panel-agent.exe', './cmd/panel-agent')
 } finally { Pop-Location }
 
-$env:OURPANEL_PG_DSN = "postgres://${DbUser}@127.0.0.1:$Port/${Database}?sslmode=require"
-$env:OURPANEL_AUTO_MIGRATE = 'true'
-$env:OURPANEL_API_LISTEN = $ApiListen
-$env:OURPANEL_COOKIE_SECURE = 'false'   # plain http://127.0.0.1 in dev; production serves HTTPS
-$env:OURPANEL_CA_DIR = $CADir
-$env:OURPANEL_KEK_FILE = Join-Path $CADir 'kek'   # dev only; production keeps it in /etc/ourpanel/kek
-$env:OURPANEL_PUBLIC_URL = "http://$ApiListen"
+$env:ULTRAPANEL_PG_DSN = "postgres://${DbUser}@127.0.0.1:$Port/${Database}?sslmode=require"
+$env:ULTRAPANEL_AUTO_MIGRATE = 'true'
+$env:ULTRAPANEL_API_LISTEN = $ApiListen
+$env:ULTRAPANEL_COOKIE_SECURE = 'false'   # plain http://127.0.0.1 in dev; production serves HTTPS
+$env:ULTRAPANEL_CA_DIR = $CADir
+$env:ULTRAPANEL_KEK_FILE = Join-Path $CADir 'kek'   # dev only; production keeps it in /etc/ultrapanel/kek
+$env:ULTRAPANEL_PUBLIC_URL = "http://$ApiListen"
 # Passkeys need a host name, not an IP: open the panel as http://localhost:<port>.
 $UiUrl = "http://localhost:$(($ApiListen -split ':')[-1])"
-$env:OURPANEL_UI_URL = $UiUrl
-$env:OURPANEL_NAMESERVERS = 'ns1.example.test,ns2.example.test'   # dev placeholders for new DNS zones
+$env:ULTRAPANEL_UI_URL = $UiUrl
+$env:ULTRAPANEL_NAMESERVERS = 'ns1.example.test,ns2.example.test'   # dev placeholders for new DNS zones
 
 $api = Join-Path $ProjectRoot 'bin\panel-api.exe'
 
@@ -157,10 +157,10 @@ Write-Host ''
 if ($LASTEXITCODE -ne 0) { throw 'create-admin failed' }
 
 Write-Host ''
-Write-Host "Dev database ready:  $($env:OURPANEL_PG_DSN)"
+Write-Host "Dev database ready:  $($env:ULTRAPANEL_PG_DSN)"
 if ($NoRun) {
     Write-Host 'Run the API with:'
-    Write-Host "  `$env:OURPANEL_PG_DSN = '$($env:OURPANEL_PG_DSN)'; `$env:OURPANEL_AUTO_MIGRATE = 'true'; `$env:OURPANEL_COOKIE_SECURE = 'false'; `$env:OURPANEL_CA_DIR = '$CADir'; `$env:OURPANEL_KEK_FILE = '$CADir\kek'; `$env:OURPANEL_PUBLIC_URL = 'http://$ApiListen'; `$env:OURPANEL_UI_URL = '$UiUrl'; `$env:OURPANEL_NAMESERVERS = 'ns1.example.test,ns2.example.test'; .\bin\panel-api.exe"
+    Write-Host "  `$env:ULTRAPANEL_PG_DSN = '$($env:ULTRAPANEL_PG_DSN)'; `$env:ULTRAPANEL_AUTO_MIGRATE = 'true'; `$env:ULTRAPANEL_COOKIE_SECURE = 'false'; `$env:ULTRAPANEL_CA_DIR = '$CADir'; `$env:ULTRAPANEL_KEK_FILE = '$CADir\kek'; `$env:ULTRAPANEL_PUBLIC_URL = 'http://$ApiListen'; `$env:ULTRAPANEL_UI_URL = '$UiUrl'; `$env:ULTRAPANEL_NAMESERVERS = 'ns1.example.test,ns2.example.test'; .\bin\panel-api.exe"
     return
 }
 Write-Host "Admin panel:         $UiUrl/   (sign in as admin; Ctrl+C to stop)"

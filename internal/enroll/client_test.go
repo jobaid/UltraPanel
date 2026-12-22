@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/pki"
+	"github.com/jobaid/UltraPanel/internal/pki"
 )
 
 func TestParseToken(t *testing.T) {

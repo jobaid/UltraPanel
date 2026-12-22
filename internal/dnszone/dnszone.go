@@ -35,7 +35,7 @@ const (
 	MaxRecords = 500
 	// CatalogZone is the RFC 9432 catalog the secondaries follow. .invalid can never
 	// collide with a real zone.
-	CatalogZone = "catalog.ourpanel.invalid"
+	CatalogZone = "catalog.ultrapanel.invalid"
 )
 
 const label = `[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?`

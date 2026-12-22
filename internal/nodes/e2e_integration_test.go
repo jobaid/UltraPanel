@@ -4,7 +4,7 @@
 // (dry-run) → master heartbeat marks it ready → an account's outbox change is
 // delivered with Apply → account becomes active. Plus the negative paths.
 //
-//	OURPANEL_TEST_PG_DSN='postgres://op@127.0.0.1:55433/ourpanel_test?sslmode=require' \
+//	ULTRAPANEL_TEST_PG_DSN='postgres://op@127.0.0.1:55433/ultrapanel_test?sslmode=require' \
 //	  go test -tags integration ./internal/nodes/
 package nodes
 
@@ -30,23 +30,23 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/agent"
-	perconamysql "github.com/ourpanel/ourpanel/internal/datastore/percona_mysql"
-	"github.com/ourpanel/ourpanel/internal/enroll"
-	"github.com/ourpanel/ourpanel/internal/mtls"
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/pki"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/agent"
+	perconamysql "github.com/jobaid/UltraPanel/internal/datastore/percona_mysql"
+	"github.com/jobaid/UltraPanel/internal/enroll"
+	"github.com/jobaid/UltraPanel/internal/mtls"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/pki"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 func openDB(t *testing.T) *paneldb.DB {
 	t.Helper()
-	dsn := os.Getenv("OURPANEL_TEST_PG_DSN")
+	dsn := os.Getenv("ULTRAPANEL_TEST_PG_DSN")
 	if dsn == "" {
-		t.Skip("OURPANEL_TEST_PG_DSN not set")
+		t.Skip("ULTRAPANEL_TEST_PG_DSN not set")
 	}
 	ctx := context.Background()
 	db, err := paneldb.Open(ctx, dsn)
@@ -120,7 +120,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 	opts.AllowHTTP = true
 	otherFP := enroll.FormatToken(secret, strings.Repeat("A", 43))
 	if _, err := enroll.Enroll(ctx, enroll.ClientOptions{MasterURL: master.URL, Token: otherFP, Dir: idDir, AllowHTTP: true}); err == nil ||
-		!strings.Contains(err.Error(), "different OurPanel master") {
+		!strings.Contains(err.Error(), "different UltraPanel master") {
 		t.Fatalf("token for another CA: %v", err)
 	}
 	st, err := enroll.Enroll(ctx, opts)
@@ -175,7 +175,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 		DBs:     &agent.DBReconciler{Engine: mysql},
 		Tenants: &agent.TenantReconciler{Root: "/srv/tenants", Runner: dry, DryRun: true}}
 	backupRun := &agent.DryRunner{}
-	svc.Backups = &agent.BackupRunner{Root: "/srv/tenants", WorkDir: "/var/lib/ourpanel/backup", SecretDir: "/run/ourpanel/backup", Host: st.Hostname,
+	svc.Backups = &agent.BackupRunner{Root: "/srv/tenants", WorkDir: "/var/lib/ultrapanel/backup", SecretDir: "/run/ultrapanel/backup", Host: st.Hostname,
 		StateFile: filepath.Join(stateDir, "jobs.json"), DryRun: true, Runner: backupRun, FS: dryFS, Log: log}
 	if err := svc.Backups.Load(); err != nil {
 		t.Fatal(err)
@@ -294,7 +294,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 		t.Fatalf("certificate %s: %s", certState, certErr)
 	}
 	vh, err := dryFS.ReadFile(paths.VhconfFile("shop.example.test"))
-	if err != nil || !strings.Contains(string(vh), "uds://run/ourpanel/php/"+strconv.Itoa(uid)+"/lsphp84.sock") ||
+	if err != nil || !strings.Contains(string(vh), "uds://run/ultrapanel/php/"+strconv.Itoa(uid)+"/lsphp84.sock") ||
 		!strings.Contains(string(vh), "Strict-Transport-Security") {
 		t.Fatalf("vhconf: %v\n%s", err, vh)
 	}
@@ -528,7 +528,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 	// ── Google Drive: the panel refreshes an expiring token before the job and keeps the new one
 	expired := `{"access_token":"old","token_type":"Bearer","refresh_token":"rt-1","expiry":"2020-01-01T00:00:00Z"}`
 	gdest, err := db.CreateBackupDestination(ctx, paneldb.BackupDestinationInput{Provider: "gdrive", Name: "Drive",
-		Config: map[string]string{"path": "ourpanel-backups"}, Secret: map[string]string{"token": expired}}, box.Seal)
+		Config: map[string]string{"path": "ultrapanel-backups"}, Secret: map[string]string{"token": expired}}, box.Seal)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -563,7 +563,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 		t.Fatalf("saved token: %s %v", raw, err)
 	}
 	if !slices.ContainsFunc(backupRun.Ran, func(a []string) bool {
-		return a[0] == "restic" && slices.Contains(a, "rclone:dest:ourpanel-backups/"+nodeID)
+		return a[0] == "restic" && slices.Contains(a, "rclone:dest:ultrapanel-backups/"+nodeID)
 	}) {
 		t.Fatal("no backup to the Drive folder")
 	}

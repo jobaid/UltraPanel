@@ -23,7 +23,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
 )
 
 // Issuer obtains a certificate for the given names (first = primary). It returns the
@@ -294,12 +294,12 @@ func selfSigned(sans []string) (certPEM, keyPEM []byte, err error) {
 		return nil, nil, err
 	}
 	serial, _ := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 127))
-	cn := "ourpanel-placeholder"
+	cn := "ultrapanel-placeholder"
 	if len(sans) > 0 {
 		cn = sans[0]
 	}
 	tmpl := &x509.Certificate{
-		SerialNumber: serial, Subject: pkix.Name{CommonName: cn, Organization: []string{"OurPanel placeholder"}},
+		SerialNumber: serial, Subject: pkix.Name{CommonName: cn, Organization: []string{"UltraPanel placeholder"}},
 		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(30 * 24 * time.Hour),
 		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		DNSNames: sans,

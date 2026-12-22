@@ -27,9 +27,9 @@ import (
 
 	"github.com/go-webauthn/webauthn/webauthn"
 
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 //go:embed templates/*.html
@@ -51,7 +51,7 @@ type Options struct {
 	Webmail func(ctx context.Context, nodeID, address string) (token string, err error)
 	// OAuth are the Google Drive and OneDrive clients for backup destinations, by id.
 	OAuth map[string]oauthdest.Provider
-	// Nameservers are the NS records of new DNS zones (OURPANEL_NAMESERVERS).
+	// Nameservers are the NS records of new DNS zones (ULTRAPANEL_NAMESERVERS).
 	Nameservers     []string
 	CookieSecure    bool
 	SessionIdle     time.Duration
@@ -381,7 +381,7 @@ func (s *Server) clearSessionCookie(w http.ResponseWriter) {
 // csrfToken is derived from the secret session token: unforgeable without the cookie,
 // and needs no server-side storage.
 func csrfToken(sessionToken string) string {
-	sum := sha256.Sum256([]byte("ourpanel-csrf:" + sessionToken))
+	sum := sha256.Sum256([]byte("ultrapanel-csrf:" + sessionToken))
 	return base64.RawURLEncoding.EncodeToString(sum[:])
 }
 

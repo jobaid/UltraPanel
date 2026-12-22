@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/auth"
 )
 
 // apiClient calls the JSON API with a bearer token (and no cookies).

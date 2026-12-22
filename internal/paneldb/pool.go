@@ -36,7 +36,7 @@ func Open(ctx context.Context, dsn string) (*DB, error) {
 		// sslmode=prefer/allow create a plaintext fallback; never allow downgrade.
 		return nil, errors.New("paneldb: sslmode must be require/verify-ca/verify-full, not prefer/allow")
 	}
-	cc.RuntimeParams["application_name"] = "ourpanel-api"
+	cc.RuntimeParams["application_name"] = "ultrapanel-api"
 	if cfg.MaxConns < 8 {
 		cfg.MaxConns = 20
 	}

@@ -15,7 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/ourpanel/ourpanel/internal/mailcfg"
+	"github.com/jobaid/UltraPanel/internal/mailcfg"
 )
 
 var (

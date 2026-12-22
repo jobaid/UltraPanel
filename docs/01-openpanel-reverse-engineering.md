@@ -2,7 +2,7 @@
 
 **Subject:** https://github.com/stefanpejcic/openpanel — commit `b4dba33` (2026-12-20)
 **Purpose:** Learn the architecture, feature surface and security model of a modern
-container-isolated hosting panel so that **OurPanel** can be designed independently.
+container-isolated hosting panel so that **UltraPanel** can be designed independently.
 
 ---
 
@@ -16,13 +16,13 @@ OpenPanel is **not open source in the OSI sense**:
 | `opencli/`, `configuration/` | **CC BY-NC 4.0** (non-commercial only) |
 | Name and logo | Trademarks of OpenPanel, LLC |
 
-OurPanel is meant to be a commercial hosting product, so we follow a **clean-room rule**:
+UltraPanel is meant to be a commercial hosting product, so we follow a **clean-room rule**:
 
 1. This report describes **ideas, architecture, behavior and feature lists**. Those are not
    copyrightable. It contains **no OpenPanel source code, templates, CSS, strings,
    SQL or config files**.
 2. Nobody copies or ports OpenPanel files into this repository, even with changes.
-3. OurPanel's code is written from our own specs (`docs/02`, `docs/03`, `api/`, `migrations/`).
+3. UltraPanel's code is written from our own specs (`docs/02`, `docs/03`, `api/`, `migrations/`).
 4. We never use the OpenPanel name or logo, and never claim compatibility in marketing.
 5. Account *importers* (for example "import from OpenPanel") may read OpenPanel's on-disk
    formats. That is interoperability, which is allowed, but the importer has to be written
@@ -166,7 +166,7 @@ Concrete practices to adopt:
 
 ## 6. Weaknesses and design debts we will NOT repeat
 
-| OpenPanel choice | Problem | OurPanel choice |
+| OpenPanel choice | Problem | UltraPanel choice |
 | --- | --- | --- |
 | Panel runs as **root in a container with `/hostfs`** | One bug in a file op becomes host root (W2 is the top risk) | Split **control plane** (no host access at all) from **node agent**. The agent drops to the tenant uid for tenant I/O |
 | Federated multi-server, where the master proxies UIs | No single source of truth. Cross-server views are best-effort with 10 s timeouts. Moves are copy jobs | **Central control plane** (PG 19) with desired-state + generation fencing. Nodes are cattle |
@@ -177,7 +177,7 @@ Concrete practices to adopt:
 | Shared Caddy, 4 web server choices, 3 MySQL flavors, PG, Mongo | Huge test matrix | **One** web server family (OpenLiteSpeed/LSWS) and **one** DB engine (Percona 8.4 LTS) |
 | Community capped at 3 users | n/a for us | Our own licensing |
 
-## 7. What this means for OurPanel
+## 7. What this means for UltraPanel
 
 * **Adopt:** per-tenant isolation with rootless Podman and cgroup limits, plan → feature set
   → route guard, token scope model, the threat-model doc format, `safenet`-style SSRF

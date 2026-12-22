@@ -7,19 +7,19 @@ import (
 	"strings"
 	"testing"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/mailcfg"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/mailcfg"
 )
 
 func TestMailReconciler(t *testing.T) {
 	ctx := context.Background()
 	specs, _ := OpenSpecStore(filepath.Join(t.TempDir(), "specs"))
 	fs, run := &DryFS{}, &scriptRunner{fail: map[string]error{}}
-	const dir, dkim, rsp, valkey, pwFile = "/etc/ourpanel/mail", "/var/lib/rspamd/dkim", "/etc/rspamd/local.d", "/etc/valkey/valkey.conf", "/var/lib/ourpanel/agent/valkey.password"
+	const dir, dkim, rsp, valkey, pwFile = "/etc/ultrapanel/mail", "/var/lib/rspamd/dkim", "/etc/rspamd/local.d", "/etc/valkey/valkey.conf", "/var/lib/ultrapanel/agent/valkey.password"
 	const domA, domB, box, box2, alias = "0190cccc-0000-7000-8000-00000000000a", "0190cccc-0000-7000-8000-00000000000b",
 		"0190cccc-0000-7000-8000-00000000001a", "0190cccc-0000-7000-8000-00000000001b", "0190cccc-0000-7000-8000-00000000002a"
-	r := &MailReconciler{Dir: dir, DKIMDir: dkim, RspamdDir: rsp, ValkeyConf: valkey, StateDir: "/var/lib/ourpanel/agent", RoundcubeDir: "/usr/share/roundcubemail", Host: "mail1.example.net", Runner: run, FS: fs, Specs: specs}
+	r := &MailReconciler{Dir: dir, DKIMDir: dkim, RspamdDir: rsp, ValkeyConf: valkey, StateDir: "/var/lib/ultrapanel/agent", RoundcubeDir: "/usr/share/roundcubemail", Host: "mail1.example.net", Runner: run, FS: fs, Specs: specs}
 	file := func(p string) string { b, _ := fs.ReadFile(p); return string(b) }
 	hash, _ := auth.HashMailPassword("a long mailbox password")
 
@@ -56,7 +56,7 @@ func TestMailReconciler(t *testing.T) {
 	if strings.Contains(conds[0].GetMessage()+conds[1].GetMessage(), "PRIVATE") {
 		t.Fatal("private key in a condition")
 	}
-	if !strings.Contains(file(rsp+"/ourpanel_selectors.map"), "\nexample.com op1\n") || !strings.Contains(file(rsp+"/dkim_signing.conf"), dkim+"/$domain.$selector.key") {
+	if !strings.Contains(file(rsp+"/ultrapanel_selectors.map"), "\nexample.com op1\n") || !strings.Contains(file(rsp+"/dkim_signing.conf"), dkim+"/$domain.$selector.key") {
 		t.Fatal("Rspamd should sign for example.com with the agent's key")
 	}
 	if again, err := r.ApplyDomain(ctx, domA, &agentv1.MailDomainSpec{Domain: "example.com", DkimSelector: "op1", MaxHourlyEmail: 100}, false); err != nil || again[1].GetMessage() != key {
@@ -88,7 +88,7 @@ func TestMailReconciler(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.Contains(file(dir+"/passwd"), "storage=1024M nologin=y reason=Account_suspended\n") || !strings.Contains(file(dir+"/mailboxes"), "info@example.com") ||
-		strings.Contains(file(rsp+"/ourpanel_selectors.map"), "example.com") || strings.Contains(file(rsp+"/ratelimit.conf"), "info@") {
+		strings.Contains(file(rsp+"/ultrapanel_selectors.map"), "example.com") || strings.Contains(file(rsp+"/ratelimit.conf"), "info@") {
 		t.Fatalf("suspended:\n%s", file(dir+"/passwd"))
 	}
 	if _, err := r.ApplyDomain(ctx, domA, &agentv1.MailDomainSpec{Domain: "example.com", DkimSelector: "op1", MaxHourlyEmail: 100}, false); err != nil ||

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 // TestIntegrationBackups: destinations are checked and sealed, the policy queues each

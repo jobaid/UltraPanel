@@ -28,8 +28,8 @@ import (
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 const (
@@ -46,11 +46,11 @@ const (
 func newRelyingParty(uiURL string) (*webauthn.WebAuthn, string, error) {
 	u, err := url.Parse(uiURL)
 	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
-		return nil, "OURPANEL_UI_URL is not a valid http(s) address.", nil
+		return nil, "ULTRAPANEL_UI_URL is not a valid http(s) address.", nil
 	}
 	host := strings.ToLower(u.Hostname())
 	if _, err := netip.ParseAddr(host); err == nil {
-		return nil, "Passkeys need a host name, not an IP address. Set OURPANEL_UI_URL to the panel's name " +
+		return nil, "Passkeys need a host name, not an IP address. Set ULTRAPANEL_UI_URL to the panel's name " +
 			"(for local testing, http://localhost:" + portOr(u, "8080") + ") and open the panel there.", nil
 	}
 	if u.Scheme == "http" && host != "localhost" && !strings.HasSuffix(host, ".localhost") {
@@ -59,7 +59,7 @@ func newRelyingParty(uiURL string) (*webauthn.WebAuthn, string, error) {
 	origin := u.Scheme + "://" + strings.ToLower(u.Host)
 	wa, err := webauthn.New(&webauthn.Config{
 		RPID:                  host,
-		RPDisplayName:         "OurPanel",
+		RPDisplayName:         "UltraPanel",
 		RPOrigins:             []string{origin},
 		AttestationPreference: protocol.PreferNoAttestation,
 		AuthenticatorSelection: protocol.AuthenticatorSelection{

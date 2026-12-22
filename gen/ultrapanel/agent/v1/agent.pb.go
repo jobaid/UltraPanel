@@ -1,10 +1,10 @@
-// OurPanel control plane <-> node agent contract.
+// UltraPanel control plane <-> node agent contract.
 //
 // Transport: gRPC over TLS 1.3 with mutual authentication.
 //   * The master (panel-api) is the gRPC CLIENT; every node runs panel-agent as the SERVER on :7443.
-//   * Server cert SAN URI: spiffe://ourpanel/node/<node-uuid>
-//   * Client cert SAN URI: spiffe://ourpanel/control-plane
-//   * Both chain to the OurPanel internal CA that the master runs. Certificates last 30 days and rotate at 2/3 of their life.
+//   * Server cert SAN URI: spiffe://ultrapanel/node/<node-uuid>
+//   * Client cert SAN URI: spiffe://ultrapanel/control-plane
+//   * Both chain to the UltraPanel internal CA that the master runs. Certificates last 30 days and rotate at 2/3 of their life.
 //   * The agent requires the control-plane client certificate on EVERY RPC.
 //
 // Enrollment is not part of this service: the agent redeems its join token at the
@@ -21,7 +21,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: ourpanel/agent/v1/agent.proto
+// source: ultrapanel/agent/v1/agent.proto
 
 package agentv1
 
@@ -99,11 +99,11 @@ func (x ResourceKind) String() string {
 }
 
 func (ResourceKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_ourpanel_agent_v1_agent_proto_enumTypes[0].Descriptor()
+	return file_ultrapanel_agent_v1_agent_proto_enumTypes[0].Descriptor()
 }
 
 func (ResourceKind) Type() protoreflect.EnumType {
-	return &file_ourpanel_agent_v1_agent_proto_enumTypes[0]
+	return &file_ultrapanel_agent_v1_agent_proto_enumTypes[0]
 }
 
 func (x ResourceKind) Number() protoreflect.EnumNumber {
@@ -112,7 +112,7 @@ func (x ResourceKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ResourceKind.Descriptor instead.
 func (ResourceKind) EnumDescriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{0}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{0}
 }
 
 type ApplyOutcome int32
@@ -154,11 +154,11 @@ func (x ApplyOutcome) String() string {
 }
 
 func (ApplyOutcome) Descriptor() protoreflect.EnumDescriptor {
-	return file_ourpanel_agent_v1_agent_proto_enumTypes[1].Descriptor()
+	return file_ultrapanel_agent_v1_agent_proto_enumTypes[1].Descriptor()
 }
 
 func (ApplyOutcome) Type() protoreflect.EnumType {
-	return &file_ourpanel_agent_v1_agent_proto_enumTypes[1]
+	return &file_ultrapanel_agent_v1_agent_proto_enumTypes[1]
 }
 
 func (x ApplyOutcome) Number() protoreflect.EnumNumber {
@@ -167,7 +167,7 @@ func (x ApplyOutcome) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ApplyOutcome.Descriptor instead.
 func (ApplyOutcome) EnumDescriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{1}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{1}
 }
 
 type TLSMode int32
@@ -206,11 +206,11 @@ func (x TLSMode) String() string {
 }
 
 func (TLSMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_ourpanel_agent_v1_agent_proto_enumTypes[2].Descriptor()
+	return file_ultrapanel_agent_v1_agent_proto_enumTypes[2].Descriptor()
 }
 
 func (TLSMode) Type() protoreflect.EnumType {
-	return &file_ourpanel_agent_v1_agent_proto_enumTypes[2]
+	return &file_ultrapanel_agent_v1_agent_proto_enumTypes[2]
 }
 
 func (x TLSMode) Number() protoreflect.EnumNumber {
@@ -219,7 +219,7 @@ func (x TLSMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TLSMode.Descriptor instead.
 func (TLSMode) EnumDescriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{2}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{2}
 }
 
 type BackupPolicySpec_Scope int32
@@ -255,11 +255,11 @@ func (x BackupPolicySpec_Scope) String() string {
 }
 
 func (BackupPolicySpec_Scope) Descriptor() protoreflect.EnumDescriptor {
-	return file_ourpanel_agent_v1_agent_proto_enumTypes[3].Descriptor()
+	return file_ultrapanel_agent_v1_agent_proto_enumTypes[3].Descriptor()
 }
 
 func (BackupPolicySpec_Scope) Type() protoreflect.EnumType {
-	return &file_ourpanel_agent_v1_agent_proto_enumTypes[3]
+	return &file_ultrapanel_agent_v1_agent_proto_enumTypes[3]
 }
 
 func (x BackupPolicySpec_Scope) Number() protoreflect.EnumNumber {
@@ -268,7 +268,7 @@ func (x BackupPolicySpec_Scope) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BackupPolicySpec_Scope.Descriptor instead.
 func (BackupPolicySpec_Scope) EnumDescriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{21, 0}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{21, 0}
 }
 
 type JobProgress_State int32
@@ -313,11 +313,11 @@ func (x JobProgress_State) String() string {
 }
 
 func (JobProgress_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_ourpanel_agent_v1_agent_proto_enumTypes[4].Descriptor()
+	return file_ultrapanel_agent_v1_agent_proto_enumTypes[4].Descriptor()
 }
 
 func (JobProgress_State) Type() protoreflect.EnumType {
-	return &file_ourpanel_agent_v1_agent_proto_enumTypes[4]
+	return &file_ultrapanel_agent_v1_agent_proto_enumTypes[4]
 }
 
 func (x JobProgress_State) Number() protoreflect.EnumNumber {
@@ -326,7 +326,7 @@ func (x JobProgress_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use JobProgress_State.Descriptor instead.
 func (JobProgress_State) EnumDescriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{29, 0}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{29, 0}
 }
 
 type NodeAlert_Severity int32
@@ -365,11 +365,11 @@ func (x NodeAlert_Severity) String() string {
 }
 
 func (NodeAlert_Severity) Descriptor() protoreflect.EnumDescriptor {
-	return file_ourpanel_agent_v1_agent_proto_enumTypes[5].Descriptor()
+	return file_ultrapanel_agent_v1_agent_proto_enumTypes[5].Descriptor()
 }
 
 func (NodeAlert_Severity) Type() protoreflect.EnumType {
-	return &file_ourpanel_agent_v1_agent_proto_enumTypes[5]
+	return &file_ultrapanel_agent_v1_agent_proto_enumTypes[5]
 }
 
 func (x NodeAlert_Severity) Number() protoreflect.EnumNumber {
@@ -378,7 +378,7 @@ func (x NodeAlert_Severity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use NodeAlert_Severity.Descriptor instead.
 func (NodeAlert_Severity) EnumDescriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{30, 0}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{30, 0}
 }
 
 type PullData struct {
@@ -393,7 +393,7 @@ type PullData struct {
 
 func (x *PullData) Reset() {
 	*x = PullData{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[0]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -405,7 +405,7 @@ func (x *PullData) String() string {
 func (*PullData) ProtoMessage() {}
 
 func (x *PullData) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[0]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -418,7 +418,7 @@ func (x *PullData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullData.ProtoReflect.Descriptor instead.
 func (*PullData) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{0}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *PullData) GetMoveId() string {
@@ -458,7 +458,7 @@ type GetNodeInfoRequest struct {
 
 func (x *GetNodeInfoRequest) Reset() {
 	*x = GetNodeInfoRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[1]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -470,7 +470,7 @@ func (x *GetNodeInfoRequest) String() string {
 func (*GetNodeInfoRequest) ProtoMessage() {}
 
 func (x *GetNodeInfoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[1]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -483,7 +483,7 @@ func (x *GetNodeInfoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNodeInfoRequest.ProtoReflect.Descriptor instead.
 func (*GetNodeInfoRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{1}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{1}
 }
 
 type NodeInfo struct {
@@ -506,7 +506,7 @@ type NodeInfo struct {
 
 func (x *NodeInfo) Reset() {
 	*x = NodeInfo{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[2]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -518,7 +518,7 @@ func (x *NodeInfo) String() string {
 func (*NodeInfo) ProtoMessage() {}
 
 func (x *NodeInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[2]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -531,7 +531,7 @@ func (x *NodeInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeInfo.ProtoReflect.Descriptor instead.
 func (*NodeInfo) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{2}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *NodeInfo) GetNodeId() string {
@@ -620,7 +620,7 @@ func (x *NodeInfo) GetNow() *timestamppb.Timestamp {
 
 type ApplyRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	Kind           ResourceKind           `protobuf:"varint,1,opt,name=kind,proto3,enum=ourpanel.agent.v1.ResourceKind" json:"kind,omitempty"`
+	Kind           ResourceKind           `protobuf:"varint,1,opt,name=kind,proto3,enum=ultrapanel.agent.v1.ResourceKind" json:"kind,omitempty"`
 	ResourceId     string                 `protobuf:"bytes,2,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`             // UUID from the control plane
 	Generation     int64                  `protobuf:"varint,3,opt,name=generation,proto3" json:"generation,omitempty"`                              // strictly increasing per (kind, resource_id)
 	Deleted        bool                   `protobuf:"varint,4,opt,name=deleted,proto3" json:"deleted,omitempty"`                                    // tombstone
@@ -644,7 +644,7 @@ type ApplyRequest struct {
 
 func (x *ApplyRequest) Reset() {
 	*x = ApplyRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[3]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -656,7 +656,7 @@ func (x *ApplyRequest) String() string {
 func (*ApplyRequest) ProtoMessage() {}
 
 func (x *ApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[3]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -669,7 +669,7 @@ func (x *ApplyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyRequest.ProtoReflect.Descriptor instead.
 func (*ApplyRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{3}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ApplyRequest) GetKind() ResourceKind {
@@ -870,7 +870,7 @@ func (*ApplyRequest_BackupPolicy) isApplyRequest_Spec() {}
 
 type ApplyResponse struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
-	Outcome            ApplyOutcome           `protobuf:"varint,1,opt,name=outcome,proto3,enum=ourpanel.agent.v1.ApplyOutcome" json:"outcome,omitempty"`
+	Outcome            ApplyOutcome           `protobuf:"varint,1,opt,name=outcome,proto3,enum=ultrapanel.agent.v1.ApplyOutcome" json:"outcome,omitempty"`
 	ObservedGeneration int64                  `protobuf:"varint,2,opt,name=observed_generation,json=observedGeneration,proto3" json:"observed_generation,omitempty"`
 	Conditions         []*Condition           `protobuf:"bytes,3,rep,name=conditions,proto3" json:"conditions,omitempty"`
 	unknownFields      protoimpl.UnknownFields
@@ -879,7 +879,7 @@ type ApplyResponse struct {
 
 func (x *ApplyResponse) Reset() {
 	*x = ApplyResponse{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[4]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -891,7 +891,7 @@ func (x *ApplyResponse) String() string {
 func (*ApplyResponse) ProtoMessage() {}
 
 func (x *ApplyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[4]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -904,7 +904,7 @@ func (x *ApplyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyResponse.ProtoReflect.Descriptor instead.
 func (*ApplyResponse) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{4}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ApplyResponse) GetOutcome() ApplyOutcome {
@@ -941,7 +941,7 @@ type Condition struct {
 
 func (x *Condition) Reset() {
 	*x = Condition{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[5]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -953,7 +953,7 @@ func (x *Condition) String() string {
 func (*Condition) ProtoMessage() {}
 
 func (x *Condition) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[5]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -966,7 +966,7 @@ func (x *Condition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Condition.ProtoReflect.Descriptor instead.
 func (*Condition) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{5}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Condition) GetType() string {
@@ -1006,14 +1006,14 @@ func (x *Condition) GetAt() *timestamppb.Timestamp {
 
 type ListAppliedRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          ResourceKind           `protobuf:"varint,1,opt,name=kind,proto3,enum=ourpanel.agent.v1.ResourceKind" json:"kind,omitempty"`
+	Kind          ResourceKind           `protobuf:"varint,1,opt,name=kind,proto3,enum=ultrapanel.agent.v1.ResourceKind" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListAppliedRequest) Reset() {
 	*x = ListAppliedRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[6]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1025,7 +1025,7 @@ func (x *ListAppliedRequest) String() string {
 func (*ListAppliedRequest) ProtoMessage() {}
 
 func (x *ListAppliedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[6]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1038,7 +1038,7 @@ func (x *ListAppliedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAppliedRequest.ProtoReflect.Descriptor instead.
 func (*ListAppliedRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{6}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListAppliedRequest) GetKind() ResourceKind {
@@ -1057,7 +1057,7 @@ type ListAppliedResponse struct {
 
 func (x *ListAppliedResponse) Reset() {
 	*x = ListAppliedResponse{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[7]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1069,7 +1069,7 @@ func (x *ListAppliedResponse) String() string {
 func (*ListAppliedResponse) ProtoMessage() {}
 
 func (x *ListAppliedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[7]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1082,7 +1082,7 @@ func (x *ListAppliedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAppliedResponse.ProtoReflect.Descriptor instead.
 func (*ListAppliedResponse) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{7}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListAppliedResponse) GetEntries() []*ListAppliedResponse_Entry {
@@ -1100,7 +1100,7 @@ type ListCertificatesRequest struct {
 
 func (x *ListCertificatesRequest) Reset() {
 	*x = ListCertificatesRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[8]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1112,7 +1112,7 @@ func (x *ListCertificatesRequest) String() string {
 func (*ListCertificatesRequest) ProtoMessage() {}
 
 func (x *ListCertificatesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[8]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1125,7 +1125,7 @@ func (x *ListCertificatesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCertificatesRequest.ProtoReflect.Descriptor instead.
 func (*ListCertificatesRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{8}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{8}
 }
 
 type ListCertificatesResponse struct {
@@ -1137,7 +1137,7 @@ type ListCertificatesResponse struct {
 
 func (x *ListCertificatesResponse) Reset() {
 	*x = ListCertificatesResponse{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[9]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1149,7 +1149,7 @@ func (x *ListCertificatesResponse) String() string {
 func (*ListCertificatesResponse) ProtoMessage() {}
 
 func (x *ListCertificatesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[9]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1162,7 +1162,7 @@ func (x *ListCertificatesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCertificatesResponse.ProtoReflect.Descriptor instead.
 func (*ListCertificatesResponse) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{9}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListCertificatesResponse) GetCertificates() []*CertificateStatus {
@@ -1189,7 +1189,7 @@ type CertificateStatus struct {
 
 func (x *CertificateStatus) Reset() {
 	*x = CertificateStatus{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[10]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1201,7 +1201,7 @@ func (x *CertificateStatus) String() string {
 func (*CertificateStatus) ProtoMessage() {}
 
 func (x *CertificateStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[10]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1214,7 +1214,7 @@ func (x *CertificateStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CertificateStatus.ProtoReflect.Descriptor instead.
 func (*CertificateStatus) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{10}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CertificateStatus) GetDomainResourceId() string {
@@ -1296,7 +1296,7 @@ type ResourceLimits struct {
 
 func (x *ResourceLimits) Reset() {
 	*x = ResourceLimits{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[11]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1308,7 +1308,7 @@ func (x *ResourceLimits) String() string {
 func (*ResourceLimits) ProtoMessage() {}
 
 func (x *ResourceLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[11]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1321,7 +1321,7 @@ func (x *ResourceLimits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceLimits.ProtoReflect.Descriptor instead.
 func (*ResourceLimits) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{11}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ResourceLimits) GetCpuMillicores() uint32 {
@@ -1392,7 +1392,7 @@ type TenantSpec struct {
 
 func (x *TenantSpec) Reset() {
 	*x = TenantSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[12]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1404,7 +1404,7 @@ func (x *TenantSpec) String() string {
 func (*TenantSpec) ProtoMessage() {}
 
 func (x *TenantSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[12]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1417,7 +1417,7 @@ func (x *TenantSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TenantSpec.ProtoReflect.Descriptor instead.
 func (*TenantSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{12}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *TenantSpec) GetUnixUid() uint32 {
@@ -1494,7 +1494,7 @@ type DomainSpec struct {
 	Varnish          bool                   `protobuf:"varint,7,opt,name=varnish,proto3" json:"varnish,omitempty"`
 	Hsts             bool                   `protobuf:"varint,8,opt,name=hsts,proto3" json:"hsts,omitempty"`
 	RedirectTo       string                 `protobuf:"bytes,9,opt,name=redirect_to,json=redirectTo,proto3" json:"redirect_to,omitempty"` // absolute https URL or empty
-	Tls              TLSMode                `protobuf:"varint,10,opt,name=tls,proto3,enum=ourpanel.agent.v1.TLSMode" json:"tls,omitempty"`
+	Tls              TLSMode                `protobuf:"varint,10,opt,name=tls,proto3,enum=ultrapanel.agent.v1.TLSMode" json:"tls,omitempty"`
 	Suspended        bool                   `protobuf:"varint,11,opt,name=suspended,proto3" json:"suspended,omitempty"`
 	Waf              string                 `protobuf:"bytes,12,opt,name=waf,proto3" json:"waf,omitempty"`                                                  // "" or "off", "detect" (log only), "on" (block)
 	WafExceptions    []uint32               `protobuf:"varint,13,rep,packed,name=waf_exceptions,json=wafExceptions,proto3" json:"waf_exceptions,omitempty"` // Core Rule Set rules this site leaves out
@@ -1504,7 +1504,7 @@ type DomainSpec struct {
 
 func (x *DomainSpec) Reset() {
 	*x = DomainSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[13]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1516,7 +1516,7 @@ func (x *DomainSpec) String() string {
 func (*DomainSpec) ProtoMessage() {}
 
 func (x *DomainSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[13]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1529,7 +1529,7 @@ func (x *DomainSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DomainSpec.ProtoReflect.Descriptor instead.
 func (*DomainSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{13}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DomainSpec) GetTenantResourceId() string {
@@ -1635,7 +1635,7 @@ type DatabaseSpec struct {
 
 func (x *DatabaseSpec) Reset() {
 	*x = DatabaseSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[14]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1647,7 +1647,7 @@ func (x *DatabaseSpec) String() string {
 func (*DatabaseSpec) ProtoMessage() {}
 
 func (x *DatabaseSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[14]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1660,7 +1660,7 @@ func (x *DatabaseSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatabaseSpec.ProtoReflect.Descriptor instead.
 func (*DatabaseSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{14}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DatabaseSpec) GetUnixUid() uint32 {
@@ -1706,7 +1706,7 @@ type DatabaseUserSpec struct {
 
 func (x *DatabaseUserSpec) Reset() {
 	*x = DatabaseUserSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[15]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1718,7 +1718,7 @@ func (x *DatabaseUserSpec) String() string {
 func (*DatabaseUserSpec) ProtoMessage() {}
 
 func (x *DatabaseUserSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[15]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1731,7 +1731,7 @@ func (x *DatabaseUserSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatabaseUserSpec.ProtoReflect.Descriptor instead.
 func (*DatabaseUserSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{15}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DatabaseUserSpec) GetUnixUid() uint32 {
@@ -1792,7 +1792,7 @@ type MailDomainSpec struct {
 
 func (x *MailDomainSpec) Reset() {
 	*x = MailDomainSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[16]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1804,7 +1804,7 @@ func (x *MailDomainSpec) String() string {
 func (*MailDomainSpec) ProtoMessage() {}
 
 func (x *MailDomainSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[16]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1817,7 +1817,7 @@ func (x *MailDomainSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MailDomainSpec.ProtoReflect.Descriptor instead.
 func (*MailDomainSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{16}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *MailDomainSpec) GetDomain() string {
@@ -1874,7 +1874,7 @@ type MailboxSpec struct {
 
 func (x *MailboxSpec) Reset() {
 	*x = MailboxSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[17]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1886,7 +1886,7 @@ func (x *MailboxSpec) String() string {
 func (*MailboxSpec) ProtoMessage() {}
 
 func (x *MailboxSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[17]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1899,7 +1899,7 @@ func (x *MailboxSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MailboxSpec.ProtoReflect.Descriptor instead.
 func (*MailboxSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{17}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *MailboxSpec) GetAddress() string {
@@ -1940,7 +1940,7 @@ type MailAliasSpec struct {
 
 func (x *MailAliasSpec) Reset() {
 	*x = MailAliasSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[18]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1952,7 +1952,7 @@ func (x *MailAliasSpec) String() string {
 func (*MailAliasSpec) ProtoMessage() {}
 
 func (x *MailAliasSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[18]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1965,7 +1965,7 @@ func (x *MailAliasSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MailAliasSpec.ProtoReflect.Descriptor instead.
 func (*MailAliasSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{18}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *MailAliasSpec) GetSource() string {
@@ -1993,7 +1993,7 @@ type DNSZoneSpec struct {
 
 func (x *DNSZoneSpec) Reset() {
 	*x = DNSZoneSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[19]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2005,7 +2005,7 @@ func (x *DNSZoneSpec) String() string {
 func (*DNSZoneSpec) ProtoMessage() {}
 
 func (x *DNSZoneSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[19]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2018,7 +2018,7 @@ func (x *DNSZoneSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DNSZoneSpec.ProtoReflect.Descriptor instead.
 func (*DNSZoneSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{19}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DNSZoneSpec) GetOrigin() string {
@@ -2054,7 +2054,7 @@ type CronJobSpec struct {
 
 func (x *CronJobSpec) Reset() {
 	*x = CronJobSpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[20]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2066,7 +2066,7 @@ func (x *CronJobSpec) String() string {
 func (*CronJobSpec) ProtoMessage() {}
 
 func (x *CronJobSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[20]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2079,7 +2079,7 @@ func (x *CronJobSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CronJobSpec.ProtoReflect.Descriptor instead.
 func (*CronJobSpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{20}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CronJobSpec) GetUnixUid() uint32 {
@@ -2113,7 +2113,7 @@ func (x *CronJobSpec) GetEnabled() bool {
 // Not reconciled on nodes: the master schedules backups and sends RunJob (ADR-023).
 type BackupPolicySpec struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	Scope            BackupPolicySpec_Scope `protobuf:"varint,1,opt,name=scope,proto3,enum=ourpanel.agent.v1.BackupPolicySpec_Scope" json:"scope,omitempty"`
+	Scope            BackupPolicySpec_Scope `protobuf:"varint,1,opt,name=scope,proto3,enum=ultrapanel.agent.v1.BackupPolicySpec_Scope" json:"scope,omitempty"`
 	UnixUid          uint32                 `protobuf:"varint,2,opt,name=unix_uid,json=unixUid,proto3" json:"unix_uid,omitempty"` // for SCOPE_TENANT
 	OnCalendar       string                 `protobuf:"bytes,3,opt,name=on_calendar,json=onCalendar,proto3" json:"on_calendar,omitempty"`
 	RetentionDays    uint32                 `protobuf:"varint,4,opt,name=retention_days,json=retentionDays,proto3" json:"retention_days,omitempty"`
@@ -2127,7 +2127,7 @@ type BackupPolicySpec struct {
 
 func (x *BackupPolicySpec) Reset() {
 	*x = BackupPolicySpec{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[21]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2139,7 +2139,7 @@ func (x *BackupPolicySpec) String() string {
 func (*BackupPolicySpec) ProtoMessage() {}
 
 func (x *BackupPolicySpec) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[21]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2152,7 +2152,7 @@ func (x *BackupPolicySpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BackupPolicySpec.ProtoReflect.Descriptor instead.
 func (*BackupPolicySpec) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{21}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *BackupPolicySpec) GetScope() BackupPolicySpec_Scope {
@@ -2223,7 +2223,7 @@ type BackupDestination struct {
 
 func (x *BackupDestination) Reset() {
 	*x = BackupDestination{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[22]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2235,7 +2235,7 @@ func (x *BackupDestination) String() string {
 func (*BackupDestination) ProtoMessage() {}
 
 func (x *BackupDestination) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[22]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2248,7 +2248,7 @@ func (x *BackupDestination) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BackupDestination.ProtoReflect.Descriptor instead.
 func (*BackupDestination) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{22}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *BackupDestination) GetId() string {
@@ -2289,7 +2289,7 @@ type StreamEventsRequest struct {
 
 func (x *StreamEventsRequest) Reset() {
 	*x = StreamEventsRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[23]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2301,7 +2301,7 @@ func (x *StreamEventsRequest) String() string {
 func (*StreamEventsRequest) ProtoMessage() {}
 
 func (x *StreamEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[23]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2314,7 +2314,7 @@ func (x *StreamEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamEventsRequest.ProtoReflect.Descriptor instead.
 func (*StreamEventsRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{23}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *StreamEventsRequest) GetResumeAfterSeq() int64 {
@@ -2341,7 +2341,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[24]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2353,7 +2353,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[24]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2366,7 +2366,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Event.ProtoReflect.Descriptor instead.
 func (*Event) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{24}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Event) GetSeq() int64 {
@@ -2456,7 +2456,7 @@ func (*Event_Alert) isEvent_Body() {}
 
 type ResourceStatus struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
-	Kind               ResourceKind           `protobuf:"varint,1,opt,name=kind,proto3,enum=ourpanel.agent.v1.ResourceKind" json:"kind,omitempty"`
+	Kind               ResourceKind           `protobuf:"varint,1,opt,name=kind,proto3,enum=ultrapanel.agent.v1.ResourceKind" json:"kind,omitempty"`
 	ResourceId         string                 `protobuf:"bytes,2,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
 	ObservedGeneration int64                  `protobuf:"varint,3,opt,name=observed_generation,json=observedGeneration,proto3" json:"observed_generation,omitempty"`
 	Conditions         []*Condition           `protobuf:"bytes,4,rep,name=conditions,proto3" json:"conditions,omitempty"`
@@ -2466,7 +2466,7 @@ type ResourceStatus struct {
 
 func (x *ResourceStatus) Reset() {
 	*x = ResourceStatus{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[25]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2478,7 +2478,7 @@ func (x *ResourceStatus) String() string {
 func (*ResourceStatus) ProtoMessage() {}
 
 func (x *ResourceStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[25]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2491,7 +2491,7 @@ func (x *ResourceStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceStatus.ProtoReflect.Descriptor instead.
 func (*ResourceStatus) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{25}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ResourceStatus) GetKind() ResourceKind {
@@ -2530,7 +2530,7 @@ type GetUsageRequest struct {
 
 func (x *GetUsageRequest) Reset() {
 	*x = GetUsageRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[26]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2542,7 +2542,7 @@ func (x *GetUsageRequest) String() string {
 func (*GetUsageRequest) ProtoMessage() {}
 
 func (x *GetUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[26]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2555,7 +2555,7 @@ func (x *GetUsageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageRequest.ProtoReflect.Descriptor instead.
 func (*GetUsageRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{26}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{26}
 }
 
 type GetUsageResponse struct {
@@ -2567,7 +2567,7 @@ type GetUsageResponse struct {
 
 func (x *GetUsageResponse) Reset() {
 	*x = GetUsageResponse{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[27]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2579,7 +2579,7 @@ func (x *GetUsageResponse) String() string {
 func (*GetUsageResponse) ProtoMessage() {}
 
 func (x *GetUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[27]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2592,7 +2592,7 @@ func (x *GetUsageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageResponse.ProtoReflect.Descriptor instead.
 func (*GetUsageResponse) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{27}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetUsageResponse) GetSamples() []*UsageSample {
@@ -2618,7 +2618,7 @@ type UsageSample struct {
 
 func (x *UsageSample) Reset() {
 	*x = UsageSample{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[28]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2630,7 +2630,7 @@ func (x *UsageSample) String() string {
 func (*UsageSample) ProtoMessage() {}
 
 func (x *UsageSample) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[28]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2643,7 +2643,7 @@ func (x *UsageSample) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageSample.ProtoReflect.Descriptor instead.
 func (*UsageSample) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{28}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *UsageSample) GetUnixUid() uint32 {
@@ -2705,7 +2705,7 @@ func (x *UsageSample) GetDatabaseBytes() map[string]uint64 {
 type JobProgress struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	JobId         string                 `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
-	State         JobProgress_State      `protobuf:"varint,2,opt,name=state,proto3,enum=ourpanel.agent.v1.JobProgress_State" json:"state,omitempty"`
+	State         JobProgress_State      `protobuf:"varint,2,opt,name=state,proto3,enum=ultrapanel.agent.v1.JobProgress_State" json:"state,omitempty"`
 	Percent       uint32                 `protobuf:"varint,3,opt,name=percent,proto3" json:"percent,omitempty"`
 	Message       string                 `protobuf:"bytes,4,opt,name=message,proto3" json:"message,omitempty"`
 	Result        map[string]string      `protobuf:"bytes,5,rep,name=result,proto3" json:"result,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // e.g. snapshot_id, bytes_added
@@ -2715,7 +2715,7 @@ type JobProgress struct {
 
 func (x *JobProgress) Reset() {
 	*x = JobProgress{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[29]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2727,7 +2727,7 @@ func (x *JobProgress) String() string {
 func (*JobProgress) ProtoMessage() {}
 
 func (x *JobProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[29]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2740,7 +2740,7 @@ func (x *JobProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JobProgress.ProtoReflect.Descriptor instead.
 func (*JobProgress) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{29}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *JobProgress) GetJobId() string {
@@ -2780,7 +2780,7 @@ func (x *JobProgress) GetResult() map[string]string {
 
 type NodeAlert struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Severity      NodeAlert_Severity     `protobuf:"varint,1,opt,name=severity,proto3,enum=ourpanel.agent.v1.NodeAlert_Severity" json:"severity,omitempty"`
+	Severity      NodeAlert_Severity     `protobuf:"varint,1,opt,name=severity,proto3,enum=ultrapanel.agent.v1.NodeAlert_Severity" json:"severity,omitempty"`
 	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"` // DiskPressure, CertExpiring, ServiceDown, ...
 	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2789,7 +2789,7 @@ type NodeAlert struct {
 
 func (x *NodeAlert) Reset() {
 	*x = NodeAlert{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[30]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2801,7 +2801,7 @@ func (x *NodeAlert) String() string {
 func (*NodeAlert) ProtoMessage() {}
 
 func (x *NodeAlert) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[30]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2814,7 +2814,7 @@ func (x *NodeAlert) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeAlert.ProtoReflect.Descriptor instead.
 func (*NodeAlert) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{30}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *NodeAlert) GetSeverity() NodeAlert_Severity {
@@ -2854,7 +2854,7 @@ type RunJobRequest struct {
 
 func (x *RunJobRequest) Reset() {
 	*x = RunJobRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[31]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2866,7 +2866,7 @@ func (x *RunJobRequest) String() string {
 func (*RunJobRequest) ProtoMessage() {}
 
 func (x *RunJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[31]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2879,7 +2879,7 @@ func (x *RunJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunJobRequest.ProtoReflect.Descriptor instead.
 func (*RunJobRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{31}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RunJobRequest) GetJobId() string {
@@ -2926,7 +2926,7 @@ type GetJobRequest struct {
 
 func (x *GetJobRequest) Reset() {
 	*x = GetJobRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[32]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2938,7 +2938,7 @@ func (x *GetJobRequest) String() string {
 func (*GetJobRequest) ProtoMessage() {}
 
 func (x *GetJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[32]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2951,7 +2951,7 @@ func (x *GetJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJobRequest.ProtoReflect.Descriptor instead.
 func (*GetJobRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{32}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetJobRequest) GetJobId() string {
@@ -2971,7 +2971,7 @@ type RunJobResponse struct {
 
 func (x *RunJobResponse) Reset() {
 	*x = RunJobResponse{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[33]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2983,7 +2983,7 @@ func (x *RunJobResponse) String() string {
 func (*RunJobResponse) ProtoMessage() {}
 
 func (x *RunJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[33]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2996,7 +2996,7 @@ func (x *RunJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunJobResponse.ProtoReflect.Descriptor instead.
 func (*RunJobResponse) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{33}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RunJobResponse) GetAccepted() bool {
@@ -3022,7 +3022,7 @@ type CancelJobRequest struct {
 
 func (x *CancelJobRequest) Reset() {
 	*x = CancelJobRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[34]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3034,7 +3034,7 @@ func (x *CancelJobRequest) String() string {
 func (*CancelJobRequest) ProtoMessage() {}
 
 func (x *CancelJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[34]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3047,7 +3047,7 @@ func (x *CancelJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelJobRequest.ProtoReflect.Descriptor instead.
 func (*CancelJobRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{34}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CancelJobRequest) GetJobId() string {
@@ -3066,7 +3066,7 @@ type CancelJobResponse struct {
 
 func (x *CancelJobResponse) Reset() {
 	*x = CancelJobResponse{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[35]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3078,7 +3078,7 @@ func (x *CancelJobResponse) String() string {
 func (*CancelJobResponse) ProtoMessage() {}
 
 func (x *CancelJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[35]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3091,7 +3091,7 @@ func (x *CancelJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelJobResponse.ProtoReflect.Descriptor instead.
 func (*CancelJobResponse) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{35}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *CancelJobResponse) GetCancelled() bool {
@@ -3112,7 +3112,7 @@ type RotateCertificateRequest struct {
 
 func (x *RotateCertificateRequest) Reset() {
 	*x = RotateCertificateRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[36]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3124,7 +3124,7 @@ func (x *RotateCertificateRequest) String() string {
 func (*RotateCertificateRequest) ProtoMessage() {}
 
 func (x *RotateCertificateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[36]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3137,7 +3137,7 @@ func (x *RotateCertificateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateCertificateRequest.ProtoReflect.Descriptor instead.
 func (*RotateCertificateRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{36}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *RotateCertificateRequest) GetSignedCertificateDer() []byte {
@@ -3171,7 +3171,7 @@ type RotateCertificateResponse struct {
 
 func (x *RotateCertificateResponse) Reset() {
 	*x = RotateCertificateResponse{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[37]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3183,7 +3183,7 @@ func (x *RotateCertificateResponse) String() string {
 func (*RotateCertificateResponse) ProtoMessage() {}
 
 func (x *RotateCertificateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[37]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3196,7 +3196,7 @@ func (x *RotateCertificateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateCertificateResponse.ProtoReflect.Descriptor instead.
 func (*RotateCertificateResponse) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{37}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RotateCertificateResponse) GetCsrDer() []byte {
@@ -3222,7 +3222,7 @@ type CreateWebmailLoginRequest struct {
 
 func (x *CreateWebmailLoginRequest) Reset() {
 	*x = CreateWebmailLoginRequest{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[38]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3234,7 +3234,7 @@ func (x *CreateWebmailLoginRequest) String() string {
 func (*CreateWebmailLoginRequest) ProtoMessage() {}
 
 func (x *CreateWebmailLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[38]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3247,7 +3247,7 @@ func (x *CreateWebmailLoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWebmailLoginRequest.ProtoReflect.Descriptor instead.
 func (*CreateWebmailLoginRequest) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{38}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *CreateWebmailLoginRequest) GetAddress() string {
@@ -3266,7 +3266,7 @@ type CreateWebmailLoginResponse struct {
 
 func (x *CreateWebmailLoginResponse) Reset() {
 	*x = CreateWebmailLoginResponse{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[39]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3278,7 +3278,7 @@ func (x *CreateWebmailLoginResponse) String() string {
 func (*CreateWebmailLoginResponse) ProtoMessage() {}
 
 func (x *CreateWebmailLoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[39]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3291,7 +3291,7 @@ func (x *CreateWebmailLoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWebmailLoginResponse.ProtoReflect.Descriptor instead.
 func (*CreateWebmailLoginResponse) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{39}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *CreateWebmailLoginResponse) GetToken() string {
@@ -3312,7 +3312,7 @@ type ListAppliedResponse_Entry struct {
 
 func (x *ListAppliedResponse_Entry) Reset() {
 	*x = ListAppliedResponse_Entry{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[41]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3324,7 +3324,7 @@ func (x *ListAppliedResponse_Entry) String() string {
 func (*ListAppliedResponse_Entry) ProtoMessage() {}
 
 func (x *ListAppliedResponse_Entry) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[41]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3337,7 +3337,7 @@ func (x *ListAppliedResponse_Entry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAppliedResponse_Entry.ProtoReflect.Descriptor instead.
 func (*ListAppliedResponse_Entry) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{7, 0}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{7, 0}
 }
 
 func (x *ListAppliedResponse_Entry) GetResourceId() string {
@@ -3371,7 +3371,7 @@ type DatabaseUserSpec_Grant struct {
 
 func (x *DatabaseUserSpec_Grant) Reset() {
 	*x = DatabaseUserSpec_Grant{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[42]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3383,7 +3383,7 @@ func (x *DatabaseUserSpec_Grant) String() string {
 func (*DatabaseUserSpec_Grant) ProtoMessage() {}
 
 func (x *DatabaseUserSpec_Grant) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[42]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3396,7 +3396,7 @@ func (x *DatabaseUserSpec_Grant) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatabaseUserSpec_Grant.ProtoReflect.Descriptor instead.
 func (*DatabaseUserSpec_Grant) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{15, 0}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{15, 0}
 }
 
 func (x *DatabaseUserSpec_Grant) GetDatabase() string {
@@ -3426,7 +3426,7 @@ type DNSZoneSpec_Record struct {
 
 func (x *DNSZoneSpec_Record) Reset() {
 	*x = DNSZoneSpec_Record{}
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[43]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3438,7 +3438,7 @@ func (x *DNSZoneSpec_Record) String() string {
 func (*DNSZoneSpec_Record) ProtoMessage() {}
 
 func (x *DNSZoneSpec_Record) ProtoReflect() protoreflect.Message {
-	mi := &file_ourpanel_agent_v1_agent_proto_msgTypes[43]
+	mi := &file_ultrapanel_agent_v1_agent_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3451,7 +3451,7 @@ func (x *DNSZoneSpec_Record) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DNSZoneSpec_Record.ProtoReflect.Descriptor instead.
 func (*DNSZoneSpec_Record) Descriptor() ([]byte, []int) {
-	return file_ourpanel_agent_v1_agent_proto_rawDescGZIP(), []int{19, 0}
+	return file_ultrapanel_agent_v1_agent_proto_rawDescGZIP(), []int{19, 0}
 }
 
 func (x *DNSZoneSpec_Record) GetName() string {
@@ -3489,17 +3489,17 @@ func (x *DNSZoneSpec_Record) GetContent() string {
 	return ""
 }
 
-var File_ourpanel_agent_v1_agent_proto protoreflect.FileDescriptor
+var File_ultrapanel_agent_v1_agent_proto protoreflect.FileDescriptor
 
-const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
+const file_ultrapanel_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x1dourpanel/agent/v1/agent.proto\x12\x11ourpanel.agent.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"]\n" +
+	"\x1fultrapanel/agent/v1/agent.proto\x12\x13ultrapanel.agent.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"]\n" +
 	"\bPullData\x12\x17\n" +
 	"\amove_id\x18\x01 \x01(\tR\x06moveId\x12\x12\n" +
 	"\x04argv\x18\x02 \x03(\tR\x04argv\x12\x12\n" +
 	"\x04data\x18\x03 \x01(\fR\x04data\x12\x10\n" +
 	"\x03eof\x18\x04 \x01(\bR\x03eof\"\x14\n" +
-	"\x12GetNodeInfoRequest\"\xac\x04\n" +
+	"\x12GetNodeInfoRequest\"\xae\x04\n" +
 	"\bNodeInfo\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1a\n" +
 	"\bhostname\x18\x02 \x01(\tR\bhostname\x12#\n" +
@@ -3512,51 +3512,51 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"\fmemory_bytes\x18\b \x01(\x04R\vmemoryBytes\x121\n" +
 	"\x15tenant_fs_bytes_total\x18\t \x01(\x04R\x12tenantFsBytesTotal\x12/\n" +
 	"\x14tenant_fs_bytes_free\x18\n" +
-	" \x01(\x04R\x11tenantFsBytesFree\x12a\n" +
-	"\x12component_versions\x18\v \x03(\v22.ourpanel.agent.v1.NodeInfo.ComponentVersionsEntryR\x11componentVersions\x12,\n" +
+	" \x01(\x04R\x11tenantFsBytesFree\x12c\n" +
+	"\x12component_versions\x18\v \x03(\v24.ultrapanel.agent.v1.NodeInfo.ComponentVersionsEntryR\x11componentVersions\x12,\n" +
 	"\x03now\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\x03now\x1aD\n" +
 	"\x16ComponentVersionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd7\x06\n" +
-	"\fApplyRequest\x123\n" +
-	"\x04kind\x18\x01 \x01(\x0e2\x1f.ourpanel.agent.v1.ResourceKindR\x04kind\x12\x1f\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xed\x06\n" +
+	"\fApplyRequest\x125\n" +
+	"\x04kind\x18\x01 \x01(\x0e2!.ultrapanel.agent.v1.ResourceKindR\x04kind\x12\x1f\n" +
 	"\vresource_id\x18\x02 \x01(\tR\n" +
 	"resourceId\x12\x1e\n" +
 	"\n" +
 	"generation\x18\x03 \x01(\x03R\n" +
 	"generation\x12\x18\n" +
 	"\adeleted\x18\x04 \x01(\bR\adeleted\x12'\n" +
-	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\x127\n" +
+	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\x129\n" +
 	"\x06tenant\x18\n" +
-	" \x01(\v2\x1d.ourpanel.agent.v1.TenantSpecH\x00R\x06tenant\x127\n" +
-	"\x06domain\x18\v \x01(\v2\x1d.ourpanel.agent.v1.DomainSpecH\x00R\x06domain\x12=\n" +
-	"\bdatabase\x18\f \x01(\v2\x1f.ourpanel.agent.v1.DatabaseSpecH\x00R\bdatabase\x12J\n" +
-	"\rdatabase_user\x18\r \x01(\v2#.ourpanel.agent.v1.DatabaseUserSpecH\x00R\fdatabaseUser\x12D\n" +
-	"\vmail_domain\x18\x0e \x01(\v2!.ourpanel.agent.v1.MailDomainSpecH\x00R\n" +
-	"mailDomain\x12:\n" +
-	"\amailbox\x18\x0f \x01(\v2\x1e.ourpanel.agent.v1.MailboxSpecH\x00R\amailbox\x12A\n" +
+	" \x01(\v2\x1f.ultrapanel.agent.v1.TenantSpecH\x00R\x06tenant\x129\n" +
+	"\x06domain\x18\v \x01(\v2\x1f.ultrapanel.agent.v1.DomainSpecH\x00R\x06domain\x12?\n" +
+	"\bdatabase\x18\f \x01(\v2!.ultrapanel.agent.v1.DatabaseSpecH\x00R\bdatabase\x12L\n" +
+	"\rdatabase_user\x18\r \x01(\v2%.ultrapanel.agent.v1.DatabaseUserSpecH\x00R\fdatabaseUser\x12F\n" +
+	"\vmail_domain\x18\x0e \x01(\v2#.ultrapanel.agent.v1.MailDomainSpecH\x00R\n" +
+	"mailDomain\x12<\n" +
+	"\amailbox\x18\x0f \x01(\v2 .ultrapanel.agent.v1.MailboxSpecH\x00R\amailbox\x12C\n" +
 	"\n" +
-	"mail_alias\x18\x10 \x01(\v2 .ourpanel.agent.v1.MailAliasSpecH\x00R\tmailAlias\x12;\n" +
-	"\bdns_zone\x18\x11 \x01(\v2\x1e.ourpanel.agent.v1.DNSZoneSpecH\x00R\adnsZone\x12;\n" +
-	"\bcron_job\x18\x12 \x01(\v2\x1e.ourpanel.agent.v1.CronJobSpecH\x00R\acronJob\x12J\n" +
-	"\rbackup_policy\x18\x13 \x01(\v2#.ourpanel.agent.v1.BackupPolicySpecH\x00R\fbackupPolicyB\x06\n" +
-	"\x04spec\"\xb9\x01\n" +
-	"\rApplyResponse\x129\n" +
-	"\aoutcome\x18\x01 \x01(\x0e2\x1f.ourpanel.agent.v1.ApplyOutcomeR\aoutcome\x12/\n" +
-	"\x13observed_generation\x18\x02 \x01(\x03R\x12observedGeneration\x12<\n" +
+	"mail_alias\x18\x10 \x01(\v2\".ultrapanel.agent.v1.MailAliasSpecH\x00R\tmailAlias\x12=\n" +
+	"\bdns_zone\x18\x11 \x01(\v2 .ultrapanel.agent.v1.DNSZoneSpecH\x00R\adnsZone\x12=\n" +
+	"\bcron_job\x18\x12 \x01(\v2 .ultrapanel.agent.v1.CronJobSpecH\x00R\acronJob\x12L\n" +
+	"\rbackup_policy\x18\x13 \x01(\v2%.ultrapanel.agent.v1.BackupPolicySpecH\x00R\fbackupPolicyB\x06\n" +
+	"\x04spec\"\xbd\x01\n" +
+	"\rApplyResponse\x12;\n" +
+	"\aoutcome\x18\x01 \x01(\x0e2!.ultrapanel.agent.v1.ApplyOutcomeR\aoutcome\x12/\n" +
+	"\x13observed_generation\x18\x02 \x01(\x03R\x12observedGeneration\x12>\n" +
 	"\n" +
-	"conditions\x18\x03 \x03(\v2\x1c.ourpanel.agent.v1.ConditionR\n" +
+	"conditions\x18\x03 \x03(\v2\x1e.ultrapanel.agent.v1.ConditionR\n" +
 	"conditions\"\x95\x01\n" +
 	"\tCondition\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\bR\x06status\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12*\n" +
-	"\x02at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x02at\"I\n" +
-	"\x12ListAppliedRequest\x123\n" +
-	"\x04kind\x18\x01 \x01(\x0e2\x1f.ourpanel.agent.v1.ResourceKindR\x04kind\"\xc1\x01\n" +
-	"\x13ListAppliedResponse\x12F\n" +
-	"\aentries\x18\x01 \x03(\v2,.ourpanel.agent.v1.ListAppliedResponse.EntryR\aentries\x1ab\n" +
+	"\x02at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x02at\"K\n" +
+	"\x12ListAppliedRequest\x125\n" +
+	"\x04kind\x18\x01 \x01(\x0e2!.ultrapanel.agent.v1.ResourceKindR\x04kind\"\xc3\x01\n" +
+	"\x13ListAppliedResponse\x12H\n" +
+	"\aentries\x18\x01 \x03(\v2..ultrapanel.agent.v1.ListAppliedResponse.EntryR\aentries\x1ab\n" +
 	"\x05Entry\x12\x1f\n" +
 	"\vresource_id\x18\x01 \x01(\tR\n" +
 	"resourceId\x12\x1e\n" +
@@ -3564,9 +3564,9 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"generation\x18\x02 \x01(\x03R\n" +
 	"generation\x12\x18\n" +
 	"\adeleted\x18\x03 \x01(\bR\adeleted\"\x19\n" +
-	"\x17ListCertificatesRequest\"d\n" +
-	"\x18ListCertificatesResponse\x12H\n" +
-	"\fcertificates\x18\x01 \x03(\v2$.ourpanel.agent.v1.CertificateStatusR\fcertificates\"\xe9\x02\n" +
+	"\x17ListCertificatesRequest\"f\n" +
+	"\x18ListCertificatesResponse\x12J\n" +
+	"\fcertificates\x18\x01 \x03(\v2&.ultrapanel.agent.v1.CertificateStatusR\fcertificates\"\xe9\x02\n" +
 	"\x11CertificateStatus\x12,\n" +
 	"\x12domain_resource_id\x18\x01 \x01(\tR\x10domainResourceId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3587,19 +3587,19 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"disk_bytes\x18\x04 \x01(\x04R\tdiskBytes\x12\x16\n" +
 	"\x06inodes\x18\x05 \x01(\x04R\x06inodes\x12&\n" +
 	"\x0fport_speed_mbps\x18\x06 \x01(\rR\rportSpeedMbps\x12,\n" +
-	"\x12max_db_connections\x18\a \x01(\rR\x10maxDbConnections\"\x84\x03\n" +
+	"\x12max_db_connections\x18\a \x01(\rR\x10maxDbConnections\"\x86\x03\n" +
 	"\n" +
 	"TenantSpec\x12\x19\n" +
 	"\bunix_uid\x18\x01 \x01(\rR\aunixUid\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x1c\n" +
-	"\tsuspended\x18\x03 \x01(\bR\tsuspended\x129\n" +
-	"\x06limits\x18\x04 \x01(\v2!.ourpanel.agent.v1.ResourceLimitsR\x06limits\x12!\n" +
+	"\tsuspended\x18\x03 \x01(\bR\tsuspended\x12;\n" +
+	"\x06limits\x18\x04 \x01(\v2#.ultrapanel.agent.v1.ResourceLimitsR\x06limits\x12!\n" +
 	"\fphp_versions\x18\x05 \x03(\tR\vphpVersions\x12&\n" +
 	"\x0fssh_public_keys\x18\x06 \x03(\tR\rsshPublicKeys\x12&\n" +
 	"\x0fmail_relay_host\x18\a \x01(\tR\rmailRelayHost\x12&\n" +
 	"\x0fmail_relay_user\x18\b \x01(\tR\rmailRelayUser\x123\n" +
 	"\x13mail_relay_password\x18\t \x01(\tH\x00R\x11mailRelayPassword\x88\x01\x01B\x16\n" +
-	"\x14_mail_relay_password\"\x92\x03\n" +
+	"\x14_mail_relay_password\"\x94\x03\n" +
 	"\n" +
 	"DomainSpec\x12,\n" +
 	"\x12tenant_resource_id\x18\x01 \x01(\tR\x10tenantResourceId\x12\x19\n" +
@@ -3612,9 +3612,9 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"\avarnish\x18\a \x01(\bR\avarnish\x12\x12\n" +
 	"\x04hsts\x18\b \x01(\bR\x04hsts\x12\x1f\n" +
 	"\vredirect_to\x18\t \x01(\tR\n" +
-	"redirectTo\x12,\n" +
+	"redirectTo\x12.\n" +
 	"\x03tls\x18\n" +
-	" \x01(\x0e2\x1a.ourpanel.agent.v1.TLSModeR\x03tls\x12\x1c\n" +
+	" \x01(\x0e2\x1c.ultrapanel.agent.v1.TLSModeR\x03tls\x12\x1c\n" +
 	"\tsuspended\x18\v \x01(\bR\tsuspended\x12\x10\n" +
 	"\x03waf\x18\f \x01(\tR\x03waf\x12%\n" +
 	"\x0ewaf_exceptions\x18\r \x03(\rR\rwafExceptions\"u\n" +
@@ -3622,14 +3622,14 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"\bunix_uid\x18\x01 \x01(\rR\aunixUid\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
 	"\acharset\x18\x03 \x01(\tR\acharset\x12\x1c\n" +
-	"\tcollation\x18\x04 \x01(\tR\tcollation\"\xd4\x02\n" +
+	"\tcollation\x18\x04 \x01(\tR\tcollation\"\xd6\x02\n" +
 	"\x10DatabaseUserSpec\x12\x19\n" +
 	"\bunix_uid\x18\x01 \x01(\rR\aunixUid\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12!\n" +
 	"\fhost_pattern\x18\x03 \x01(\tR\vhostPattern\x12\x1f\n" +
 	"\bpassword\x18\x04 \x01(\tH\x00R\bpassword\x88\x01\x01\x120\n" +
-	"\x14max_user_connections\x18\x05 \x01(\rR\x12maxUserConnections\x12A\n" +
-	"\x06grants\x18\x06 \x03(\v2).ourpanel.agent.v1.DatabaseUserSpec.GrantR\x06grants\x1aC\n" +
+	"\x14max_user_connections\x18\x05 \x01(\rR\x12maxUserConnections\x12C\n" +
+	"\x06grants\x18\x06 \x03(\v2+.ultrapanel.agent.v1.DatabaseUserSpec.GrantR\x06grants\x1aC\n" +
 	"\x05Grant\x12\x1a\n" +
 	"\bdatabase\x18\x01 \x01(\tR\bdatabase\x12\x1e\n" +
 	"\n" +
@@ -3652,11 +3652,11 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"\tsuspended\x18\x04 \x01(\bR\tsuspended\"K\n" +
 	"\rMailAliasSpec\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12\"\n" +
-	"\fdestinations\x18\x02 \x03(\tR\fdestinations\"\xf8\x01\n" +
+	"\fdestinations\x18\x02 \x03(\tR\fdestinations\"\xfa\x01\n" +
 	"\vDNSZoneSpec\x12\x16\n" +
 	"\x06origin\x18\x01 \x01(\tR\x06origin\x12\x16\n" +
-	"\x06serial\x18\x02 \x01(\x03R\x06serial\x12?\n" +
-	"\arecords\x18\x03 \x03(\v2%.ourpanel.agent.v1.DNSZoneSpec.RecordR\arecords\x1ax\n" +
+	"\x06serial\x18\x02 \x01(\x03R\x06serial\x12A\n" +
+	"\arecords\x18\x03 \x03(\v2'.ultrapanel.agent.v1.DNSZoneSpec.RecordR\arecords\x1ax\n" +
 	"\x06Record\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x10\n" +
@@ -3668,52 +3668,52 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"\von_calendar\x18\x02 \x01(\tR\n" +
 	"onCalendar\x12\x12\n" +
 	"\x04argv\x18\x03 \x03(\tR\x04argv\x12\x18\n" +
-	"\aenabled\x18\x04 \x01(\bR\aenabled\"\xb7\x03\n" +
-	"\x10BackupPolicySpec\x12?\n" +
-	"\x05scope\x18\x01 \x01(\x0e2).ourpanel.agent.v1.BackupPolicySpec.ScopeR\x05scope\x12\x19\n" +
+	"\aenabled\x18\x04 \x01(\bR\aenabled\"\xbb\x03\n" +
+	"\x10BackupPolicySpec\x12A\n" +
+	"\x05scope\x18\x01 \x01(\x0e2+.ultrapanel.agent.v1.BackupPolicySpec.ScopeR\x05scope\x12\x19\n" +
 	"\bunix_uid\x18\x02 \x01(\rR\aunixUid\x12\x1f\n" +
 	"\von_calendar\x18\x03 \x01(\tR\n" +
 	"onCalendar\x12%\n" +
 	"\x0eretention_days\x18\x04 \x01(\rR\rretentionDays\x12#\n" +
 	"\rinclude_files\x18\x05 \x01(\bR\fincludeFiles\x12+\n" +
 	"\x11include_databases\x18\x06 \x01(\bR\x10includeDatabases\x12!\n" +
-	"\finclude_mail\x18\a \x01(\bR\vincludeMail\x12H\n" +
-	"\fdestinations\x18\b \x03(\v2$.ourpanel.agent.v1.BackupDestinationR\fdestinations\"@\n" +
+	"\finclude_mail\x18\a \x01(\bR\vincludeMail\x12J\n" +
+	"\fdestinations\x18\b \x03(\v2&.ultrapanel.agent.v1.BackupDestinationR\fdestinations\"@\n" +
 	"\x05Scope\x12\x15\n" +
 	"\x11SCOPE_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"SCOPE_NODE\x10\x01\x12\x10\n" +
-	"\fSCOPE_TENANT\x10\x02\"\xf3\x01\n" +
+	"\fSCOPE_TENANT\x10\x02\"\xf5\x01\n" +
 	"\x11BackupDestination\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
-	"\bprovider\x18\x02 \x01(\tR\bprovider\x12H\n" +
-	"\x06config\x18\x03 \x03(\v20.ourpanel.agent.v1.BackupDestination.ConfigEntryR\x06config\x12-\n" +
+	"\bprovider\x18\x02 \x01(\tR\bprovider\x12J\n" +
+	"\x06config\x18\x03 \x03(\v22.ultrapanel.agent.v1.BackupDestination.ConfigEntryR\x06config\x12-\n" +
 	"\x12sealed_credentials\x18\x04 \x01(\fR\x11sealedCredentials\x1a9\n" +
 	"\vConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"?\n" +
 	"\x13StreamEventsRequest\x12(\n" +
-	"\x10resume_after_seq\x18\x01 \x01(\x03R\x0eresumeAfterSeq\"\xbd\x02\n" +
+	"\x10resume_after_seq\x18\x01 \x01(\x03R\x0eresumeAfterSeq\"\xc5\x02\n" +
 	"\x05Event\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\x03R\x03seq\x12*\n" +
-	"\x02at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x02at\x12L\n" +
+	"\x02at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x02at\x12N\n" +
 	"\x0fresource_status\x18\n" +
-	" \x01(\v2!.ourpanel.agent.v1.ResourceStatusH\x00R\x0eresourceStatus\x126\n" +
-	"\x05usage\x18\v \x01(\v2\x1e.ourpanel.agent.v1.UsageSampleH\x00R\x05usage\x122\n" +
-	"\x03job\x18\f \x01(\v2\x1e.ourpanel.agent.v1.JobProgressH\x00R\x03job\x124\n" +
-	"\x05alert\x18\r \x01(\v2\x1c.ourpanel.agent.v1.NodeAlertH\x00R\x05alertB\x06\n" +
-	"\x04body\"\xd5\x01\n" +
-	"\x0eResourceStatus\x123\n" +
-	"\x04kind\x18\x01 \x01(\x0e2\x1f.ourpanel.agent.v1.ResourceKindR\x04kind\x12\x1f\n" +
+	" \x01(\v2#.ultrapanel.agent.v1.ResourceStatusH\x00R\x0eresourceStatus\x128\n" +
+	"\x05usage\x18\v \x01(\v2 .ultrapanel.agent.v1.UsageSampleH\x00R\x05usage\x124\n" +
+	"\x03job\x18\f \x01(\v2 .ultrapanel.agent.v1.JobProgressH\x00R\x03job\x126\n" +
+	"\x05alert\x18\r \x01(\v2\x1e.ultrapanel.agent.v1.NodeAlertH\x00R\x05alertB\x06\n" +
+	"\x04body\"\xd9\x01\n" +
+	"\x0eResourceStatus\x125\n" +
+	"\x04kind\x18\x01 \x01(\x0e2!.ultrapanel.agent.v1.ResourceKindR\x04kind\x12\x1f\n" +
 	"\vresource_id\x18\x02 \x01(\tR\n" +
 	"resourceId\x12/\n" +
-	"\x13observed_generation\x18\x03 \x01(\x03R\x12observedGeneration\x12<\n" +
+	"\x13observed_generation\x18\x03 \x01(\x03R\x12observedGeneration\x12>\n" +
 	"\n" +
-	"conditions\x18\x04 \x03(\v2\x1c.ourpanel.agent.v1.ConditionR\n" +
+	"conditions\x18\x04 \x03(\v2\x1e.ultrapanel.agent.v1.ConditionR\n" +
 	"conditions\"\x11\n" +
-	"\x0fGetUsageRequest\"L\n" +
-	"\x10GetUsageResponse\x128\n" +
-	"\asamples\x18\x01 \x03(\v2\x1e.ourpanel.agent.v1.UsageSampleR\asamples\"\x88\x03\n" +
+	"\x0fGetUsageRequest\"N\n" +
+	"\x10GetUsageResponse\x12:\n" +
+	"\asamples\x18\x01 \x03(\v2 .ultrapanel.agent.v1.UsageSampleR\asamples\"\x8a\x03\n" +
 	"\vUsageSample\x12\x19\n" +
 	"\bunix_uid\x18\x01 \x01(\rR\aunixUid\x12\x1d\n" +
 	"\n" +
@@ -3724,17 +3724,17 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"\fnet_tx_bytes\x18\x06 \x01(\x04R\n" +
 	"netTxBytes\x12 \n" +
 	"\fnet_rx_bytes\x18\a \x01(\x04R\n" +
-	"netRxBytes\x12X\n" +
-	"\x0edatabase_bytes\x18\b \x03(\v21.ourpanel.agent.v1.UsageSample.DatabaseBytesEntryR\rdatabaseBytes\x1a@\n" +
+	"netRxBytes\x12Z\n" +
+	"\x0edatabase_bytes\x18\b \x03(\v23.ultrapanel.agent.v1.UsageSample.DatabaseBytesEntryR\rdatabaseBytes\x1a@\n" +
 	"\x12DatabaseBytesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\"\xf6\x02\n" +
+	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\"\xfa\x02\n" +
 	"\vJobProgress\x12\x15\n" +
-	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12:\n" +
-	"\x05state\x18\x02 \x01(\x0e2$.ourpanel.agent.v1.JobProgress.StateR\x05state\x12\x18\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12<\n" +
+	"\x05state\x18\x02 \x01(\x0e2&.ultrapanel.agent.v1.JobProgress.StateR\x05state\x12\x18\n" +
 	"\apercent\x18\x03 \x01(\rR\apercent\x12\x18\n" +
-	"\amessage\x18\x04 \x01(\tR\amessage\x12B\n" +
-	"\x06result\x18\x05 \x03(\v2*.ourpanel.agent.v1.JobProgress.ResultEntryR\x06result\x1a9\n" +
+	"\amessage\x18\x04 \x01(\tR\amessage\x12D\n" +
+	"\x06result\x18\x05 \x03(\v2,.ultrapanel.agent.v1.JobProgress.ResultEntryR\x06result\x1a9\n" +
 	"\vResultEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"a\n" +
@@ -3746,21 +3746,21 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"\tSUCCEEDED\x10\x03\x12\n" +
 	"\n" +
 	"\x06FAILED\x10\x04\x12\r\n" +
-	"\tCANCELLED\x10\x05\"\xc7\x01\n" +
-	"\tNodeAlert\x12A\n" +
-	"\bseverity\x18\x01 \x01(\x0e2%.ourpanel.agent.v1.NodeAlert.SeverityR\bseverity\x12\x12\n" +
+	"\tCANCELLED\x10\x05\"\xc9\x01\n" +
+	"\tNodeAlert\x12C\n" +
+	"\bseverity\x18\x01 \x01(\x0e2'.ultrapanel.agent.v1.NodeAlert.SeverityR\bseverity\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\"I\n" +
 	"\bSeverity\x12\x18\n" +
 	"\x14SEVERITY_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04INFO\x10\x01\x12\v\n" +
 	"\aWARNING\x10\x02\x12\f\n" +
-	"\bCRITICAL\x10\x03\"\xee\x01\n" +
+	"\bCRITICAL\x10\x03\"\xf0\x01\n" +
 	"\rRunJobRequest\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x19\n" +
-	"\bunix_uid\x18\x03 \x01(\rR\aunixUid\x12D\n" +
-	"\x06params\x18\x04 \x03(\v2,.ourpanel.agent.v1.RunJobRequest.ParamsEntryR\x06params\x12\x16\n" +
+	"\bunix_uid\x18\x03 \x01(\rR\aunixUid\x12F\n" +
+	"\x06params\x18\x04 \x03(\v2..ultrapanel.agent.v1.RunJobRequest.ParamsEntryR\x06params\x12\x16\n" +
 	"\x06secret\x18\x05 \x01(\fR\x06secret\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -3810,159 +3810,159 @@ const file_ourpanel_agent_v1_agent_proto_rawDesc = "" +
 	"\x14TLS_MODE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14TLS_MODE_ACME_HTTP01\x10\x01\x12\x17\n" +
 	"\x13TLS_MODE_ACME_DNS01\x10\x02\x12\x13\n" +
-	"\x0fTLS_MODE_CUSTOM\x10\x032\xba\b\n" +
-	"\tNodeAgent\x12Q\n" +
-	"\vGetNodeInfo\x12%.ourpanel.agent.v1.GetNodeInfoRequest\x1a\x1b.ourpanel.agent.v1.NodeInfo\x12J\n" +
-	"\x05Apply\x12\x1f.ourpanel.agent.v1.ApplyRequest\x1a .ourpanel.agent.v1.ApplyResponse\x12\\\n" +
-	"\vListApplied\x12%.ourpanel.agent.v1.ListAppliedRequest\x1a&.ourpanel.agent.v1.ListAppliedResponse\x12k\n" +
-	"\x10ListCertificates\x12*.ourpanel.agent.v1.ListCertificatesRequest\x1a+.ourpanel.agent.v1.ListCertificatesResponse\x12R\n" +
-	"\fStreamEvents\x12&.ourpanel.agent.v1.StreamEventsRequest\x1a\x18.ourpanel.agent.v1.Event0\x01\x12M\n" +
-	"\x06RunJob\x12 .ourpanel.agent.v1.RunJobRequest\x1a!.ourpanel.agent.v1.RunJobResponse\x12V\n" +
-	"\tCancelJob\x12#.ourpanel.agent.v1.CancelJobRequest\x1a$.ourpanel.agent.v1.CancelJobResponse\x12J\n" +
-	"\x06GetJob\x12 .ourpanel.agent.v1.GetJobRequest\x1a\x1e.ourpanel.agent.v1.JobProgress\x12S\n" +
-	"\bGetUsage\x12\".ourpanel.agent.v1.GetUsageRequest\x1a#.ourpanel.agent.v1.GetUsageResponse\x12n\n" +
-	"\x11RotateCertificate\x12+.ourpanel.agent.v1.RotateCertificateRequest\x1a,.ourpanel.agent.v1.RotateCertificateResponse\x12q\n" +
-	"\x12CreateWebmailLogin\x12,.ourpanel.agent.v1.CreateWebmailLoginRequest\x1a-.ourpanel.agent.v1.CreateWebmailLoginResponse\x12D\n" +
-	"\x04Pull\x12\x1b.ourpanel.agent.v1.PullData\x1a\x1b.ourpanel.agent.v1.PullData(\x010\x01B<Z:github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1;agentv1b\x06proto3"
+	"\x0fTLS_MODE_CUSTOM\x10\x032\xea\b\n" +
+	"\tNodeAgent\x12U\n" +
+	"\vGetNodeInfo\x12'.ultrapanel.agent.v1.GetNodeInfoRequest\x1a\x1d.ultrapanel.agent.v1.NodeInfo\x12N\n" +
+	"\x05Apply\x12!.ultrapanel.agent.v1.ApplyRequest\x1a\".ultrapanel.agent.v1.ApplyResponse\x12`\n" +
+	"\vListApplied\x12'.ultrapanel.agent.v1.ListAppliedRequest\x1a(.ultrapanel.agent.v1.ListAppliedResponse\x12o\n" +
+	"\x10ListCertificates\x12,.ultrapanel.agent.v1.ListCertificatesRequest\x1a-.ultrapanel.agent.v1.ListCertificatesResponse\x12V\n" +
+	"\fStreamEvents\x12(.ultrapanel.agent.v1.StreamEventsRequest\x1a\x1a.ultrapanel.agent.v1.Event0\x01\x12Q\n" +
+	"\x06RunJob\x12\".ultrapanel.agent.v1.RunJobRequest\x1a#.ultrapanel.agent.v1.RunJobResponse\x12Z\n" +
+	"\tCancelJob\x12%.ultrapanel.agent.v1.CancelJobRequest\x1a&.ultrapanel.agent.v1.CancelJobResponse\x12N\n" +
+	"\x06GetJob\x12\".ultrapanel.agent.v1.GetJobRequest\x1a .ultrapanel.agent.v1.JobProgress\x12W\n" +
+	"\bGetUsage\x12$.ultrapanel.agent.v1.GetUsageRequest\x1a%.ultrapanel.agent.v1.GetUsageResponse\x12r\n" +
+	"\x11RotateCertificate\x12-.ultrapanel.agent.v1.RotateCertificateRequest\x1a..ultrapanel.agent.v1.RotateCertificateResponse\x12u\n" +
+	"\x12CreateWebmailLogin\x12..ultrapanel.agent.v1.CreateWebmailLoginRequest\x1a/.ultrapanel.agent.v1.CreateWebmailLoginResponse\x12H\n" +
+	"\x04Pull\x12\x1d.ultrapanel.agent.v1.PullData\x1a\x1d.ultrapanel.agent.v1.PullData(\x010\x01B>Z<github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1;agentv1b\x06proto3"
 
 var (
-	file_ourpanel_agent_v1_agent_proto_rawDescOnce sync.Once
-	file_ourpanel_agent_v1_agent_proto_rawDescData []byte
+	file_ultrapanel_agent_v1_agent_proto_rawDescOnce sync.Once
+	file_ultrapanel_agent_v1_agent_proto_rawDescData []byte
 )
 
-func file_ourpanel_agent_v1_agent_proto_rawDescGZIP() []byte {
-	file_ourpanel_agent_v1_agent_proto_rawDescOnce.Do(func() {
-		file_ourpanel_agent_v1_agent_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_ourpanel_agent_v1_agent_proto_rawDesc), len(file_ourpanel_agent_v1_agent_proto_rawDesc)))
+func file_ultrapanel_agent_v1_agent_proto_rawDescGZIP() []byte {
+	file_ultrapanel_agent_v1_agent_proto_rawDescOnce.Do(func() {
+		file_ultrapanel_agent_v1_agent_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_ultrapanel_agent_v1_agent_proto_rawDesc), len(file_ultrapanel_agent_v1_agent_proto_rawDesc)))
 	})
-	return file_ourpanel_agent_v1_agent_proto_rawDescData
+	return file_ultrapanel_agent_v1_agent_proto_rawDescData
 }
 
-var file_ourpanel_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_ourpanel_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
-var file_ourpanel_agent_v1_agent_proto_goTypes = []any{
-	(ResourceKind)(0),                  // 0: ourpanel.agent.v1.ResourceKind
-	(ApplyOutcome)(0),                  // 1: ourpanel.agent.v1.ApplyOutcome
-	(TLSMode)(0),                       // 2: ourpanel.agent.v1.TLSMode
-	(BackupPolicySpec_Scope)(0),        // 3: ourpanel.agent.v1.BackupPolicySpec.Scope
-	(JobProgress_State)(0),             // 4: ourpanel.agent.v1.JobProgress.State
-	(NodeAlert_Severity)(0),            // 5: ourpanel.agent.v1.NodeAlert.Severity
-	(*PullData)(nil),                   // 6: ourpanel.agent.v1.PullData
-	(*GetNodeInfoRequest)(nil),         // 7: ourpanel.agent.v1.GetNodeInfoRequest
-	(*NodeInfo)(nil),                   // 8: ourpanel.agent.v1.NodeInfo
-	(*ApplyRequest)(nil),               // 9: ourpanel.agent.v1.ApplyRequest
-	(*ApplyResponse)(nil),              // 10: ourpanel.agent.v1.ApplyResponse
-	(*Condition)(nil),                  // 11: ourpanel.agent.v1.Condition
-	(*ListAppliedRequest)(nil),         // 12: ourpanel.agent.v1.ListAppliedRequest
-	(*ListAppliedResponse)(nil),        // 13: ourpanel.agent.v1.ListAppliedResponse
-	(*ListCertificatesRequest)(nil),    // 14: ourpanel.agent.v1.ListCertificatesRequest
-	(*ListCertificatesResponse)(nil),   // 15: ourpanel.agent.v1.ListCertificatesResponse
-	(*CertificateStatus)(nil),          // 16: ourpanel.agent.v1.CertificateStatus
-	(*ResourceLimits)(nil),             // 17: ourpanel.agent.v1.ResourceLimits
-	(*TenantSpec)(nil),                 // 18: ourpanel.agent.v1.TenantSpec
-	(*DomainSpec)(nil),                 // 19: ourpanel.agent.v1.DomainSpec
-	(*DatabaseSpec)(nil),               // 20: ourpanel.agent.v1.DatabaseSpec
-	(*DatabaseUserSpec)(nil),           // 21: ourpanel.agent.v1.DatabaseUserSpec
-	(*MailDomainSpec)(nil),             // 22: ourpanel.agent.v1.MailDomainSpec
-	(*MailboxSpec)(nil),                // 23: ourpanel.agent.v1.MailboxSpec
-	(*MailAliasSpec)(nil),              // 24: ourpanel.agent.v1.MailAliasSpec
-	(*DNSZoneSpec)(nil),                // 25: ourpanel.agent.v1.DNSZoneSpec
-	(*CronJobSpec)(nil),                // 26: ourpanel.agent.v1.CronJobSpec
-	(*BackupPolicySpec)(nil),           // 27: ourpanel.agent.v1.BackupPolicySpec
-	(*BackupDestination)(nil),          // 28: ourpanel.agent.v1.BackupDestination
-	(*StreamEventsRequest)(nil),        // 29: ourpanel.agent.v1.StreamEventsRequest
-	(*Event)(nil),                      // 30: ourpanel.agent.v1.Event
-	(*ResourceStatus)(nil),             // 31: ourpanel.agent.v1.ResourceStatus
-	(*GetUsageRequest)(nil),            // 32: ourpanel.agent.v1.GetUsageRequest
-	(*GetUsageResponse)(nil),           // 33: ourpanel.agent.v1.GetUsageResponse
-	(*UsageSample)(nil),                // 34: ourpanel.agent.v1.UsageSample
-	(*JobProgress)(nil),                // 35: ourpanel.agent.v1.JobProgress
-	(*NodeAlert)(nil),                  // 36: ourpanel.agent.v1.NodeAlert
-	(*RunJobRequest)(nil),              // 37: ourpanel.agent.v1.RunJobRequest
-	(*GetJobRequest)(nil),              // 38: ourpanel.agent.v1.GetJobRequest
-	(*RunJobResponse)(nil),             // 39: ourpanel.agent.v1.RunJobResponse
-	(*CancelJobRequest)(nil),           // 40: ourpanel.agent.v1.CancelJobRequest
-	(*CancelJobResponse)(nil),          // 41: ourpanel.agent.v1.CancelJobResponse
-	(*RotateCertificateRequest)(nil),   // 42: ourpanel.agent.v1.RotateCertificateRequest
-	(*RotateCertificateResponse)(nil),  // 43: ourpanel.agent.v1.RotateCertificateResponse
-	(*CreateWebmailLoginRequest)(nil),  // 44: ourpanel.agent.v1.CreateWebmailLoginRequest
-	(*CreateWebmailLoginResponse)(nil), // 45: ourpanel.agent.v1.CreateWebmailLoginResponse
-	nil,                                // 46: ourpanel.agent.v1.NodeInfo.ComponentVersionsEntry
-	(*ListAppliedResponse_Entry)(nil),  // 47: ourpanel.agent.v1.ListAppliedResponse.Entry
-	(*DatabaseUserSpec_Grant)(nil),     // 48: ourpanel.agent.v1.DatabaseUserSpec.Grant
-	(*DNSZoneSpec_Record)(nil),         // 49: ourpanel.agent.v1.DNSZoneSpec.Record
-	nil,                                // 50: ourpanel.agent.v1.BackupDestination.ConfigEntry
-	nil,                                // 51: ourpanel.agent.v1.UsageSample.DatabaseBytesEntry
-	nil,                                // 52: ourpanel.agent.v1.JobProgress.ResultEntry
-	nil,                                // 53: ourpanel.agent.v1.RunJobRequest.ParamsEntry
+var file_ultrapanel_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_ultrapanel_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_ultrapanel_agent_v1_agent_proto_goTypes = []any{
+	(ResourceKind)(0),                  // 0: ultrapanel.agent.v1.ResourceKind
+	(ApplyOutcome)(0),                  // 1: ultrapanel.agent.v1.ApplyOutcome
+	(TLSMode)(0),                       // 2: ultrapanel.agent.v1.TLSMode
+	(BackupPolicySpec_Scope)(0),        // 3: ultrapanel.agent.v1.BackupPolicySpec.Scope
+	(JobProgress_State)(0),             // 4: ultrapanel.agent.v1.JobProgress.State
+	(NodeAlert_Severity)(0),            // 5: ultrapanel.agent.v1.NodeAlert.Severity
+	(*PullData)(nil),                   // 6: ultrapanel.agent.v1.PullData
+	(*GetNodeInfoRequest)(nil),         // 7: ultrapanel.agent.v1.GetNodeInfoRequest
+	(*NodeInfo)(nil),                   // 8: ultrapanel.agent.v1.NodeInfo
+	(*ApplyRequest)(nil),               // 9: ultrapanel.agent.v1.ApplyRequest
+	(*ApplyResponse)(nil),              // 10: ultrapanel.agent.v1.ApplyResponse
+	(*Condition)(nil),                  // 11: ultrapanel.agent.v1.Condition
+	(*ListAppliedRequest)(nil),         // 12: ultrapanel.agent.v1.ListAppliedRequest
+	(*ListAppliedResponse)(nil),        // 13: ultrapanel.agent.v1.ListAppliedResponse
+	(*ListCertificatesRequest)(nil),    // 14: ultrapanel.agent.v1.ListCertificatesRequest
+	(*ListCertificatesResponse)(nil),   // 15: ultrapanel.agent.v1.ListCertificatesResponse
+	(*CertificateStatus)(nil),          // 16: ultrapanel.agent.v1.CertificateStatus
+	(*ResourceLimits)(nil),             // 17: ultrapanel.agent.v1.ResourceLimits
+	(*TenantSpec)(nil),                 // 18: ultrapanel.agent.v1.TenantSpec
+	(*DomainSpec)(nil),                 // 19: ultrapanel.agent.v1.DomainSpec
+	(*DatabaseSpec)(nil),               // 20: ultrapanel.agent.v1.DatabaseSpec
+	(*DatabaseUserSpec)(nil),           // 21: ultrapanel.agent.v1.DatabaseUserSpec
+	(*MailDomainSpec)(nil),             // 22: ultrapanel.agent.v1.MailDomainSpec
+	(*MailboxSpec)(nil),                // 23: ultrapanel.agent.v1.MailboxSpec
+	(*MailAliasSpec)(nil),              // 24: ultrapanel.agent.v1.MailAliasSpec
+	(*DNSZoneSpec)(nil),                // 25: ultrapanel.agent.v1.DNSZoneSpec
+	(*CronJobSpec)(nil),                // 26: ultrapanel.agent.v1.CronJobSpec
+	(*BackupPolicySpec)(nil),           // 27: ultrapanel.agent.v1.BackupPolicySpec
+	(*BackupDestination)(nil),          // 28: ultrapanel.agent.v1.BackupDestination
+	(*StreamEventsRequest)(nil),        // 29: ultrapanel.agent.v1.StreamEventsRequest
+	(*Event)(nil),                      // 30: ultrapanel.agent.v1.Event
+	(*ResourceStatus)(nil),             // 31: ultrapanel.agent.v1.ResourceStatus
+	(*GetUsageRequest)(nil),            // 32: ultrapanel.agent.v1.GetUsageRequest
+	(*GetUsageResponse)(nil),           // 33: ultrapanel.agent.v1.GetUsageResponse
+	(*UsageSample)(nil),                // 34: ultrapanel.agent.v1.UsageSample
+	(*JobProgress)(nil),                // 35: ultrapanel.agent.v1.JobProgress
+	(*NodeAlert)(nil),                  // 36: ultrapanel.agent.v1.NodeAlert
+	(*RunJobRequest)(nil),              // 37: ultrapanel.agent.v1.RunJobRequest
+	(*GetJobRequest)(nil),              // 38: ultrapanel.agent.v1.GetJobRequest
+	(*RunJobResponse)(nil),             // 39: ultrapanel.agent.v1.RunJobResponse
+	(*CancelJobRequest)(nil),           // 40: ultrapanel.agent.v1.CancelJobRequest
+	(*CancelJobResponse)(nil),          // 41: ultrapanel.agent.v1.CancelJobResponse
+	(*RotateCertificateRequest)(nil),   // 42: ultrapanel.agent.v1.RotateCertificateRequest
+	(*RotateCertificateResponse)(nil),  // 43: ultrapanel.agent.v1.RotateCertificateResponse
+	(*CreateWebmailLoginRequest)(nil),  // 44: ultrapanel.agent.v1.CreateWebmailLoginRequest
+	(*CreateWebmailLoginResponse)(nil), // 45: ultrapanel.agent.v1.CreateWebmailLoginResponse
+	nil,                                // 46: ultrapanel.agent.v1.NodeInfo.ComponentVersionsEntry
+	(*ListAppliedResponse_Entry)(nil),  // 47: ultrapanel.agent.v1.ListAppliedResponse.Entry
+	(*DatabaseUserSpec_Grant)(nil),     // 48: ultrapanel.agent.v1.DatabaseUserSpec.Grant
+	(*DNSZoneSpec_Record)(nil),         // 49: ultrapanel.agent.v1.DNSZoneSpec.Record
+	nil,                                // 50: ultrapanel.agent.v1.BackupDestination.ConfigEntry
+	nil,                                // 51: ultrapanel.agent.v1.UsageSample.DatabaseBytesEntry
+	nil,                                // 52: ultrapanel.agent.v1.JobProgress.ResultEntry
+	nil,                                // 53: ultrapanel.agent.v1.RunJobRequest.ParamsEntry
 	(*timestamppb.Timestamp)(nil),      // 54: google.protobuf.Timestamp
 }
-var file_ourpanel_agent_v1_agent_proto_depIdxs = []int32{
-	46, // 0: ourpanel.agent.v1.NodeInfo.component_versions:type_name -> ourpanel.agent.v1.NodeInfo.ComponentVersionsEntry
-	54, // 1: ourpanel.agent.v1.NodeInfo.now:type_name -> google.protobuf.Timestamp
-	0,  // 2: ourpanel.agent.v1.ApplyRequest.kind:type_name -> ourpanel.agent.v1.ResourceKind
-	18, // 3: ourpanel.agent.v1.ApplyRequest.tenant:type_name -> ourpanel.agent.v1.TenantSpec
-	19, // 4: ourpanel.agent.v1.ApplyRequest.domain:type_name -> ourpanel.agent.v1.DomainSpec
-	20, // 5: ourpanel.agent.v1.ApplyRequest.database:type_name -> ourpanel.agent.v1.DatabaseSpec
-	21, // 6: ourpanel.agent.v1.ApplyRequest.database_user:type_name -> ourpanel.agent.v1.DatabaseUserSpec
-	22, // 7: ourpanel.agent.v1.ApplyRequest.mail_domain:type_name -> ourpanel.agent.v1.MailDomainSpec
-	23, // 8: ourpanel.agent.v1.ApplyRequest.mailbox:type_name -> ourpanel.agent.v1.MailboxSpec
-	24, // 9: ourpanel.agent.v1.ApplyRequest.mail_alias:type_name -> ourpanel.agent.v1.MailAliasSpec
-	25, // 10: ourpanel.agent.v1.ApplyRequest.dns_zone:type_name -> ourpanel.agent.v1.DNSZoneSpec
-	26, // 11: ourpanel.agent.v1.ApplyRequest.cron_job:type_name -> ourpanel.agent.v1.CronJobSpec
-	27, // 12: ourpanel.agent.v1.ApplyRequest.backup_policy:type_name -> ourpanel.agent.v1.BackupPolicySpec
-	1,  // 13: ourpanel.agent.v1.ApplyResponse.outcome:type_name -> ourpanel.agent.v1.ApplyOutcome
-	11, // 14: ourpanel.agent.v1.ApplyResponse.conditions:type_name -> ourpanel.agent.v1.Condition
-	54, // 15: ourpanel.agent.v1.Condition.at:type_name -> google.protobuf.Timestamp
-	0,  // 16: ourpanel.agent.v1.ListAppliedRequest.kind:type_name -> ourpanel.agent.v1.ResourceKind
-	47, // 17: ourpanel.agent.v1.ListAppliedResponse.entries:type_name -> ourpanel.agent.v1.ListAppliedResponse.Entry
-	16, // 18: ourpanel.agent.v1.ListCertificatesResponse.certificates:type_name -> ourpanel.agent.v1.CertificateStatus
-	54, // 19: ourpanel.agent.v1.CertificateStatus.not_before:type_name -> google.protobuf.Timestamp
-	54, // 20: ourpanel.agent.v1.CertificateStatus.not_after:type_name -> google.protobuf.Timestamp
-	54, // 21: ourpanel.agent.v1.CertificateStatus.next_attempt:type_name -> google.protobuf.Timestamp
-	17, // 22: ourpanel.agent.v1.TenantSpec.limits:type_name -> ourpanel.agent.v1.ResourceLimits
-	2,  // 23: ourpanel.agent.v1.DomainSpec.tls:type_name -> ourpanel.agent.v1.TLSMode
-	48, // 24: ourpanel.agent.v1.DatabaseUserSpec.grants:type_name -> ourpanel.agent.v1.DatabaseUserSpec.Grant
-	49, // 25: ourpanel.agent.v1.DNSZoneSpec.records:type_name -> ourpanel.agent.v1.DNSZoneSpec.Record
-	3,  // 26: ourpanel.agent.v1.BackupPolicySpec.scope:type_name -> ourpanel.agent.v1.BackupPolicySpec.Scope
-	28, // 27: ourpanel.agent.v1.BackupPolicySpec.destinations:type_name -> ourpanel.agent.v1.BackupDestination
-	50, // 28: ourpanel.agent.v1.BackupDestination.config:type_name -> ourpanel.agent.v1.BackupDestination.ConfigEntry
-	54, // 29: ourpanel.agent.v1.Event.at:type_name -> google.protobuf.Timestamp
-	31, // 30: ourpanel.agent.v1.Event.resource_status:type_name -> ourpanel.agent.v1.ResourceStatus
-	34, // 31: ourpanel.agent.v1.Event.usage:type_name -> ourpanel.agent.v1.UsageSample
-	35, // 32: ourpanel.agent.v1.Event.job:type_name -> ourpanel.agent.v1.JobProgress
-	36, // 33: ourpanel.agent.v1.Event.alert:type_name -> ourpanel.agent.v1.NodeAlert
-	0,  // 34: ourpanel.agent.v1.ResourceStatus.kind:type_name -> ourpanel.agent.v1.ResourceKind
-	11, // 35: ourpanel.agent.v1.ResourceStatus.conditions:type_name -> ourpanel.agent.v1.Condition
-	34, // 36: ourpanel.agent.v1.GetUsageResponse.samples:type_name -> ourpanel.agent.v1.UsageSample
-	51, // 37: ourpanel.agent.v1.UsageSample.database_bytes:type_name -> ourpanel.agent.v1.UsageSample.DatabaseBytesEntry
-	4,  // 38: ourpanel.agent.v1.JobProgress.state:type_name -> ourpanel.agent.v1.JobProgress.State
-	52, // 39: ourpanel.agent.v1.JobProgress.result:type_name -> ourpanel.agent.v1.JobProgress.ResultEntry
-	5,  // 40: ourpanel.agent.v1.NodeAlert.severity:type_name -> ourpanel.agent.v1.NodeAlert.Severity
-	53, // 41: ourpanel.agent.v1.RunJobRequest.params:type_name -> ourpanel.agent.v1.RunJobRequest.ParamsEntry
-	7,  // 42: ourpanel.agent.v1.NodeAgent.GetNodeInfo:input_type -> ourpanel.agent.v1.GetNodeInfoRequest
-	9,  // 43: ourpanel.agent.v1.NodeAgent.Apply:input_type -> ourpanel.agent.v1.ApplyRequest
-	12, // 44: ourpanel.agent.v1.NodeAgent.ListApplied:input_type -> ourpanel.agent.v1.ListAppliedRequest
-	14, // 45: ourpanel.agent.v1.NodeAgent.ListCertificates:input_type -> ourpanel.agent.v1.ListCertificatesRequest
-	29, // 46: ourpanel.agent.v1.NodeAgent.StreamEvents:input_type -> ourpanel.agent.v1.StreamEventsRequest
-	37, // 47: ourpanel.agent.v1.NodeAgent.RunJob:input_type -> ourpanel.agent.v1.RunJobRequest
-	40, // 48: ourpanel.agent.v1.NodeAgent.CancelJob:input_type -> ourpanel.agent.v1.CancelJobRequest
-	38, // 49: ourpanel.agent.v1.NodeAgent.GetJob:input_type -> ourpanel.agent.v1.GetJobRequest
-	32, // 50: ourpanel.agent.v1.NodeAgent.GetUsage:input_type -> ourpanel.agent.v1.GetUsageRequest
-	42, // 51: ourpanel.agent.v1.NodeAgent.RotateCertificate:input_type -> ourpanel.agent.v1.RotateCertificateRequest
-	44, // 52: ourpanel.agent.v1.NodeAgent.CreateWebmailLogin:input_type -> ourpanel.agent.v1.CreateWebmailLoginRequest
-	6,  // 53: ourpanel.agent.v1.NodeAgent.Pull:input_type -> ourpanel.agent.v1.PullData
-	8,  // 54: ourpanel.agent.v1.NodeAgent.GetNodeInfo:output_type -> ourpanel.agent.v1.NodeInfo
-	10, // 55: ourpanel.agent.v1.NodeAgent.Apply:output_type -> ourpanel.agent.v1.ApplyResponse
-	13, // 56: ourpanel.agent.v1.NodeAgent.ListApplied:output_type -> ourpanel.agent.v1.ListAppliedResponse
-	15, // 57: ourpanel.agent.v1.NodeAgent.ListCertificates:output_type -> ourpanel.agent.v1.ListCertificatesResponse
-	30, // 58: ourpanel.agent.v1.NodeAgent.StreamEvents:output_type -> ourpanel.agent.v1.Event
-	39, // 59: ourpanel.agent.v1.NodeAgent.RunJob:output_type -> ourpanel.agent.v1.RunJobResponse
-	41, // 60: ourpanel.agent.v1.NodeAgent.CancelJob:output_type -> ourpanel.agent.v1.CancelJobResponse
-	35, // 61: ourpanel.agent.v1.NodeAgent.GetJob:output_type -> ourpanel.agent.v1.JobProgress
-	33, // 62: ourpanel.agent.v1.NodeAgent.GetUsage:output_type -> ourpanel.agent.v1.GetUsageResponse
-	43, // 63: ourpanel.agent.v1.NodeAgent.RotateCertificate:output_type -> ourpanel.agent.v1.RotateCertificateResponse
-	45, // 64: ourpanel.agent.v1.NodeAgent.CreateWebmailLogin:output_type -> ourpanel.agent.v1.CreateWebmailLoginResponse
-	6,  // 65: ourpanel.agent.v1.NodeAgent.Pull:output_type -> ourpanel.agent.v1.PullData
+var file_ultrapanel_agent_v1_agent_proto_depIdxs = []int32{
+	46, // 0: ultrapanel.agent.v1.NodeInfo.component_versions:type_name -> ultrapanel.agent.v1.NodeInfo.ComponentVersionsEntry
+	54, // 1: ultrapanel.agent.v1.NodeInfo.now:type_name -> google.protobuf.Timestamp
+	0,  // 2: ultrapanel.agent.v1.ApplyRequest.kind:type_name -> ultrapanel.agent.v1.ResourceKind
+	18, // 3: ultrapanel.agent.v1.ApplyRequest.tenant:type_name -> ultrapanel.agent.v1.TenantSpec
+	19, // 4: ultrapanel.agent.v1.ApplyRequest.domain:type_name -> ultrapanel.agent.v1.DomainSpec
+	20, // 5: ultrapanel.agent.v1.ApplyRequest.database:type_name -> ultrapanel.agent.v1.DatabaseSpec
+	21, // 6: ultrapanel.agent.v1.ApplyRequest.database_user:type_name -> ultrapanel.agent.v1.DatabaseUserSpec
+	22, // 7: ultrapanel.agent.v1.ApplyRequest.mail_domain:type_name -> ultrapanel.agent.v1.MailDomainSpec
+	23, // 8: ultrapanel.agent.v1.ApplyRequest.mailbox:type_name -> ultrapanel.agent.v1.MailboxSpec
+	24, // 9: ultrapanel.agent.v1.ApplyRequest.mail_alias:type_name -> ultrapanel.agent.v1.MailAliasSpec
+	25, // 10: ultrapanel.agent.v1.ApplyRequest.dns_zone:type_name -> ultrapanel.agent.v1.DNSZoneSpec
+	26, // 11: ultrapanel.agent.v1.ApplyRequest.cron_job:type_name -> ultrapanel.agent.v1.CronJobSpec
+	27, // 12: ultrapanel.agent.v1.ApplyRequest.backup_policy:type_name -> ultrapanel.agent.v1.BackupPolicySpec
+	1,  // 13: ultrapanel.agent.v1.ApplyResponse.outcome:type_name -> ultrapanel.agent.v1.ApplyOutcome
+	11, // 14: ultrapanel.agent.v1.ApplyResponse.conditions:type_name -> ultrapanel.agent.v1.Condition
+	54, // 15: ultrapanel.agent.v1.Condition.at:type_name -> google.protobuf.Timestamp
+	0,  // 16: ultrapanel.agent.v1.ListAppliedRequest.kind:type_name -> ultrapanel.agent.v1.ResourceKind
+	47, // 17: ultrapanel.agent.v1.ListAppliedResponse.entries:type_name -> ultrapanel.agent.v1.ListAppliedResponse.Entry
+	16, // 18: ultrapanel.agent.v1.ListCertificatesResponse.certificates:type_name -> ultrapanel.agent.v1.CertificateStatus
+	54, // 19: ultrapanel.agent.v1.CertificateStatus.not_before:type_name -> google.protobuf.Timestamp
+	54, // 20: ultrapanel.agent.v1.CertificateStatus.not_after:type_name -> google.protobuf.Timestamp
+	54, // 21: ultrapanel.agent.v1.CertificateStatus.next_attempt:type_name -> google.protobuf.Timestamp
+	17, // 22: ultrapanel.agent.v1.TenantSpec.limits:type_name -> ultrapanel.agent.v1.ResourceLimits
+	2,  // 23: ultrapanel.agent.v1.DomainSpec.tls:type_name -> ultrapanel.agent.v1.TLSMode
+	48, // 24: ultrapanel.agent.v1.DatabaseUserSpec.grants:type_name -> ultrapanel.agent.v1.DatabaseUserSpec.Grant
+	49, // 25: ultrapanel.agent.v1.DNSZoneSpec.records:type_name -> ultrapanel.agent.v1.DNSZoneSpec.Record
+	3,  // 26: ultrapanel.agent.v1.BackupPolicySpec.scope:type_name -> ultrapanel.agent.v1.BackupPolicySpec.Scope
+	28, // 27: ultrapanel.agent.v1.BackupPolicySpec.destinations:type_name -> ultrapanel.agent.v1.BackupDestination
+	50, // 28: ultrapanel.agent.v1.BackupDestination.config:type_name -> ultrapanel.agent.v1.BackupDestination.ConfigEntry
+	54, // 29: ultrapanel.agent.v1.Event.at:type_name -> google.protobuf.Timestamp
+	31, // 30: ultrapanel.agent.v1.Event.resource_status:type_name -> ultrapanel.agent.v1.ResourceStatus
+	34, // 31: ultrapanel.agent.v1.Event.usage:type_name -> ultrapanel.agent.v1.UsageSample
+	35, // 32: ultrapanel.agent.v1.Event.job:type_name -> ultrapanel.agent.v1.JobProgress
+	36, // 33: ultrapanel.agent.v1.Event.alert:type_name -> ultrapanel.agent.v1.NodeAlert
+	0,  // 34: ultrapanel.agent.v1.ResourceStatus.kind:type_name -> ultrapanel.agent.v1.ResourceKind
+	11, // 35: ultrapanel.agent.v1.ResourceStatus.conditions:type_name -> ultrapanel.agent.v1.Condition
+	34, // 36: ultrapanel.agent.v1.GetUsageResponse.samples:type_name -> ultrapanel.agent.v1.UsageSample
+	51, // 37: ultrapanel.agent.v1.UsageSample.database_bytes:type_name -> ultrapanel.agent.v1.UsageSample.DatabaseBytesEntry
+	4,  // 38: ultrapanel.agent.v1.JobProgress.state:type_name -> ultrapanel.agent.v1.JobProgress.State
+	52, // 39: ultrapanel.agent.v1.JobProgress.result:type_name -> ultrapanel.agent.v1.JobProgress.ResultEntry
+	5,  // 40: ultrapanel.agent.v1.NodeAlert.severity:type_name -> ultrapanel.agent.v1.NodeAlert.Severity
+	53, // 41: ultrapanel.agent.v1.RunJobRequest.params:type_name -> ultrapanel.agent.v1.RunJobRequest.ParamsEntry
+	7,  // 42: ultrapanel.agent.v1.NodeAgent.GetNodeInfo:input_type -> ultrapanel.agent.v1.GetNodeInfoRequest
+	9,  // 43: ultrapanel.agent.v1.NodeAgent.Apply:input_type -> ultrapanel.agent.v1.ApplyRequest
+	12, // 44: ultrapanel.agent.v1.NodeAgent.ListApplied:input_type -> ultrapanel.agent.v1.ListAppliedRequest
+	14, // 45: ultrapanel.agent.v1.NodeAgent.ListCertificates:input_type -> ultrapanel.agent.v1.ListCertificatesRequest
+	29, // 46: ultrapanel.agent.v1.NodeAgent.StreamEvents:input_type -> ultrapanel.agent.v1.StreamEventsRequest
+	37, // 47: ultrapanel.agent.v1.NodeAgent.RunJob:input_type -> ultrapanel.agent.v1.RunJobRequest
+	40, // 48: ultrapanel.agent.v1.NodeAgent.CancelJob:input_type -> ultrapanel.agent.v1.CancelJobRequest
+	38, // 49: ultrapanel.agent.v1.NodeAgent.GetJob:input_type -> ultrapanel.agent.v1.GetJobRequest
+	32, // 50: ultrapanel.agent.v1.NodeAgent.GetUsage:input_type -> ultrapanel.agent.v1.GetUsageRequest
+	42, // 51: ultrapanel.agent.v1.NodeAgent.RotateCertificate:input_type -> ultrapanel.agent.v1.RotateCertificateRequest
+	44, // 52: ultrapanel.agent.v1.NodeAgent.CreateWebmailLogin:input_type -> ultrapanel.agent.v1.CreateWebmailLoginRequest
+	6,  // 53: ultrapanel.agent.v1.NodeAgent.Pull:input_type -> ultrapanel.agent.v1.PullData
+	8,  // 54: ultrapanel.agent.v1.NodeAgent.GetNodeInfo:output_type -> ultrapanel.agent.v1.NodeInfo
+	10, // 55: ultrapanel.agent.v1.NodeAgent.Apply:output_type -> ultrapanel.agent.v1.ApplyResponse
+	13, // 56: ultrapanel.agent.v1.NodeAgent.ListApplied:output_type -> ultrapanel.agent.v1.ListAppliedResponse
+	15, // 57: ultrapanel.agent.v1.NodeAgent.ListCertificates:output_type -> ultrapanel.agent.v1.ListCertificatesResponse
+	30, // 58: ultrapanel.agent.v1.NodeAgent.StreamEvents:output_type -> ultrapanel.agent.v1.Event
+	39, // 59: ultrapanel.agent.v1.NodeAgent.RunJob:output_type -> ultrapanel.agent.v1.RunJobResponse
+	41, // 60: ultrapanel.agent.v1.NodeAgent.CancelJob:output_type -> ultrapanel.agent.v1.CancelJobResponse
+	35, // 61: ultrapanel.agent.v1.NodeAgent.GetJob:output_type -> ultrapanel.agent.v1.JobProgress
+	33, // 62: ultrapanel.agent.v1.NodeAgent.GetUsage:output_type -> ultrapanel.agent.v1.GetUsageResponse
+	43, // 63: ultrapanel.agent.v1.NodeAgent.RotateCertificate:output_type -> ultrapanel.agent.v1.RotateCertificateResponse
+	45, // 64: ultrapanel.agent.v1.NodeAgent.CreateWebmailLogin:output_type -> ultrapanel.agent.v1.CreateWebmailLoginResponse
+	6,  // 65: ultrapanel.agent.v1.NodeAgent.Pull:output_type -> ultrapanel.agent.v1.PullData
 	54, // [54:66] is the sub-list for method output_type
 	42, // [42:54] is the sub-list for method input_type
 	42, // [42:42] is the sub-list for extension type_name
@@ -3970,12 +3970,12 @@ var file_ourpanel_agent_v1_agent_proto_depIdxs = []int32{
 	0,  // [0:42] is the sub-list for field type_name
 }
 
-func init() { file_ourpanel_agent_v1_agent_proto_init() }
-func file_ourpanel_agent_v1_agent_proto_init() {
-	if File_ourpanel_agent_v1_agent_proto != nil {
+func init() { file_ultrapanel_agent_v1_agent_proto_init() }
+func file_ultrapanel_agent_v1_agent_proto_init() {
+	if File_ultrapanel_agent_v1_agent_proto != nil {
 		return
 	}
-	file_ourpanel_agent_v1_agent_proto_msgTypes[3].OneofWrappers = []any{
+	file_ultrapanel_agent_v1_agent_proto_msgTypes[3].OneofWrappers = []any{
 		(*ApplyRequest_Tenant)(nil),
 		(*ApplyRequest_Domain)(nil),
 		(*ApplyRequest_Database)(nil),
@@ -3987,9 +3987,9 @@ func file_ourpanel_agent_v1_agent_proto_init() {
 		(*ApplyRequest_CronJob)(nil),
 		(*ApplyRequest_BackupPolicy)(nil),
 	}
-	file_ourpanel_agent_v1_agent_proto_msgTypes[12].OneofWrappers = []any{}
-	file_ourpanel_agent_v1_agent_proto_msgTypes[15].OneofWrappers = []any{}
-	file_ourpanel_agent_v1_agent_proto_msgTypes[24].OneofWrappers = []any{
+	file_ultrapanel_agent_v1_agent_proto_msgTypes[12].OneofWrappers = []any{}
+	file_ultrapanel_agent_v1_agent_proto_msgTypes[15].OneofWrappers = []any{}
+	file_ultrapanel_agent_v1_agent_proto_msgTypes[24].OneofWrappers = []any{
 		(*Event_ResourceStatus)(nil),
 		(*Event_Usage)(nil),
 		(*Event_Job)(nil),
@@ -3999,18 +3999,18 @@ func file_ourpanel_agent_v1_agent_proto_init() {
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ourpanel_agent_v1_agent_proto_rawDesc), len(file_ourpanel_agent_v1_agent_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ultrapanel_agent_v1_agent_proto_rawDesc), len(file_ultrapanel_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      6,
 			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_ourpanel_agent_v1_agent_proto_goTypes,
-		DependencyIndexes: file_ourpanel_agent_v1_agent_proto_depIdxs,
-		EnumInfos:         file_ourpanel_agent_v1_agent_proto_enumTypes,
-		MessageInfos:      file_ourpanel_agent_v1_agent_proto_msgTypes,
+		GoTypes:           file_ultrapanel_agent_v1_agent_proto_goTypes,
+		DependencyIndexes: file_ultrapanel_agent_v1_agent_proto_depIdxs,
+		EnumInfos:         file_ultrapanel_agent_v1_agent_proto_enumTypes,
+		MessageInfos:      file_ultrapanel_agent_v1_agent_proto_msgTypes,
 	}.Build()
-	File_ourpanel_agent_v1_agent_proto = out.File
-	file_ourpanel_agent_v1_agent_proto_goTypes = nil
-	file_ourpanel_agent_v1_agent_proto_depIdxs = nil
+	File_ultrapanel_agent_v1_agent_proto = out.File
+	file_ultrapanel_agent_v1_agent_proto_goTypes = nil
+	file_ultrapanel_agent_v1_agent_proto_depIdxs = nil
 }

@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 var reLinkToken = regexp.MustCompile(`^[A-Za-z0-9_-]{43}$`)

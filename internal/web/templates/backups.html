@@ -106,7 +106,7 @@
       <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
       <input type="hidden" name="provider" value="{{.ID}}">
       <label>Name <input name="name" value="{{if eq (index $.Data.Form "provider") .ID}}{{index $.Data.Form "name"}}{{end}}" required></label>
-      <label>Folder <input name="path" value="{{with index $.Data.Form (printf "%s_path" .ID)}}{{.}}{{else}}ourpanel-backups{{end}}" required></label>
+      <label>Folder <input name="path" value="{{with index $.Data.Form (printf "%s_path" .ID)}}{{.}}{{else}}ultrapanel-backups{{end}}" required></label>
       <button class="btn btn-primary" type="submit">Sign in to {{.Name}}</button>
       <p class="muted small">{{if eq .ID "gdrive"}}The panel only sees the files it creates in your Drive.{{else}}The panel reaches your OneDrive files to keep its backups there.{{end}} The sign-in is kept encrypted; if it stops working, the destination asks you to reconnect.</p>
     </form>

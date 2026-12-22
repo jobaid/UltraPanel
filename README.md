@@ -1,4 +1,4 @@
-# OurPanel
+# UltraPanel
 
 A multi-server web hosting control plane for **EL10** (AlmaLinux 10 / Rocky Linux 10).
 It has one central master and many isolated nodes, and runs on two database engines:
@@ -21,7 +21,7 @@ learning, greylisting and rate-limit state ([ADR-012](docs/03-decisions.md)).
 | [docs/01-openpanel-reverse-engineering.md](docs/01-openpanel-reverse-engineering.md) | Clean-room study of OpenPanel: architecture, security model, what we adopt or change. **Read §0 (license boundary) first.** |
 | [docs/02-master-blueprint.md](docs/02-master-blueprint.md) | Topology, binaries, desired-state engine, auth, isolation, backups, phases |
 | [docs/03-decisions.md](docs/03-decisions.md) | ADRs: confirmed choices (cloud backups for admins and users, dedicated mail nodes, XFS project quotas, HTMX + Tailwind, FOSSBilling first) plus engineering defaults |
-| [api/proto/ourpanel/agent/v1/agent.proto](api/proto/ourpanel/agent/v1/agent.proto) | mTLS gRPC contract between master and nodes |
+| [api/proto/ultrapanel/agent/v1/agent.proto](api/proto/ultrapanel/agent/v1/agent.proto) | mTLS gRPC contract between master and nodes |
 | [internal/paneldb/migrations/0001_init.sql](internal/paneldb/migrations/0001_init.sql) | PG 19 control-plane schema |
 
 ## Layout
@@ -30,7 +30,7 @@ learning, greylisting and rate-limit state ([ADR-012](docs/03-decisions.md)).
 cmd/panel-api           master: HTTP UI/API, reconciler, outbox dispatcher, janitor
 cmd/panel-agent         node: mTLS gRPC server, reconcilers, local Percona
 internal/config         env configuration
-internal/mtls           TLS 1.3 + SPIFFE-URI identity (spiffe://ourpanel/...)
+internal/mtls           TLS 1.3 + SPIFFE-URI identity (spiffe://ultrapanel/...)
 internal/paneldb        PG 19: pool, migrator, state machine + outbox, UNLOGGED ephemeral store
 internal/datastore/percona_mysql   Percona 8.4 DB/user/grant management, XtraBackup argv
 internal/storage/xfsquota          XFS project quota commands (argv only, validated)
@@ -59,7 +59,7 @@ tools/protogen          proto → Go generator (no protoc or buf needed)
 ```
 
 This uses your installed PostgreSQL's programs to start a **separate** cluster in
-`%LOCALAPPDATA%\OurPanel\dev-pg`. It doesn't touch the installed service.
+`%LOCALAPPDATA%\UltraPanel\dev-pg`. It doesn't touch the installed service.
 The first run creates the administrator **`admin`** and prints its password **once**, so copy it.
 Then open **http://localhost:8080/** and sign in. Use `localhost`, not `127.0.0.1`: passkeys
 only work on a host name. To add one, open **Sign-in & security** within 15 minutes of
@@ -72,14 +72,14 @@ On PG < 18 the script adds a dev-only `uuidv7()` stand-in. Auth is `trust` on lo
 
 ### Run from VS Code
 
-Open the `OurPanel` folder in VS Code and install the **Go** extension when it asks
+Open the `UltraPanel` folder in VS Code and install the **Go** extension when it asks
 (`.vscode/extensions.json` recommends it).
 
-* **Run the panel:** `Ctrl+Shift+B` (the default build task, **OurPanel: run panel**). It does the
+* **Run the panel:** `Ctrl+Shift+B` (the default build task, **UltraPanel: run panel**). It does the
   same as `.\scripts\dev-up.ps1` in its own terminal; open http://localhost:8080/. Stop it with
   `Ctrl+C` in that terminal (or the trash-can icon).
 * **Debug the panel:** Run and Debug (`Ctrl+Shift+D`) → **Debug panel-api** → `F5`. It first runs
-  **OurPanel: prepare database** (dev PostgreSQL + build), then starts panel-api under the
+  **UltraPanel: prepare database** (dev PostgreSQL + build), then starts panel-api under the
   debugger, so breakpoints work. Don't run it while the "run panel" task is running: both use port 8080.
 * **Other tasks** (`Ctrl+Shift+P` → *Tasks: Run Task*): **run node agent (dry run)** asks for the
   join token (leave it empty once the node has enrolled), **stop database**, **reset database
@@ -117,9 +117,9 @@ services and the firewall, and can be run again. It refuses a server that is alr
 ```sh
 # on your computer
 GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o deploy/el10/ ./cmd/panel-api ./cmd/panel-agent
-scp -r deploy/el10 root@server:ourpanel
+scp -r deploy/el10 root@server:ultrapanel
 # on the server; without TENANT_DEV, customers' files go in a disk image
-TENANT_DEV=/dev/disk/by-id/<empty disk> bash ourpanel/setup.sh
+TENANT_DEV=/dev/disk/by-id/<empty disk> bash ultrapanel/setup.sh
 ```
 
 It ends with the next steps: make an admin, add the node and enroll it. The panel listens on
@@ -130,30 +130,30 @@ To add another node by hand:
 
 ```sh
 panel-agent enroll -master https://panel.example.com -token opj1....
-OURPANEL_ACME_ACCEPT_TOS=true OURPANEL_ACME_EMAIL=ops@example.com panel-agent serve   # normally a systemd service
+ULTRAPANEL_ACME_ACCEPT_TOS=true ULTRAPANEL_ACME_EMAIL=ops@example.com panel-agent serve   # normally a systemd service
 ```
 
 Web nodes need OpenLiteSpeed in `/usr/local/lsws`, Podman 5 or later, an XFS `/srv/tenants` with
 `prjquota`, SELinux labels and rules as in `deploy/el10`, and a root folder per PHP version
-(`OURPANEL_LSPHP_ROOT`, default `/var/lib/ourpanel/php/{version}`) that includes `msmtp`
-and sets `sendmail_path = "/usr/bin/msmtp -C /etc/ourpanel/relay/msmtprc -t -i --read-envelope-from"`.
+(`ULTRAPANEL_LSPHP_ROOT`, default `/var/lib/ultrapanel/php/{version}`) that includes `msmtp`
+and sets `sendmail_path = "/usr/bin/msmtp -C /etc/ultrapanel/relay/msmtprc -t -i --read-envelope-from"`.
 The agent owns
 ports 80 and 443 through a marked block at the end of `httpd_config.conf`.
-`OURPANEL_ACME_ACCEPT_TOS=true` means you accept Let's Encrypt's subscriber agreement.
+`ULTRAPANEL_ACME_ACCEPT_TOS=true` means you accept Let's Encrypt's subscriber agreement.
 Without it, sites keep a self-signed placeholder certificate.
 
 Database nodes need Percona Server for MySQL 8.4 and an `auth_socket` account for the agent
-(`OURPANEL_MYSQL_USER`, default `ourpanel_agent`) that may create schemas and users and grant
-on them (for example `GRANT ALL ON *.* TO ourpanel_agent@localhost WITH GRANT OPTION`).
-Point `socket=` and `OURPANEL_MYSQL_SOCKET` at a folder that holds only the socket, such as
+(`ULTRAPANEL_MYSQL_USER`, default `ultrapanel_agent`) that may create schemas and users and grant
+on them (for example `GRANT ALL ON *.* TO ultrapanel_agent@localhost WITH GRANT OPTION`).
+Point `socket=` and `ULTRAPANEL_MYSQL_SOCKET` at a folder that holds only the socket, such as
 `/run/mysqld/mysqld.sock`. On nodes that are also web nodes, that folder is mounted read-only
 into every PHP container, so sites connect to `localhost` over the socket.
 
-The master keeps a 32-byte key in `OURPANEL_KEK_FILE` (default `/etc/ourpanel/kek`, created on
+The master keeps a 32-byte key in `ULTRAPANEL_KEK_FILE` (default `/etc/ultrapanel/kek`, created on
 first start, mode 0600). It encrypts database passwords while they wait to be delivered. Back it
 up together with the CA, never inside the database.
 
-Passkeys are bound to the host name of `OURPANEL_UI_URL` (default `OURPANEL_PUBLIC_URL`), the
+Passkeys are bound to the host name of `ULTRAPANEL_UI_URL` (default `ULTRAPANEL_PUBLIC_URL`), the
 address admins open, for example `https://panel.example.com`. It must be HTTPS (plain http only
 on `localhost`) and a name, not an IP. **Changing that host name later makes every registered
 passkey stop working** there. Admins then sign in with a password or another admin's help.
@@ -167,7 +167,7 @@ go test ./...
 
 # PG integration tests (needs a PostgreSQL with TLS; on PG < 18 the test adds a uuidv7() stand-in).
 # They wipe that database. internal/nodes runs enrollment → mTLS agent → dispatch end to end.
-OURPANEL_TEST_PG_DSN='postgres://user@host:5432/db?sslmode=require' \
+ULTRAPANEL_TEST_PG_DSN='postgres://user@host:5432/db?sslmode=require' \
   go test -tags integration -p 1 ./internal/paneldb/ ./internal/web/ ./internal/nodes/
 
 # Linux binaries
@@ -245,7 +245,7 @@ reseller until the provider lifts it. Turning a reseller off signs them out; the
 keep working.
 **Phase 4, slice 1 (DNS): done.** A **DNS** page (admins, resellers, and customers whose
 plan has the `dns` feature) hosts a site's domain: the zone starts with the provider's name
-servers (`OURPANEL_NAMESERVERS`) and A/AAAA records for the account's server (set a node's
+servers (`ULTRAPANEL_NAMESERVERS`) and A/AAAA records for the account's server (set a node's
 public addresses on **Nodes**), and takes A, AAAA, CNAME, MX, TXT, SRV, CAA and NS records.
 Records are checked on the panel and again on the DNS node, which writes BIND zone files and a
 catalog zone that secondary servers follow on their own. Removing a site or terminating an
@@ -293,7 +293,7 @@ back if loading fails) and swaps the files in. Work inside the home folder runs 
 not root. The `.cache`, `.config` and `.local` folders stay as they are (ADR-024).
 
 **Phase 5, slice 3 (Google Drive and OneDrive): done.** With an OAuth client set up
-(`OURPANEL_GDRIVE_CLIENT_ID` / `OURPANEL_ONEDRIVE_CLIENT_ID` and their secrets), the Backups page
+(`ULTRAPANEL_GDRIVE_CLIENT_ID` / `ULTRAPANEL_ONEDRIVE_CLIENT_ID` and their secrets), the Backups page
 offers **Connect Google Drive** and **Connect OneDrive**. The admin signs in at the provider
 (OAuth with PKCE), and the panel keeps the sign-in encrypted. The panel refreshes it before
 backups, so nodes never hold it beyond a job. If the provider stops accepting it, the
@@ -339,6 +339,3 @@ come along, and sites need their new database name, user and password (ADR-031).
 tried with a real cPanel backup yet. This was the last planned slice.
 The Phase 2 exit test passed on a real EL10 server (ADR-032); those of the later phases are open. See
 [docs/02-master-blueprint.md §9](docs/02-master-blueprint.md).
-
-> Module path `github.com/ourpanel/ourpanel` is a placeholder. Change it in `go.mod`
-> (and the imports) when the real repository exists.

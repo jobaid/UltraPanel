@@ -37,7 +37,7 @@ func (ExecRunner) Run(ctx context.Context, argv []string) (string, error) {
 var ErrDryRun = errors.New("agent: dry run, command not executed")
 
 // DryRunner records and logs commands instead of running them. Used on non-Linux dev
-// machines and with OURPANEL_AGENT_DRYRUN=true.
+// machines and with ULTRAPANEL_AGENT_DRYRUN=true.
 type DryRunner struct {
 	Log *slog.Logger
 	mu  sync.Mutex

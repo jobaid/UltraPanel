@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
 )
 
 // BackupRunner runs backup and restore jobs (RunJob kinds "backup" and "restore", ADR-023,
@@ -26,9 +26,9 @@ import (
 // from it. One job runs at a time.
 type BackupRunner struct {
 	Root    string // tenant homes, e.g. /srv/tenants
-	WorkDir string // database dumps while a job runs (root only), e.g. /var/lib/ourpanel/backup
+	WorkDir string // database dumps while a job runs (root only), e.g. /var/lib/ultrapanel/backup
 	// SecretDir holds the job's rclone config and restic password while it runs; use a
-	// tmpfs, e.g. /run/ourpanel/backup.
+	// tmpfs, e.g. /run/ultrapanel/backup.
 	SecretDir string
 	Host      string // this node's name, recorded in snapshots
 	// MySQLSocket and MySQLUser are how mysqldump reaches the local Percona.

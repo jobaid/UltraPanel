@@ -1,10 +1,10 @@
-// OurPanel control plane <-> node agent contract.
+// UltraPanel control plane <-> node agent contract.
 //
 // Transport: gRPC over TLS 1.3 with mutual authentication.
 //   * The master (panel-api) is the gRPC CLIENT; every node runs panel-agent as the SERVER on :7443.
-//   * Server cert SAN URI: spiffe://ourpanel/node/<node-uuid>
-//   * Client cert SAN URI: spiffe://ourpanel/control-plane
-//   * Both chain to the OurPanel internal CA that the master runs. Certificates last 30 days and rotate at 2/3 of their life.
+//   * Server cert SAN URI: spiffe://ultrapanel/node/<node-uuid>
+//   * Client cert SAN URI: spiffe://ultrapanel/control-plane
+//   * Both chain to the UltraPanel internal CA that the master runs. Certificates last 30 days and rotate at 2/3 of their life.
 //   * The agent requires the control-plane client certificate on EVERY RPC.
 //
 // Enrollment is not part of this service: the agent redeems its join token at the
@@ -21,7 +21,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.2
 // - protoc             (unknown)
-// source: ourpanel/agent/v1/agent.proto
+// source: ultrapanel/agent/v1/agent.proto
 
 package agentv1
 
@@ -38,18 +38,18 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	NodeAgent_GetNodeInfo_FullMethodName        = "/ourpanel.agent.v1.NodeAgent/GetNodeInfo"
-	NodeAgent_Apply_FullMethodName              = "/ourpanel.agent.v1.NodeAgent/Apply"
-	NodeAgent_ListApplied_FullMethodName        = "/ourpanel.agent.v1.NodeAgent/ListApplied"
-	NodeAgent_ListCertificates_FullMethodName   = "/ourpanel.agent.v1.NodeAgent/ListCertificates"
-	NodeAgent_StreamEvents_FullMethodName       = "/ourpanel.agent.v1.NodeAgent/StreamEvents"
-	NodeAgent_RunJob_FullMethodName             = "/ourpanel.agent.v1.NodeAgent/RunJob"
-	NodeAgent_CancelJob_FullMethodName          = "/ourpanel.agent.v1.NodeAgent/CancelJob"
-	NodeAgent_GetJob_FullMethodName             = "/ourpanel.agent.v1.NodeAgent/GetJob"
-	NodeAgent_GetUsage_FullMethodName           = "/ourpanel.agent.v1.NodeAgent/GetUsage"
-	NodeAgent_RotateCertificate_FullMethodName  = "/ourpanel.agent.v1.NodeAgent/RotateCertificate"
-	NodeAgent_CreateWebmailLogin_FullMethodName = "/ourpanel.agent.v1.NodeAgent/CreateWebmailLogin"
-	NodeAgent_Pull_FullMethodName               = "/ourpanel.agent.v1.NodeAgent/Pull"
+	NodeAgent_GetNodeInfo_FullMethodName        = "/ultrapanel.agent.v1.NodeAgent/GetNodeInfo"
+	NodeAgent_Apply_FullMethodName              = "/ultrapanel.agent.v1.NodeAgent/Apply"
+	NodeAgent_ListApplied_FullMethodName        = "/ultrapanel.agent.v1.NodeAgent/ListApplied"
+	NodeAgent_ListCertificates_FullMethodName   = "/ultrapanel.agent.v1.NodeAgent/ListCertificates"
+	NodeAgent_StreamEvents_FullMethodName       = "/ultrapanel.agent.v1.NodeAgent/StreamEvents"
+	NodeAgent_RunJob_FullMethodName             = "/ultrapanel.agent.v1.NodeAgent/RunJob"
+	NodeAgent_CancelJob_FullMethodName          = "/ultrapanel.agent.v1.NodeAgent/CancelJob"
+	NodeAgent_GetJob_FullMethodName             = "/ultrapanel.agent.v1.NodeAgent/GetJob"
+	NodeAgent_GetUsage_FullMethodName           = "/ultrapanel.agent.v1.NodeAgent/GetUsage"
+	NodeAgent_RotateCertificate_FullMethodName  = "/ultrapanel.agent.v1.NodeAgent/RotateCertificate"
+	NodeAgent_CreateWebmailLogin_FullMethodName = "/ultrapanel.agent.v1.NodeAgent/CreateWebmailLogin"
+	NodeAgent_Pull_FullMethodName               = "/ultrapanel.agent.v1.NodeAgent/Pull"
 )
 
 // NodeAgentClient is the client API for NodeAgent service.
@@ -78,7 +78,7 @@ type NodeAgentClient interface {
 	// RotateCertificate asks the agent for a new CSR, signed by the master and pushed back.
 	RotateCertificate(ctx context.Context, in *RotateCertificateRequest, opts ...grpc.CallOption) (*RotateCertificateResponse, error)
 	// Webmail (mail role): a one-time sign-in for one mailbox, valid for a minute. The
-	// token opens Roundcube at https://<node host>/?_task=login&ourpanel_sso=<token>.
+	// token opens Roundcube at https://<node host>/?_task=login&ultrapanel_sso=<token>.
 	CreateWebmailLogin(ctx context.Context, in *CreateWebmailLoginRequest, opts ...grpc.CallOption) (*CreateWebmailLoginResponse, error)
 	// Pull (account moves, ADR-028) is the one RPC another node may call: the node named in
 	// an open move ticket. The first message names the move and the command; after that the
@@ -252,7 +252,7 @@ type NodeAgentServer interface {
 	// RotateCertificate asks the agent for a new CSR, signed by the master and pushed back.
 	RotateCertificate(context.Context, *RotateCertificateRequest) (*RotateCertificateResponse, error)
 	// Webmail (mail role): a one-time sign-in for one mailbox, valid for a minute. The
-	// token opens Roundcube at https://<node host>/?_task=login&ourpanel_sso=<token>.
+	// token opens Roundcube at https://<node host>/?_task=login&ultrapanel_sso=<token>.
 	CreateWebmailLogin(context.Context, *CreateWebmailLoginRequest) (*CreateWebmailLoginResponse, error)
 	// Pull (account moves, ADR-028) is the one RPC another node may call: the node named in
 	// an open move ticket. The first message names the move and the command; after that the
@@ -527,7 +527,7 @@ type NodeAgent_PullServer = grpc.BidiStreamingServer[PullData, PullData]
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var NodeAgent_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "ourpanel.agent.v1.NodeAgent",
+	ServiceName: "ultrapanel.agent.v1.NodeAgent",
 	HandlerType: (*NodeAgentServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -584,5 +584,5 @@ var NodeAgent_ServiceDesc = grpc.ServiceDesc{
 			ClientStreams: true,
 		},
 	},
-	Metadata: "ourpanel/agent/v1/agent.proto",
+	Metadata: "ultrapanel/agent/v1/agent.proto",
 }

@@ -20,8 +20,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/mtls"
-	"github.com/ourpanel/ourpanel/internal/pki"
+	"github.com/jobaid/UltraPanel/internal/mtls"
+	"github.com/jobaid/UltraPanel/internal/pki"
 )
 
 // Files the agent keeps in its directory.

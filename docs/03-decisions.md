@@ -51,7 +51,7 @@ engineering and still open to change · **Open** = needs a decision.
 * **Tenant scope:** each end-user can connect their **own** Drive or OneDrive through
   OAuth 2.0 (PKCE). Their backups go there *in addition to* the admin copies.
 * OAuth refresh tokens are stored **envelope-encrypted** (AES-256-GCM, per-row DEK wrapped
-  by a KEK in `/etc/ourpanel/kek`, which never sits in the DB).
+  by a KEK in `/etc/ultrapanel/kek`, which never sits in the DB).
 * Engine: **restic** (BSD-2: dedup, encryption, snapshots) with the **rclone** backend
   (MIT: Drive and OneDrive support). Database dumps come from XtraBackup (physical) or
   `mysqldump --single-transaction` (logical, per DB).
@@ -117,7 +117,7 @@ systemd Quadlet natively.
 * Implemented in Phase 2 (HTTP-01 only):
   * **OLS config:** each site gets its own `conf/vhosts/op-<domain>/vhconf.conf`. The
     virtualhost registrations and the `:80`/`:443` listeners with their domain maps live in
-    one marked block (`# BEGIN OURPANEL` … `# END OURPANEL`) that the agent rewrites from
+    one marked block (`# BEGIN ULTRAPANEL` … `# END ULTRAPANEL`) that the agent rewrites from
     all stored site specs. Everything outside the block is left alone. Then OLS reloads
     gracefully (`lswsctrl reload`).
   * **Injection safety:** every value that reaches a config file is first checked against a
@@ -127,7 +127,7 @@ systemd Quadlet natively.
   * **PHP:** lsphp runs as a rootless Podman Quadlet unit per tenant and PHP version, in
     root-owned `/etc/containers/systemd/users/<uid>/`, with a read-only root filesystem,
     all capabilities dropped and `NoNewPrivileges`. The tenant home is mounted at the same
-    path inside, and the socket is in `/run/ourpanel/php/<uid>/` (0750, group = OLS user).
+    path inside, and the socket is in `/run/ultrapanel/php/<uid>/` (0750, group = OLS user).
     ADR-032 changes how the container gets its files.
     Units no site uses any more are stopped and removed.
   * **Certificates:** a site starts with a self-signed placeholder so OLS always loads it.
@@ -136,7 +136,7 @@ systemd Quadlet natively.
     failed renewal keeps the valid certificate. Issued chains are checked to cover every
     name. The master reads the states with the `ListCertificates` RPC on each heartbeat.
     A node can only update certificates of sites on itself.
-  * **Terms of service:** ACME is off until the operator sets `OURPANEL_ACME_ACCEPT_TOS=true`,
+  * **Terms of service:** ACME is off until the operator sets `ULTRAPANEL_ACME_ACCEPT_TOS=true`,
     so the panel never accepts the CA's subscriber agreement on anyone's behalf.
   * **Not yet:** DNS-01, custom certificates, and
     nftables egress filtering for the lsphp containers.
@@ -154,7 +154,7 @@ web file manager. Plain FTP/FTPS isn't offered.
 ## ADR-011 Control plane ↔ node transport — Accepted (from blueprint)
 
 * **gRPC over mTLS 1.3.** The master runs an internal CA. Node identity is in the URI SAN
-  `spiffe://ourpanel/node/<uuid>`.
+  `spiffe://ultrapanel/node/<uuid>`.
 * Enrollment (implemented in Phase 2): the admin adds a node and gets a join token
   `opj1.<secret>.<CA fingerprint>` (single use, 15 min, only its SHA-256 is stored, UNLOGGED).
   `panel-agent enroll` creates an ECDSA P-256 key on the node, which never leaves it, and
@@ -171,7 +171,7 @@ web file manager. Plain FTP/FTPS isn't offered.
   a node's own certificate (ServerAuth only) can't call another node.
 * The control-plane client certificate is issued in memory when panel-api starts (24 h,
   renewed 8 h before expiry). It is never written to disk.
-* The CA is ECDSA P-256 with a name constraint that permits only `spiffe://ourpanel` URIs and
+* The CA is ECDSA P-256 with a name constraint that permits only `spiffe://ultrapanel` URIs and
   path length 0. Its key is a 0600 file on the master (Phase 6: HSM/TPM or offline root).
 * Node certificates last 30 days and auto-rotate at 2/3 of their lifetime (the
   RotateCertificate RPC; rotation is still to do).
@@ -216,7 +216,7 @@ Admins sign in with **passkeys (WebAuthn)** through `github.com/go-webauthn/weba
 (BSD-3-Clause), the maintained Go implementation. We don't write our own CBOR, COSE or
 attestation parsing.
 
-* **Relying party:** the host name of `OURPANEL_UI_URL`, with that exact origin. HTTPS is
+* **Relying party:** the host name of `ULTRAPANEL_UI_URL`, with that exact origin. HTTPS is
   required except on `localhost`; IP addresses can't be used, so passkeys turn off with a
   clear message on the login page.
 * **Registration:** discoverable credential (resident key) and user verification required,
@@ -333,8 +333,8 @@ manage money-linked state: a wrong suspension or termination is expensive.
   `via_link` and never counts as a recent sign-in, so it can't change sign-in methods or make
   API tokens.
 * **FOSSBilling specifics.** FOSSBilling's `Server_Account` has no order id, so the adapter
-  uses the order's username as the service id, generates usernames OurPanel accepts, maps
-  hosting plans by name (or a custom value `ourpanel_plan`), and refuses username, domain and
+  uses the order's username as the service id, generates usernames UltraPanel accepts, maps
+  hosting plans by name (or a custom value `ultrapanel_plan`), and refuses username, domain and
   IP changes with a clear message.
 
 **Consequences.** Retrying is always safe for the billing system, and a leaked request log
@@ -381,7 +381,7 @@ not where a zone lives, and the outbox delivers each change to one node.
 * **One primary.** A zone records its node. New zones go to the node that already holds
   zones, else the oldest ready node with the `dns` role, so all zones share one primary and
   one catalog. The primary needn't answer the public; secondaries (any BIND 9.18+) follow the
-  RFC 9432 catalog `catalog.ourpanel.invalid` and transfer zones with a TSIG key. Adding a
+  RFC 9432 catalog `catalog.ultrapanel.invalid` and transfer zones with a TSIG key. Adding a
   zone needs no change on them.
 * **Files, not a database, on the node.** The agent writes one zone file per zone, a
   named.conf include and the catalog, runs `named-checkzone` before a file goes live, then
@@ -393,7 +393,7 @@ not where a zone lives, and the outbox delivers each change to one node.
   even if the panel were wrong. HTTPS and SVCB records wait until they get the same care.
 * **The zone needs name servers.** Every zone must keep an NS record at its apex; in-zone name
   servers need an address in the zone. New zones get the provider's name servers
-  (`OURPANEL_NAMESERVERS`) and the account's server's address.
+  (`ULTRAPANEL_NAMESERVERS`) and the account's server's address.
 * **Serial** `YYYYMMDDnn`, or one more than the last if that's later. The catalog's serial is
   the time, or one more than the last.
 * **Zones follow their site and account**: removed with them. A zone belongs to a primary or
@@ -482,7 +482,7 @@ passwords, and the panel must not keep plaintext passwords.
   (`accounts.mail_relay_hash`), and seals the password into that tenant outbox row only, like
   database passwords. The web agent writes it into the tenant's msmtp file and keeps it there
   when later specs carry none; its spec store never holds it.
-* **msmtp inside the PHP container.** The file lives in `/etc/ourpanel/relay/<uid>/`, owned by
+* **msmtp inside the PHP container.** The file lives in `/etc/ultrapanel/relay/<uid>/`, owned by
   the tenant with mode 0600 (msmtp's rule for config files with passwords), and every lsphp
   container mounts that folder read-only. The folder always exists, so turning mail on or off
   doesn't change the container unit. PHP's From header becomes the envelope sender
@@ -505,10 +505,10 @@ mail nodes.
 * **The agent makes the token.** The panel calls the mail node's new `CreateWebmailLogin` RPC
   over the existing mTLS connection. The agent checks that the mailbox is on the node and not
   suspended, writes a random 32-byte token file (address and expiry, one minute) to
-  `/run/ourpanel/webmail` (tmpfs, group `roundcube`), and returns the token. The panel checks
+  `/run/ultrapanel/webmail` (tmpfs, group `roundcube`), and returns the token. The panel checks
   scope and suspension first, logs `mailbox.webmail`, and sends the browser to the node with a
   303. The token is in the URL, but it works once and only for a minute.
-* **Our plugin, `ourpanel_sso`,** reads and deletes the token file. Whoever deletes it first
+* **Our plugin, `ultrapanel_sso`,** reads and deletes the token file. Whoever deletes it first
   wins, so a token works once. It then signs the address in. **Every other login is
   refused**, because Roundcube's IMAP and SMTP settings use a Dovecot master user
   (`imap_auth_cid` / `smtp_auth_cid`) with the mailbox as authorization ID. Through the login
@@ -544,7 +544,7 @@ The proto had a `BackupPolicySpec` that a node would reconcile and run on its ow
   mTLS only. It then polls the new `GetJob` RPC. A job the node doesn't know fails at once
   (its agent state was lost). A run with no outcome after 24 hours fails.
 * **The agent keeps no credentials.** For each job it writes an rclone config and a restic
-  password file to tmpfs (`/run/ourpanel/backup`, 0600) and removes both afterwards. Restic
+  password file to tmpfs (`/run/ultrapanel/backup`, 0600) and removes both afterwards. Restic
   reaches the destination through `rclone serve restic --stdio --config <file>`. The agent
   checks every field again: the job id, a tenant uid, the repository path, the tenant's own
   database names, and an allow-list of rclone options with no line breaks. It remembers job
@@ -619,9 +619,9 @@ CSP has `form-action 'self'`.
 
 **Decision.**
 
-* **The operator registers one OAuth client per provider** (`OURPANEL_GDRIVE_CLIENT_ID` /
-  `_SECRET`, `OURPANEL_ONEDRIVE_CLIENT_ID` / `_SECRET`). The redirect URI is
-  `<OURPANEL_UI_URL>/backups/oauth/callback`. A provider without a client isn't offered.
+* **The operator registers one OAuth client per provider** (`ULTRAPANEL_GDRIVE_CLIENT_ID` /
+  `_SECRET`, `ULTRAPANEL_ONEDRIVE_CLIENT_ID` / `_SECRET`). The redirect URI is
+  `<ULTRAPANEL_UI_URL>/backups/oauth/callback`. A provider without a client isn't offered.
   Google gets the `drive.file` scope, so the panel sees only files it creates. Microsoft
   gets `Files.ReadWrite offline_access`.
 * **Authorization code flow with PKCE (S256).** **Sign in to …** stores the state (single
@@ -803,8 +803,8 @@ another's cache.
   HTTP to HTTPS, sends HSTS and proxies the rest to Varnish on `127.0.0.1:6081`. Varnish
   fetches from a second vhost, `op-<domain>-origin`, on a listener bound to `127.0.0.1:8090`.
   That one has the files, PHP and `.htaccess`. (Not `:8080`: panel-api listens there.)
-* **One VCL** (`internal/webstack/ourpanel.vcl`) for every site and node. The agent writes it
-  to `/etc/varnish/ourpanel.vcl` and makes it active (`vcl.load`, `vcl.use`) when it sets up a
+* **One VCL** (`internal/webstack/ultrapanel.vcl`) for every site and node. The agent writes it
+  to `/etc/varnish/ultrapanel.vcl` and makes it active (`vcl.load`, `vcl.use`) when it sets up a
   cached site. Its name includes a hash of its content, so a changed file gets loaded.
 * **What is cached.** Varnish's built-in rules apply: only GET and HEAD without cookies or
   `Authorization`, and no answers that set a cookie or say `private`, `no-store` or
@@ -837,7 +837,7 @@ honest requests, and the module only logs an error when a rules file is missing.
 
 **Decision.**
 * **Rules once per server.** The managed block of `httpd_config.conf` loads our
-  `/etc/ourpanel/waf/waf.conf`, which includes the CRS, with the module off. A virtual host
+  `/etc/ultrapanel/waf/waf.conf`, which includes the CRS, with the module off. A virtual host
   copies the server's rules and may switch the module on for itself and add rules (read from
   the module's source). So a site's vhost holds only its mode, log file and exceptions.
 * **Modes:** `off` (the default), `detect` (log only) and `on` (block).
@@ -849,7 +849,7 @@ honest requests, and the module only logs an error when a rules file is missing.
 * **Not installed:** the agent checks that the module and the CRS files exist. If not, the
   site is served without the firewall, and the node reports the condition `Firewall: false`,
   which the Sites page shows. Failing closed would take sites down and hold up moves.
-* **Log:** `/var/log/ourpanel/web/<domain>.firewall.log`, JSON, only requests that matched a
+* **Log:** `/var/log/ultrapanel/web/<domain>.firewall.log`, JSON, only requests that matched a
   rule, without headers or bodies (they hold cookies and passwords). Rotated daily, 14 kept.
 * **Who can change it.** Admins and resellers; customers only with the plan feature `waf` (not in
   the default set). Without it they can't turn it off either, so a provider can insist on it.
@@ -911,11 +911,11 @@ get a 300 MB copy that counts towards their quota. A shared extra store didn't h
 to root, so the copy failed, and any use of the store by root made it unreadable for tenants.
 
 **Decision.**
-* **`Rootfs=` with one folder per PHP version** (`/var/lib/ourpanel/php/<version>`), owned by root and
+* **`Rootfs=` with one folder per PHP version** (`/var/lib/ultrapanel/php/<version>`), owned by root and
   read-only in every container. A tenant's store takes about 150 KB, and the kernel keeps PHP's
   code in memory once. `deploy/el10` still builds it with a Containerfile and then exports it.
 * **SELinux stays on.** Tenants' folders are labelled `container_file_t`. A small module
-  (`ourpanel.cil`) lets containers use MySQL's socket and nothing else. The socket folder is made by
+  (`ultrapanel.cil`) lets containers use MySQL's socket and nothing else. The socket folder is made by
   `systemd-tmpfiles`, which sets the label.
 * **`runuser … systemctl --user` instead of `systemctl --user -M`.** `-M` passes the caller's output
   pipes over the system bus, and SELinux refuses that for a service like the agent.
@@ -934,7 +934,7 @@ to root, so the copy failed, and any use of the store by root made it unreadable
   them past the firewall. Setup turns WebAdmin off and keeps the sample site on loopback.
 
 **Consequences.**
-* `OURPANEL_LSPHP_IMAGE` is gone; `OURPANEL_LSPHP_ROOT` replaces it.
+* `ULTRAPANEL_LSPHP_IMAGE` is gone; `ULTRAPANEL_LSPHP_ROOT` replaces it.
 * PHP can't be updated in place: containers use the folder while they run. Build it again, then
   restart the server (or every tenant's PHP).
 * LiteSpeed's PHP for EL10 needs libraries from Remi's repository, inside the container's folder only.

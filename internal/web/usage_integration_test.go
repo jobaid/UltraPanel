@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // TestIntegrationUsagePages: customers see their own usage on the overview, admins on the

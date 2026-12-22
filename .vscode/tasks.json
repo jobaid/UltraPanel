@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "OurPanel: run panel",
+      "label": "UltraPanel: run panel",
       "detail": "Dev PostgreSQL + build + panel-api on http://localhost:8080 (Ctrl+C in the terminal to stop)",
       "type": "process",
       "command": "powershell.exe",
@@ -13,7 +13,7 @@
       "presentation": { "panel": "dedicated", "reveal": "always", "clear": true }
     },
     {
-      "label": "OurPanel: prepare database",
+      "label": "UltraPanel: prepare database",
       "detail": "Start the dev PostgreSQL and build, without running the panel (used before debugging)",
       "type": "process",
       "command": "powershell.exe",
@@ -22,7 +22,7 @@
       "presentation": { "panel": "shared", "reveal": "always" }
     },
     {
-      "label": "OurPanel: run node agent (dry run)",
+      "label": "UltraPanel: run node agent (dry run)",
       "detail": "panel-agent on 127.0.0.1:7443; paste a join token the first time, leave it empty later",
       "type": "process",
       "command": "powershell.exe",
@@ -32,14 +32,14 @@
       "presentation": { "panel": "dedicated", "reveal": "always", "clear": true }
     },
     {
-      "label": "OurPanel: stop database",
+      "label": "UltraPanel: stop database",
       "type": "process",
       "command": "powershell.exe",
       "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\scripts\\dev-up.ps1", "-Stop"],
       "problemMatcher": []
     },
     {
-      "label": "OurPanel: reset database (deletes dev data)",
+      "label": "UltraPanel: reset database (deletes dev data)",
       "detail": "Wipes the dev database, CA and dev node, then starts fresh with a new admin",
       "type": "process",
       "command": "powershell.exe",
@@ -47,7 +47,7 @@
       "problemMatcher": []
     },
     {
-      "label": "OurPanel: unit tests",
+      "label": "UltraPanel: unit tests",
       "type": "process",
       "command": "go",
       "args": ["test", "./..."],
@@ -55,7 +55,7 @@
       "group": { "kind": "test", "isDefault": true }
     },
     {
-      "label": "OurPanel: FOSSBilling adapter check (PHP)",
+      "label": "UltraPanel: FOSSBilling adapter check (PHP)",
       "detail": "Checks the PHP adapter's signature against the Go vector",
       "type": "process",
       "command": "php",

@@ -1,4 +1,4 @@
-// Command panel-api is the OurPanel control plane (master node only).
+// Command panel-api is the UltraPanel control plane (master node only).
 //
 //	panel-api [serve]                         run the web UI + health endpoints + background workers
 //	panel-api create-admin -username U -email E [-if-none]
@@ -19,15 +19,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/config"
-	"github.com/ourpanel/ourpanel/internal/enroll"
-	"github.com/ourpanel/ourpanel/internal/nodes"
-	"github.com/ourpanel/ourpanel/internal/oauthdest"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/pki"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
-	"github.com/ourpanel/ourpanel/internal/web"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/config"
+	"github.com/jobaid/UltraPanel/internal/enroll"
+	"github.com/jobaid/UltraPanel/internal/nodes"
+	"github.com/jobaid/UltraPanel/internal/oauthdest"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/pki"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/web"
 )
 
 func main() {
@@ -155,7 +155,7 @@ func serve(log *slog.Logger) error {
 		return err
 	}
 	if !cfg.CookieSecure {
-		log.Warn("OURPANEL_COOKIE_SECURE=false: session cookies are sent over plain HTTP; local development only")
+		log.Warn("ULTRAPANEL_COOKIE_SECURE=false: session cookies are sent over plain HTTP; local development only")
 	}
 
 	go janitor(ctx, log, db, cfg.JanitorInterval)

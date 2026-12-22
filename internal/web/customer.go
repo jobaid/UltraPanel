@@ -8,7 +8,7 @@ package web
 import (
 	"net/http"
 
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 type overviewData struct {

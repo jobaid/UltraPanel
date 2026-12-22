@@ -8,14 +8,14 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/ourpanel/ourpanel/internal/dnszone"
-	"github.com/ourpanel/ourpanel/internal/mailcfg"
+	"github.com/jobaid/UltraPanel/internal/dnszone"
+	"github.com/jobaid/UltraPanel/internal/mailcfg"
 )
 
 var (
 	// ErrNoDNSNode: no node with the dns role is ready to be the primary.
 	ErrNoDNSNode = errors.New("paneldb: no dns node is ready")
-	// ErrNoNameservers: the panel has no name servers configured (OURPANEL_NAMESERVERS).
+	// ErrNoNameservers: the panel has no name servers configured (ULTRAPANEL_NAMESERVERS).
 	ErrNoNameservers = errors.New("paneldb: no name servers configured")
 )
 

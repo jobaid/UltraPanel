@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 var reH1 = regexp.MustCompile(`<h1>([^<]+)</h1>`)
@@ -252,7 +252,7 @@ func TestIntegrationCustomerPanel(t *testing.T) {
 	}
 	_, err = db.Pool.Exec(ctx, `UPDATE accounts SET deleted_at = now() WHERE id = $1`, bobAcct)
 	must(err)
-	if _, body := bob.get("/my"); !strings.Contains(body, "Sign in to OurPanel") {
+	if _, body := bob.get("/my"); !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatal("bob still signed in after his account was deleted")
 	}
 	if n := count(`SELECT count(*) FROM sessions s JOIN principals p ON p.id = s.principal_id
@@ -262,7 +262,7 @@ func TestIntegrationCustomerPanel(t *testing.T) {
 
 	// ── sign-out works for customers
 	_, body = carol.get("/my")
-	if code, body := carol.post("/logout", url.Values{"csrf_token": {first(t, reCSRF, body)}}, nil); code != 200 || !strings.Contains(body, "Sign in to OurPanel") {
+	if code, body := carol.post("/logout", url.Values{"csrf_token": {first(t, reCSRF, body)}}, nil); code != 200 || !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatalf("customer sign-out → %d", code)
 	}
 }

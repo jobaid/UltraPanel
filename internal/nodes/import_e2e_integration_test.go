@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/enroll"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
-	"github.com/ourpanel/ourpanel/internal/pki"
-	"github.com/ourpanel/ourpanel/internal/secretbox"
+	"github.com/jobaid/UltraPanel/internal/enroll"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/pki"
+	"github.com/jobaid/UltraPanel/internal/secretbox"
 )
 
 // TestIntegrationImport takes a cPanel backup from the node's folder to a working account:

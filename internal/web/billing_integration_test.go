@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/billingsig"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/billingsig"
 )
 
 // billClient signs provisioning requests like the FOSSBilling adapter does.
@@ -228,7 +228,7 @@ func TestIntegrationBilling(t *testing.T) {
 		t.Fatalf("customer sign-in → %d", code)
 	}
 	fb.want(200, "PUT", "/accounts/o1/password", map[string]string{"password": "New-Billing-Pass-4"})
-	if _, body := customer.get("/my"); !strings.Contains(body, "Sign in to OurPanel") {
+	if _, body := customer.get("/my"); !strings.Contains(body, "Sign in to UltraPanel") {
 		t.Fatal("customer still signed in after billing changed the password")
 	}
 

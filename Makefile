@@ -20,11 +20,11 @@ vet:
 test:
 	$(GO) test ./...
 
-# Requires OURPANEL_TEST_PG_DSN (TLS or unix socket). The target database is wiped.
+# Requires ULTRAPANEL_TEST_PG_DSN (TLS or unix socket). The target database is wiped.
 test-integration:
 	$(GO) test -tags integration -count=1 ./internal/paneldb/
 
-# Phase 2: generates gen/ourpanel/agent/v1 from api/proto (needs buf on PATH).
+# Phase 2: generates gen/ultrapanel/agent/v1 from api/proto (needs buf on PATH).
 proto:
 	cd tools/protogen && go run . ../../api/proto ../../gen
 

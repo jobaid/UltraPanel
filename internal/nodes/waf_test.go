@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // The panel's domain payload must decode into the agent's spec, firewall included.

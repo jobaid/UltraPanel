@@ -18,8 +18,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	perconamysql "github.com/ourpanel/ourpanel/internal/datastore/percona_mysql"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	perconamysql "github.com/jobaid/UltraPanel/internal/datastore/percona_mysql"
 )
 
 // MoveDB is the part of the Percona store an account move uses (perconamysql.Store).

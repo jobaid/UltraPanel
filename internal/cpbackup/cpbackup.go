@@ -18,7 +18,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 // Site is a site found in a backup.

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ourpanel/ourpanel/internal/auth"
-	"github.com/ourpanel/ourpanel/internal/cpbackup"
-	"github.com/ourpanel/ourpanel/internal/paneldb"
+	"github.com/jobaid/UltraPanel/internal/auth"
+	"github.com/jobaid/UltraPanel/internal/cpbackup"
+	"github.com/jobaid/UltraPanel/internal/paneldb"
 )
 
 // TestIntegrationImportPage: an admin has a backup read, reviews it and imports it; a taken

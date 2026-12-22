@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/webstack"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 const (
@@ -95,8 +95,8 @@ func TestSiteLifecycle(t *testing.T) {
 		t.Fatalf("conditions %v", conds)
 	}
 	for _, f := range []string{p.VhconfFile("example.com"), p.QuadletFile(100001, "8.4"),
-		"/etc/ourpanel/certs/example.com/fullchain.pem", "/etc/ourpanel/certs/example.com/privkey.pem",
-		"/etc/ourpanel/certs/_default/fullchain.pem", "/etc/tmpfiles.d/ourpanel-php-100001.conf"} {
+		"/etc/ultrapanel/certs/example.com/fullchain.pem", "/etc/ultrapanel/certs/example.com/privkey.pem",
+		"/etc/ultrapanel/certs/_default/fullchain.pem", "/etc/tmpfiles.d/ultrapanel-php-100001.conf"} {
 		if !h.fs.Exists(f) {
 			t.Errorf("missing %s", f)
 		}
@@ -149,7 +149,7 @@ func TestSiteLifecycle(t *testing.T) {
 	if _, err := h.r.Apply(ctx, siteA, domain("example.com", "8.4", "www.example.com"), true); err != nil {
 		t.Fatal(err)
 	}
-	if h.fs.Exists(p.VhconfFile("example.com")) || h.fs.Exists(p.QuadletFile(100001, "8.4")) || h.fs.Exists("/etc/ourpanel/certs/example.com/fullchain.pem") {
+	if h.fs.Exists(p.VhconfFile("example.com")) || h.fs.Exists(p.QuadletFile(100001, "8.4")) || h.fs.Exists("/etc/ultrapanel/certs/example.com/fullchain.pem") {
 		t.Error("files left after delete")
 	}
 	if !h.ran("runuser", "-u", "t100001", "--", "env", "XDG_RUNTIME_DIR=/run/user/100001", "systemctl", "--user", "stop", "lsphp84.service") {
@@ -257,7 +257,7 @@ func TestCertManager(t *testing.T) {
 	if err := m.Want(siteA, "example.com", []string{"example.com", "www.example.com"}); err != nil {
 		t.Fatal(err)
 	}
-	placeholder, _ := fs.ReadFile("/etc/ourpanel/certs/example.com/fullchain.pem")
+	placeholder, _ := fs.ReadFile("/etc/ultrapanel/certs/example.com/fullchain.pem")
 
 	m.RunOnce(ctx) // fails → backoff 5 min
 	st := m.List()[0]
@@ -292,7 +292,7 @@ func TestCertManager(t *testing.T) {
 	if renew := st.NotAfter.AsTime().Sub(st.NextAttempt.AsTime()); renew != 30*24*time.Hour {
 		t.Fatalf("renewal scheduled %v before expiry", renew)
 	}
-	real, _ := fs.ReadFile("/etc/ourpanel/certs/example.com/fullchain.pem")
+	real, _ := fs.ReadFile("/etc/ultrapanel/certs/example.com/fullchain.pem")
 	if string(real) == string(placeholder) {
 		t.Fatal("placeholder not replaced")
 	}

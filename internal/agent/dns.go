@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	agentv1 "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1"
-	"github.com/ourpanel/ourpanel/internal/dnszone"
+	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
+	"github.com/jobaid/UltraPanel/internal/dnszone"
 )
 
 const kindDNSZone = "dns_zone"
@@ -21,8 +21,8 @@ const kindDNSZone = "dns_zone"
 // zone listing them, which the secondaries follow. Transfers and NOTIFY to the
 // secondaries are set once in named.conf's options, not here.
 type DNSReconciler struct {
-	Dir    string // zone files, e.g. /var/named/ourpanel
-	Conf   string // the include named.conf loads, e.g. /etc/named/ourpanel.conf
+	Dir    string // zone files, e.g. /var/named/ultrapanel
+	Conf   string // the include named.conf loads, e.g. /etc/named/ultrapanel.conf
 	Runner Runner
 	FS     HostFS
 	Specs  *SpecStore
