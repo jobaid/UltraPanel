@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"4..","swap":true,"error":false},{"code":"...","swap":true,"error":true}]}'>
+  <title>{{.Title}} · OurPanel</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/passkey.js" defer></script>
+</head>
+{{if .Viewer}}
+<body hx-boost="true" hx-headers='{"X-CSRF-Token": "{{.Viewer.CSRF}}"}'>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{if .Viewer.Base}}{{.Viewer.Base}}{{else}}/{{end}}"><span class="logo" aria-hidden="true">◆</span> OurPanel</a>
+      {{if .Viewer.Account}}{{with .Viewer.Account}}
+      <nav aria-label="Main">
+        <a href="/my" {{if eq $.Active "my"}}aria-current="page"{{end}}>Overview</a>
+        {{if .Has "domains"}}<a href="/my/sites" {{if eq $.Active "my/sites"}}aria-current="page"{{end}}>Sites</a>{{end}}
+        {{if .Has "databases"}}<a href="/my/databases" {{if eq $.Active "my/databases"}}aria-current="page"{{end}}>Databases</a>{{end}}
+        {{if .Has "dns"}}<a href="/my/dns" {{if eq $.Active "my/dns"}}aria-current="page"{{end}}>DNS</a>{{end}}
+        {{if .Has "mail"}}<a href="/my/mail" {{if eq $.Active "my/mail"}}aria-current="page"{{end}}>Mail</a>{{end}}
+        {{if .Has "backups"}}<a href="/my/backups" {{if eq $.Active "my/backups"}}aria-current="page"{{end}}>Backups</a>{{end}}
+      </nav>
+      <nav aria-label="Your account">
+        <a href="/my/security" {{if eq $.Active "my/security"}}aria-current="page"{{end}}>Sign-in &amp; security</a>
+      </nav>
+      {{end}}{{else if .Viewer.Reseller}}
+      <nav aria-label="Main">
+        <a href="/r" {{if eq .Active "r"}}aria-current="page"{{end}}>Overview</a>
+        <a href="/r/accounts" {{if eq .Active "r/accounts"}}aria-current="page"{{end}}>Accounts</a>
+        <a href="/r/sites" {{if eq .Active "r/sites"}}aria-current="page"{{end}}>Sites</a>
+        <a href="/r/databases" {{if eq .Active "r/databases"}}aria-current="page"{{end}}>Databases</a>
+        <a href="/r/dns" {{if eq .Active "r/dns"}}aria-current="page"{{end}}>DNS</a>
+        <a href="/r/mail" {{if eq .Active "r/mail"}}aria-current="page"{{end}}>Mail</a>
+      </nav>
+      <nav aria-label="Your account">
+        <a href="/r/security" {{if eq .Active "r/security"}}aria-current="page"{{end}}>Sign-in &amp; security</a>
+      </nav>
+      {{else}}
+      <nav aria-label="Main">
+        <a href="/" {{if eq .Active "dashboard"}}aria-current="page"{{end}}>Dashboard</a>
+        <a href="/nodes" {{if eq .Active "nodes"}}aria-current="page"{{end}}>Nodes</a>
+        <a href="/plans" {{if eq .Active "plans"}}aria-current="page"{{end}}>Plans</a>
+        <a href="/accounts" {{if eq .Active "accounts"}}aria-current="page"{{end}}>Accounts</a>
+        <a href="/resellers" {{if eq .Active "resellers"}}aria-current="page"{{end}}>Resellers</a>
+        <a href="/sites" {{if eq .Active "sites"}}aria-current="page"{{end}}>Sites</a>
+        <a href="/databases" {{if eq .Active "databases"}}aria-current="page"{{end}}>Databases</a>
+        <a href="/dns" {{if eq .Active "dns"}}aria-current="page"{{end}}>DNS</a>
+        <a href="/mail" {{if eq .Active "mail"}}aria-current="page"{{end}}>Mail</a>
+        <a href="/backups" {{if eq .Active "backups"}}aria-current="page"{{end}}>Backups</a>
+        <a href="/billing" {{if eq .Active "billing"}}aria-current="page"{{end}}>Billing</a>
+        <a href="/audit" {{if eq .Active "audit"}}aria-current="page"{{end}}>Audit log</a>
+      </nav>
+      <nav aria-label="Your account">
+        <a href="/security" {{if eq .Active "security"}}aria-current="page"{{end}}>Sign-in &amp; security</a>
+      </nav>
+      {{end}}
+      <div class="whoami">
+        <div class="muted small">Signed in as</div>
+        <div class="strong">{{.Viewer.Principal.Username}}</div>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{.Viewer.CSRF}}">
+          <button class="btn btn-ghost btn-small" type="submit">Sign out</button>
+        </form>
+      </div>
+    </aside>
+    <main class="main" id="main">
+      <header class="page-head"><h1>{{.Title}}</h1></header>
+      {{template "flash" .}}
+      {{template "content" .}}
+    </main>
+  </div>
+</body>
+{{else}}
+<body class="auth-body">
+  {{template "content" .}}
+</body>
+{{end}}
+</html>
+
+{{define "flash"}}
+  {{if .Error}}<div class="alert alert-error" role="alert">{{.Error}}</div>{{end}}
+  {{if .Notice}}<div class="alert alert-ok" role="status">{{.Notice}}</div>{{end}}
+  {{with .Secret}}
+  <div class="secret" role="status">
+    <div class="secret-label">{{.Label}}</div>
+    <code class="secret-value">{{.Value}}</code>
+    {{if .Command}}<div class="muted small">{{with .CommandLabel}}{{.}}{{else}}Run this on the node:{{end}}</div>
+    <code class="secret-value secret-cmd">{{.Command}}</code>{{end}}
+    <div class="muted small">{{.Hint}}</div>
+  </div>
+  {{end}}
+{{end}}

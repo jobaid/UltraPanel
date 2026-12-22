@@ -1,0 +1,48 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>Mail domains</h2>
+    {{if .Domains}}
+    <table class="table">
+      <thead><tr><th>Domain</th>{{if not $.Viewer.Account}}<th>Account</th>{{end}}<th>Mailboxes</th><th>Aliases</th><th>Setup</th></tr></thead>
+      <tbody>
+      {{range .Domains}}
+        <tr>
+          <td><a class="strong" href="{{$.Viewer.Base}}/mail/{{.ID}}">{{.Name}}</a></td>
+          {{if not $.Viewer.Account}}<td>{{.Username}}</td>{{end}}
+          <td>{{.Mailboxes}}</td>
+          <td>{{.Aliases}}</td>
+          <td>
+            <span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span>
+            {{with .Problem}}<div class="muted small cert-error">{{trunc . 90}}</div>{{end}}
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No mail domains yet.</p>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Turn on mail</h2>
+    {{if .Free}}
+    <form method="post" action="{{$.Viewer.Base}}/mail" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Site
+        <select name="domain" required>
+          {{range .Free}}<option value="{{.ID}}">{{.Name}}{{if not $.Viewer.Account}} ({{.Username}}){{end}}</option>{{end}}
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Turn on mail</button>
+      <p class="muted small">If the domain's DNS is hosted here, its MX, SPF, DKIM and DMARC records are added for you. Otherwise the domain's page lists them.</p>
+    </form>
+    {{else}}
+    <p class="muted">Every site already has mail. Add a <a href="{{$.Viewer.Base}}/sites">site</a> first.</p>
+    {{end}}
+  </section>
+</div>
+{{end}}
+{{end}}

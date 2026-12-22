@@ -1,0 +1,15 @@
+{{define "packagefields"}}
+<label>Name <input name="name" required maxlength="64" placeholder="Reseller S" value="{{index .Form "name"}}"></label>
+<label>Description <span class="muted small">(optional)</span>
+  <input name="description" maxlength="200" value="{{index .Form "description"}}"></label>
+<div class="row-2">
+  <label>Accounts <input name="max_accounts" inputmode="numeric" required value="{{index .Form "max_accounts"}}"></label>
+  <label>Disk to hand out (GB) <input name="disk_gb" inputmode="decimal" required value="{{index .Form "disk_gb"}}"></label>
+</div>
+<fieldset class="stack-tight">
+  <legend>Plans the reseller may sell</legend>
+  {{range .Plans}}<label class="check"><input type="checkbox" name="plan" value="{{.ID}}" {{if has $.Ticked .ID}}checked{{end}}> {{.Name}} <span class="muted small">({{gb .DiskMB}} disk)</span></label>
+  {{else}}<p class="muted small">Create a <a href="/plans">plan</a> first.</p>{{end}}
+</fieldset>
+<p class="muted small">0 means no limit. Disk counts each account's plan disk; with a disk limit, plans with unlimited disk can't be used.</p>
+{{end}}

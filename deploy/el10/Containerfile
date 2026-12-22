@@ -1,0 +1,22 @@
+# PHP for tenants' sites: LiteSpeed's lsphp on EL10, with msmtp for PHP mail.
+# Built by setup.sh, which copies the host's LiteSpeed repository files here.
+FROM quay.io/almalinuxorg/almalinux:10
+ARG TAG
+COPY litespeed.repo /etc/yum.repos.d/
+COPY RPM-GPG-KEY-litespeed /etc/pki/rpm-gpg/
+# msmtp is in EPEL. LiteSpeed builds PHP for EL10 against ICU and Oniguruma from Remi.
+RUN printf 'timeout=10\nminrate=20k\n' >> /etc/dnf/dnf.conf \
+ && dnf -y install epel-release https://rpms.remirepo.net/enterprise/remi-release-10.rpm \
+ && dnf -y install msmtp ca-certificates lsphp${TAG} lsphp${TAG}-common lsphp${TAG}-mysqlnd lsphp${TAG}-pdo \
+      lsphp${TAG}-mbstring lsphp${TAG}-xml lsphp${TAG}-gd lsphp${TAG}-intl lsphp${TAG}-bcmath lsphp${TAG}-zip \
+      lsphp${TAG}-soap lsphp${TAG}-sodium \
+ && { [ "$TAG" -ge 85 ] || dnf -y install lsphp${TAG}-opcache; } \
+ && dnf clean all \
+ && ln -s /usr/local/lsws/lsphp${TAG}/bin/lsphp /usr/local/bin/lsphp
+RUN set -e; dir=$(lsphp -i | sed -n 's/<[^>]*>/ /g; s/^ *Scan this dir for additional .ini files *\(=>\)\? *//p' | tr -d ' '); \
+    test -d "$dir"; \
+    printf '%s\n' 'sendmail_path = "/usr/bin/msmtp -C /etc/ourpanel/relay/msmtprc -t -i --read-envelope-from"' \
+      'mysqli.default_socket = /run/mysqld/mysqld.sock' 'pdo_mysql.default_socket = /run/mysqld/mysqld.sock' \
+      'expose_php = Off' 'upload_max_filesize = 64M' 'post_max_size = 64M' > "$dir/99-ourpanel.ini"
+# Places for the container's mounts: its root is read-only.
+RUN mkdir -p /srv/tenants /etc/ourpanel/relay

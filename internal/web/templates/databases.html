@@ -1,0 +1,111 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <div class="stack">
+    <section class="card">
+      <h2>Databases</h2>
+      {{if .Databases}}
+      <table class="table">
+        <thead><tr><th>Name</th>{{if not $.Viewer.Account}}<th>Account</th>{{end}}<th>Users</th><th>Setup</th><th></th></tr></thead>
+        <tbody>
+        {{range .Databases}}
+          <tr>
+            <td class="strong mono">{{.Name}}</td>
+            {{if not $.Viewer.Account}}<td><div>{{.Username}}</div><div class="muted small">{{.Node}}</div></td>{{end}}
+            <td>{{if .Users}}<span class="mono small">{{join .Users ", "}}</span>{{else}}<span class="muted">none</span>{{end}}</td>
+            <td><span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span></td>
+            <td>
+              <form method="post" action="{{$.Viewer.Base}}/databases/{{.ID}}/delete" hx-confirm="Delete {{.Name}} and all its data? This can't be undone.">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small btn-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="muted">No databases yet.</p>
+      {{end}}
+    </section>
+
+    <section class="card">
+      <h2>Database users</h2>
+      {{if .Users}}
+      <table class="table">
+        <thead><tr><th>User</th>{{if not $.Viewer.Account}}<th>Account</th>{{end}}<th>Access to</th><th>Setup</th><th></th></tr></thead>
+        <tbody>
+        {{range .Users}}
+          <tr>
+            <td><span class="strong mono">{{.Name}}</span><div class="muted small">@{{.Host}}</div></td>
+            {{if not $.Viewer.Account}}<td>{{.Username}}</td>{{end}}
+            <td>{{if .Databases}}<span class="mono small">{{join .Databases ", "}}</span>{{else}}<span class="muted">no databases</span>{{end}}</td>
+            <td><span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span></td>
+            <td class="actions">
+              <form method="post" action="{{$.Viewer.Base}}/databases/users/{{.ID}}/password" hx-confirm="Set a new password for {{.Name}}? Apps using the old one stop connecting.">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small" type="submit">New password</button>
+              </form>
+              <form method="post" action="{{$.Viewer.Base}}/databases/users/{{.ID}}/delete" hx-confirm="Remove database user {{.Name}}?">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small btn-danger" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="muted">No database users yet.</p>
+      {{end}}
+    </section>
+  </div>
+
+  <div class="stack">
+    {{if or .Accounts $.Viewer.Account}}
+    <section class="card">
+      <h2>Add a database</h2>
+      <form method="post" action="{{$.Viewer.Base}}/databases" class="stack">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        {{if not $.Viewer.Account}}
+        <label>Account
+          <select name="account" required>
+            {{range .Accounts}}<option value="{{.ID}}" {{if eq .ID (index $.Data.Form "account")}}selected{{end}}>{{.Username}} ({{.Node}})</option>{{end}}
+          </select>
+        </label>
+        {{end}}
+        <label>Name <input name="name" required maxlength="48" pattern="[a-z0-9_]+" placeholder="shop" value="{{index .Form "name"}}"></label>
+        <p class="muted small">Stored as {{with $.Viewer.Account}}t{{.UID}}_name{{else}}t&lt;uid&gt;_name{{end}}, utf8mb4.</p>
+        <button class="btn btn-primary" type="submit">Add database</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Add a database user</h2>
+      <form method="post" action="{{$.Viewer.Base}}/databases/users" class="stack">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        {{if not $.Viewer.Account}}
+        <label>Account
+          <select name="account" required>
+            {{range .Accounts}}<option value="{{.ID}}" {{if eq .ID (index $.Data.Form "account")}}selected{{end}}>{{.Username}} ({{.Node}})</option>{{end}}
+          </select>
+        </label>
+        {{end}}
+        <label>User name <input name="user" required maxlength="22" pattern="[a-z0-9_]+" placeholder="app" value="{{index .Form "user"}}"></label>
+        {{if .Databases}}
+        <fieldset class="stack-tight">
+          <legend>Full access to{{if not $.Viewer.Account}} <span class="muted small">(same account only)</span>{{end}}</legend>
+          {{range .Databases}}<label class="check"><input type="checkbox" name="databases" value="{{.ID}}"> <span class="mono">{{.Name}}</span></label>{{end}}
+        </fieldset>
+        {{end}}
+        <button class="btn btn-primary" type="submit">Add user</button>
+        <p class="muted small">A strong password is generated and shown once.</p>
+      </form>
+    </section>
+    {{else}}
+    <section class="card"><p class="muted">Create an <a href="{{$.Viewer.Base}}/accounts">account</a> first.</p></section>
+    {{end}}
+  </div>
+</div>
+{{end}}
+{{end}}

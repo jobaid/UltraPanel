@@ -1,0 +1,74 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>Servers</h2>
+    {{if .Nodes}}
+    <table class="table">
+      <thead><tr><th>Hostname</th><th>Roles</th><th>Status</th><th>Accounts</th><th>Last seen</th></tr></thead>
+      <tbody>
+      {{range .Nodes}}
+        <tr>
+          <td><div class="strong">{{.Hostname}}</div><div class="muted small">{{.Endpoint}}{{with .IPv4}} · {{.}}{{end}}{{with .IPv6}} · {{.}}{{end}}</div></td>
+          <td>{{range .Roles}}<span class="tag">{{.}}</span>{{end}}</td>
+          <td><span class="badge badge-{{.Status}}">{{.Status}}</span></td>
+          <td>{{.Accounts}}</td>
+          <td class="muted">{{ago .LastSeen}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No nodes yet. Add your first server on the right.</p>
+    {{end}}
+  </section>
+
+  <div class="stack">
+  <section class="card">
+    <h2>Add a node</h2>
+    <form method="post" action="/nodes" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Hostname
+        <input name="hostname" required placeholder="web1.example.com" value="{{index .Form "hostname"}}">
+      </label>
+      <label>Agent address <span class="muted small">(optional)</span>
+        <input name="endpoint" placeholder="hostname:7443" value="{{index .Form "endpoint"}}">
+      </label>
+      <label>Public IPv4 <span class="muted small">(optional, for DNS)</span>
+        <input name="ipv4" placeholder="192.0.2.10" value="{{index .Form "ipv4"}}">
+      </label>
+      <label>Public IPv6 <span class="muted small">(optional)</span>
+        <input name="ipv6" placeholder="2001:db8::10" value="{{index .Form "ipv6"}}">
+      </label>
+      <fieldset>
+        <legend>Roles</legend>
+        <div class="checks">
+        {{range .Roles}}
+          <label class="check"><input type="checkbox" name="roles" value="{{.}}" {{if eq . "web"}}checked{{end}}> {{.}}</label>
+        {{end}}
+        </div>
+      </fieldset>
+      <button class="btn btn-primary" type="submit">Add node</button>
+      <p class="muted small">You get a one-time join token, valid for 15 minutes.</p>
+    </form>
+  </section>
+
+  {{if .Nodes}}
+  <section class="card">
+    <h2>Public addresses</h2>
+    <form method="post" action="/nodes/addresses" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Node
+        <select name="node" required>{{range .Nodes}}<option value="{{.ID}}">{{.Hostname}}</option>{{end}}</select>
+      </label>
+      <label>Public IPv4 <input name="ipv4" placeholder="192.0.2.10"></label>
+      <label>Public IPv6 <input name="ipv6" placeholder="2001:db8::10"></label>
+      <button class="btn" type="submit">Save addresses</button>
+      <p class="muted small">New DNS zones of the node's accounts point their A and AAAA records here. Empty clears.</p>
+    </form>
+  </section>
+  {{end}}
+  </div>
+</div>
+{{end}}
+{{end}}

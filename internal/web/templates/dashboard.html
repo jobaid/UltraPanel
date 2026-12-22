@@ -1,0 +1,41 @@
+{{define "content"}}
+{{with .Data}}
+<section class="stats" aria-label="Overview">
+  <div class="stat"><div class="stat-label">Nodes</div><div class="stat-value">{{.Stats.Nodes}}</div>
+    <div class="stat-sub">{{.Stats.NodesReady}} ready</div></div>
+  <div class="stat"><div class="stat-label">Accounts</div><div class="stat-value">{{.Stats.Accounts}}</div>
+    <div class="stat-sub">{{.Stats.AccountsPending}} waiting for their node</div></div>
+  <div class="stat"><div class="stat-label">Plans</div><div class="stat-value">{{.Stats.Plans}}</div>
+    <div class="stat-sub">hosting packages</div></div>
+  <div class="stat"><div class="stat-label">Queued changes</div><div class="stat-value">{{.Stats.OutboxPending}}</div>
+    <div class="stat-sub">not yet delivered to nodes</div></div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Getting started</h2>
+    <ol class="steps">
+      <li class="{{if .Stats.Nodes}}done{{end}}"><a href="/nodes">Add a node</a> and copy its join token.</li>
+      <li class="{{if .Stats.Plans}}done{{end}}"><a href="/plans">Create a plan</a> with the limits you sell.</li>
+      <li class="{{if .Stats.Accounts}}done{{end}}"><a href="/accounts">Create an account</a> on that plan and node.</li>
+    </ol>
+    <p class="muted small">A node joins when you run <code>panel-agent enroll</code> on it with the join token.
+      Until then, its changes wait in the queue.</p>
+  </section>
+
+  <section class="card">
+    <h2>Recent activity</h2>
+    {{if .Recent}}
+    <table class="table compact">
+      <thead><tr><th>What</th><th>Who</th><th>When</th></tr></thead>
+      <tbody>
+      {{range .Recent}}
+        <tr><td><code>{{.Action}}</code></td><td>{{.Actor}}{{with .IP}} <span class="muted small">{{.}}</span>{{end}}</td><td class="muted">{{short .At}}</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}<p class="muted">Nothing yet.</p>{{end}}
+  </section>
+</div>
+{{end}}
+{{end}}

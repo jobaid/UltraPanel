@@ -1,0 +1,134 @@
+{{define "content"}}
+{{with .Data}}
+<p class="muted small"><a href="{{$.Viewer.Base}}/mail">Mail</a> / {{.Domain.Name}}</p>
+<div class="grid-main-side">
+  <div class="stack">
+    <section class="card">
+      <h2>{{.Domain.Name}}
+        <span class="badge {{if ge .Domain.Observed .Domain.Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Domain.Desired .Domain.Observed}}</span>
+      </h2>
+      {{with .Domain.Problem}}<p class="alert alert-error">The mail server refused the last change: {{.}}</p>{{end}}
+      <p>Mail server <span class="mono">{{.Domain.Node}}</span>: IMAP on port 993 (TLS), sending on port 587 (STARTTLS) or 465 (TLS). The user name is the full address.</p>
+      {{if not $.Viewer.Account}}<p class="muted small">Account {{.Domain.Username}}</p>{{end}}
+    </section>
+
+    <section class="card">
+      <h2>Mailboxes</h2>
+      {{if .Mailboxes}}
+      <table class="table">
+        <thead><tr><th>Address</th><th>Size</th><th>Setup</th><th></th></tr></thead>
+        <tbody>
+        {{range .Mailboxes}}
+          <tr>
+            <td class="mono">{{.Address}}</td>
+            <td class="muted">{{if .QuotaMB}}{{.QuotaMB}} MB{{else}}no limit{{end}}</td>
+            <td>
+              <span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span>
+              {{with .Problem}}<div class="muted small cert-error">{{trunc . 90}}</div>{{end}}
+            </td>
+            <td>
+              {{/* A plain form in a new tab: the redirect goes to the mail server. */}}
+              <form method="post" action="{{$.Viewer.Base}}/mail/{{$.Data.Domain.ID}}/mailboxes/{{.ID}}/webmail" target="_blank" hx-boost="false">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small" type="submit">Webmail</button>
+              </form>
+              <form method="post" action="{{$.Viewer.Base}}/mail/{{$.Data.Domain.ID}}/mailboxes/{{.ID}}/password" hx-confirm="Set a new password for {{.Address}}? The old one stops working.">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small" type="submit">New password</button>
+              </form>
+              <form method="post" action="{{$.Viewer.Base}}/mail/{{$.Data.Domain.ID}}/mailboxes/{{.ID}}/delete" hx-confirm="Remove {{.Address}}? It stops receiving mail.">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small btn-danger" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="muted">No mailboxes yet.</p>
+      {{end}}
+    </section>
+
+    <section class="card">
+      <h2>Aliases</h2>
+      {{if .Aliases}}
+      <table class="table">
+        <thead><tr><th>Address</th><th>Forwards to</th><th>Setup</th><th></th></tr></thead>
+        <tbody>
+        {{range .Aliases}}
+          <tr>
+            <td class="mono">{{.Source}}</td>
+            <td class="mono small">{{join .Destinations ", "}}</td>
+            <td>
+              <span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span>
+              {{with .Problem}}<div class="muted small cert-error">{{trunc . 90}}</div>{{end}}
+            </td>
+            <td>
+              <form method="post" action="{{$.Viewer.Base}}/mail/{{$.Data.Domain.ID}}/aliases/{{.ID}}/delete" hx-confirm="Remove the alias {{.Source}}?">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small btn-danger" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="muted">No aliases yet.</p>
+      {{end}}
+    </section>
+
+    <section class="card">
+      <h2>DNS records</h2>
+      {{if .Domain.ZoneID}}
+      <p>The domain's <a href="{{$.Viewer.Base}}/dns/{{.Domain.ZoneID}}">DNS zone</a> is hosted here and has these records (a record the zone already had for MX, SPF or DMARC was kept).</p>
+      {{else}}
+      <p>Add these records at the domain's DNS provider:</p>
+      {{end}}
+      <table class="table">
+        <thead><tr><th>Name</th><th>Type</th><th>Value</th></tr></thead>
+        <tbody>
+        {{range .Domain.Records}}
+          <tr><td class="mono">{{.Name}}</td><td><span class="tag">{{.Type}}</span></td><td class="mono small">{{if eq .Type "MX"}}{{.Priority}} {{end}}{{.Content}}</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{if not .Domain.DKIMKey}}<p class="muted small">The DKIM record appears once the mail server has made the domain's key.</p>{{end}}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Add a mailbox</h2>
+      <form method="post" action="{{$.Viewer.Base}}/mail/{{.Domain.ID}}/mailboxes" class="stack">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        <label>Address <span class="muted small">@{{.Domain.Name}}</span> <input name="local" required maxlength="64" placeholder="info" value="{{index .Form "local"}}"></label>
+        <label>Size in MB <span class="muted small">(empty: the plan's size)</span> <input name="quota" inputmode="numeric" value="{{index .Form "quota"}}"></label>
+        <button class="btn btn-primary" type="submit">Add mailbox</button>
+        <p class="muted small">A password is made for it and shown once.</p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Add an alias</h2>
+      <form method="post" action="{{$.Viewer.Base}}/mail/{{.Domain.ID}}/aliases" class="stack">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        <label>Address <span class="muted small">@{{.Domain.Name}}, or * for all others</span> <input name="source" required maxlength="64" placeholder="sales" value="{{index .Form "source"}}"></label>
+        <label>Forward to <span class="muted small">(one or more addresses)</span> <textarea name="destinations" required rows="3" maxlength="5000">{{index .Form "destinations"}}</textarea></label>
+        <button class="btn btn-primary" type="submit">Add alias</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Turn off mail</h2>
+      <p class="muted small">{{.Domain.Name}} stops receiving mail, and its mailboxes and aliases are removed. The mail records this panel added leave the DNS zone.</p>
+      <form method="post" action="{{$.Viewer.Base}}/mail/{{.Domain.ID}}/delete" hx-confirm="Turn off mail for {{.Domain.Name}} and remove all its mailboxes?">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        <button class="btn btn-danger" type="submit">Turn off mail</button>
+      </form>
+    </section>
+  </div>
+</div>
+{{end}}
+{{end}}

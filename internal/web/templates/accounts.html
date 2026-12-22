@@ -1,0 +1,61 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>Hosting accounts</h2>
+    {{if .Accounts}}
+    <table class="table">
+      <thead><tr><th>Account</th><th>Plan</th><th>Node</th>{{if $.Viewer.IsAdmin}}<th>Reseller</th>{{end}}<th>Linux user</th><th>Status</th><th>Setup</th><th>Created</th></tr></thead>
+      <tbody>
+      {{range .Accounts}}
+        <tr>
+          <td><a class="strong" href="{{$.Viewer.Base}}/accounts/{{.ID}}">{{.Username}}</a><div class="muted small">{{.Email}}</div></td>
+          <td>{{.Plan}}</td>
+          <td>{{.Node}}</td>
+          {{if $.Viewer.IsAdmin}}<td>{{if .Reseller}}{{.Reseller}}{{else}}<span class="muted">—</span>{{end}}</td>{{end}}
+          <td><code>t{{.UID}}</code></td>
+          <td><span class="badge {{statusBadge .Status}}">{{.Status}}</span></td>
+          <td><span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span></td>
+          <td class="muted nowrap">{{date .CreatedAt}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No accounts yet.</p>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Create an account</h2>
+    {{if and .Plans (or .Nodes $.Viewer.Reseller)}}
+    {{with $.Viewer.Reseller}}{{if eq .AccountsLeft 0}}<p class="muted">All the accounts in your package are in use.</p>{{end}}{{end}}
+    <form method="post" action="{{$.Viewer.Base}}/accounts" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Username <input name="username" required maxlength="31" pattern="[a-z][a-z0-9]{2,30}"
+        placeholder="alice" value="{{index .Form "username"}}"></label>
+      <label>Email <input name="email" type="email" required maxlength="254" value="{{index .Form "email"}}"></label>
+      <label>Plan
+        <select name="plan" required>
+          {{range .Plans}}<option value="{{.ID}}" {{if eq .ID (index $.Data.Form "plan")}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select>
+      </label>
+      {{if .Nodes}}
+      <label>Node
+        <select name="node" required>
+          {{range .Nodes}}<option value="{{.ID}}" {{if eq .ID (index $.Data.Form "node")}}selected{{end}}>{{.Hostname}} ({{.Status}})</option>{{end}}
+        </select>
+      </label>
+      {{else}}<p class="muted small">The account goes to the server with the most room.</p>{{end}}
+      <button class="btn btn-primary" type="submit">Create account</button>
+      <p class="muted small">A strong initial password is generated and shown once.</p>
+    </form>
+    {{else if $.Viewer.Reseller}}
+    <p class="muted">Your package has no plans yet. Ask your provider.</p>
+    {{else}}
+    <p class="muted">You need at least one <a href="/plans">plan</a> and one <a href="/nodes">node with the web role</a> first.</p>
+    {{end}}
+  </section>
+</div>
+{{end}}
+{{end}}

@@ -1,0 +1,31 @@
+{{define "content"}}
+{{with .Data}}
+<section class="card card-narrow">
+  <h2>Restore {{.R.Run.Account}}</h2>
+  <p>From the backup of <strong>{{with .R.Run.FinishedAt}}{{date .}}{{end}} UTC</strong> on {{.R.Run.Node}}, stored at {{.R.Run.Destination}}
+    <span class="muted mono small">(snapshot {{trunc .R.Run.SnapshotID 12}})</span>.</p>
+  <div class="alert alert-warn">
+    What you choose is <strong>replaced</strong> by the copy from that time; changes made since are lost.
+    Everything is fetched and checked before anything changes. The account's <span class="mono">.cache</span>,
+    <span class="mono">.config</span> and <span class="mono">.local</span> folders stay as they are. Restoring the files needs room in the
+    account's disk quota for a second copy while it runs.
+  </div>
+  <form method="post" action="{{$.Viewer.Base}}/backups/runs/{{.R.Run.ID}}/restore" class="stack">
+    <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+    <fieldset class="stack-tight">
+      <legend>Restore</legend>
+      <label class="check"><input type="checkbox" name="files" {{if or (not .Form) (index .Form "files")}}checked{{end}}> Files (the home folder)</label>
+      {{range .R.Databases}}
+      <label class="check"><input type="checkbox" name="database" value="{{.}}" {{if or (not $.Data.Form) (index $.Data.Form (printf "db:%s" .))}}checked{{end}}> Database <span class="mono">{{.}}</span></label>
+      {{end}}
+      {{if not .R.Databases}}<p class="muted small">This backup holds no database the account still has.</p>{{end}}
+    </fieldset>
+    <label>Type <strong class="mono">{{.R.Run.Account}}</strong> to confirm <input name="confirm" autocomplete="off" required></label>
+    <div class="actions-row">
+      <button class="btn btn-danger" type="submit">Restore</button>
+      <a class="btn" href="{{$.Viewer.Base}}/backups">Cancel</a>
+    </div>
+  </form>
+</section>
+{{end}}
+{{end}}

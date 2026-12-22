@@ -1,0 +1,71 @@
+{{define "content"}}
+{{with .Data}}
+<p class="muted small"><a href="{{$.Viewer.Base}}/dns">DNS</a> / {{.Zone.Name}}</p>
+<div class="grid-main-side">
+  <div class="stack">
+    <section class="card">
+      <h2>{{.Zone.Name}}
+        <span class="badge {{if ge .Zone.Observed .Zone.Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Zone.Desired .Zone.Observed}}</span>
+      </h2>
+      {{with .Zone.Problem}}<p class="alert alert-error">The DNS server refused the last change: {{.}}</p>{{end}}
+      {{with .Nameservers}}
+      <p>At the domain's registrar, set its name servers to <span class="mono">{{join . ", "}}</span>.</p>
+      {{end}}
+      <p class="muted small">Serial {{.Zone.Serial}}{{if not $.Viewer.Account}} · account {{.Zone.Username}} · primary {{.Zone.Node}}{{end}}</p>
+    </section>
+
+    <section class="card">
+      <h2>Records</h2>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Type</th><th>TTL</th><th>Value</th><th></th></tr></thead>
+        <tbody>
+        {{range .Records}}
+          <tr>
+            <td class="mono">{{.Name}}</td>
+            <td><span class="tag">{{.Type}}</span></td>
+            <td class="muted">{{.TTL}}</td>
+            <td class="mono small">{{if or (eq .Type "MX") (eq .Type "SRV")}}{{.Priority}} {{end}}{{trunc .Content 120}}</td>
+            <td>
+              <form method="post" action="{{$.Viewer.Base}}/dns/{{$.Data.Zone.ID}}/records/{{.ID}}/delete" hx-confirm="Remove {{.Name}} {{.Type}}?">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small btn-danger" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Add a record</h2>
+      <form method="post" action="{{$.Viewer.Base}}/dns/{{.Zone.ID}}/records" class="stack">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        <label>Name <input name="name" maxlength="253" placeholder="@ or www" value="{{index .Form "name"}}"></label>
+        <label>Type
+          <select name="type">
+            {{range .Types}}<option {{if eq . (index $.Data.Form "type")}}selected{{end}}>{{.}}</option>{{end}}
+          </select>
+        </label>
+        <label>Value <input name="content" required maxlength="4000" placeholder="192.0.2.10" value="{{index .Form "content"}}"></label>
+        <label>Priority <span class="muted small">(MX and SRV)</span> <input name="priority" inputmode="numeric" placeholder="10" value="{{index .Form "priority"}}"></label>
+        <label>TTL <span class="muted small">(seconds)</span> <input name="ttl" inputmode="numeric" value="{{index .Form "ttl"}}"></label>
+        <button class="btn btn-primary" type="submit">Add record</button>
+        <p class="muted small">Host names without a dot are inside {{.Zone.Name}}. SRV values are "weight port target"; CAA values are "0 issue letsencrypt.org".</p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Remove the zone</h2>
+      <p class="muted small">The DNS servers stop answering for {{.Zone.Name}}. The site keeps working if the domain's DNS is hosted elsewhere.</p>
+      <form method="post" action="{{$.Viewer.Base}}/dns/{{.Zone.ID}}/delete" hx-confirm="Remove the zone {{.Zone.Name}} and all its records?">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        <button class="btn btn-danger" type="submit">Remove zone</button>
+      </form>
+    </section>
+  </div>
+</div>
+{{end}}
+{{end}}

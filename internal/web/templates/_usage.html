@@ -1,0 +1,24 @@
+{{define "usage"}}
+{{/* dict "U" *paneldb.Usage "A" CustomerAccount */}}
+<section class="card">
+  <h2>Usage</h2>
+  {{with .U}}
+  <table class="table compact">
+    <tbody>
+      <tr><td class="muted">Disk</td>
+        <td>{{size .DiskBytes}}{{if $.A.DiskMB}} of {{gb $.A.DiskMB}}
+          <div><meter min="0" max="{{mib $.A.DiskMB}}" high="{{mib $.A.DiskMB | percent 90}}" value="{{.DiskBytes}}">{{size .DiskBytes}}</meter></div>{{end}}</td></tr>
+      <tr><td class="muted">Files</td>
+        <td>{{.Inodes}}{{if $.A.Inodes}} of {{$.A.Inodes}}
+          <div><meter min="0" max="{{$.A.Inodes}}" high="{{$.A.Inodes | percent 90}}" value="{{.Inodes}}">{{.Inodes}}</meter></div>{{end}}</td></tr>
+      <tr><td class="muted">Databases</td><td>{{size .DBBytes}}</td></tr>
+      <tr><td class="muted">CPU, last 24 hours</td><td>{{printf "%.0f" .CPUSeconds24h}} s <span class="muted small">({{printf "%.1f" .CorePercent}}% of one core)</span></td></tr>
+      <tr><td class="muted">Memory</td><td>{{size .Memory}} now · {{size .PeakMemory24h}} peak{{if $.A.MemoryMB}} <span class="muted small">of {{gb (int64 $.A.MemoryMB)}}</span>{{end}}</td></tr>
+    </tbody>
+  </table>
+  <p class="muted small">Measured {{short .At}} UTC. Databases are kept apart from your files and don't count toward the disk limit.</p>
+  {{else}}
+  <p class="muted">Not measured yet: the server reports usage every 15 minutes.</p>
+  {{end}}
+</section>
+{{end}}

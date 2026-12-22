@@ -1,0 +1,21 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>Edit {{.Package.Name}}</h2>
+    <form method="post" action="/reseller-packages/{{.Package.ID}}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      {{template "packagefields" (dict "Form" .Form "Plans" .Plans "Ticked" .Ticked)}}
+      <button class="btn btn-primary" type="submit">Save package</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Who it affects</h2>
+    <p>{{.Package.Resellers}} reseller{{if ne .Package.Resellers 1}}s use{{else}} uses{{end}} this package.</p>
+    <p class="muted small">Lower limits don't remove anything: resellers above them keep their accounts but can't add
+      more. Removing a plan stops resellers putting new accounts on it; accounts already on it stay.</p>
+    <p><a href="/resellers">Back to resellers</a></p>
+  </section>
+</div>
+{{end}}
+{{end}}

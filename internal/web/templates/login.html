@@ -1,0 +1,26 @@
+{{define "content"}}
+<main class="auth-card">
+  <div class="brand brand-center"><span class="logo" aria-hidden="true">◆</span> OurPanel</div>
+  <h1 class="auth-title">Sign in to OurPanel</h1>
+  {{if .Error}}<div class="alert alert-error" role="alert">{{.Error}}</div>{{end}}
+  <div id="passkey-error" class="alert alert-error" role="alert" hidden></div>
+  {{with .Data}}{{if .Passkeys}}
+  <div id="passkey-login" class="stack">
+    <button class="btn btn-primary btn-block" type="button">Sign in with a passkey</button>
+  </div>
+  <div class="divider"><span>or use your password</span></div>
+  {{end}}{{end}}
+  <form method="post" action="/login" class="stack">
+    <label>Username
+      <input name="username" required maxlength="64" {{if not .Error}}autofocus{{end}}
+             autocomplete="{{with .Data}}{{if .Passkeys}}username webauthn{{else}}username{{end}}{{else}}username{{end}}"
+             value="{{with .Data}}{{.Username}}{{end}}">
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" required maxlength="1024">
+    </label>
+    <button class="btn {{with .Data}}{{if .Passkeys}}btn-ghost{{else}}btn-primary{{end}}{{end}} btn-block" type="submit">Sign in with password</button>
+  </form>
+  {{with .Data}}{{if not .Passkeys}}<p class="muted small center">Passkey sign-in is off: {{.PasskeysOff}}</p>{{end}}{{end}}
+</main>
+{{end}}

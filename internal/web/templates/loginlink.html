@@ -1,0 +1,12 @@
+{{define "content"}}
+<main class="auth-card">
+  <div class="brand brand-center"><span class="logo" aria-hidden="true">◆</span> OurPanel</div>
+  <h1 class="auth-title">Open your hosting panel</h1>
+  <p class="muted center">Your billing account sent you here. This link works once and for 15 minutes.</p>
+  <form method="post" action="/login/link" class="stack">
+    <input type="hidden" name="token" value="{{.Data.Token}}">
+    <button class="btn btn-primary btn-block" type="submit">Continue to your panel</button>
+  </form>
+  <p class="muted small center"><a href="/login">Sign in with your password instead</a></p>
+</main>
+{{end}}

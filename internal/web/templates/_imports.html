@@ -1,0 +1,67 @@
+{{define "imports"}}
+{{$a := .Data.A}}{{$open := false}}{{range .Data.Imports}}{{if .Open}}{{$open = true}}{{end}}{{end}}
+{{$empty := not (or $a.Sites $a.Databases $a.DatabaseUsers)}}
+{{if or .Data.Imports $empty}}
+<section class="card">
+  <h2>Import a cPanel backup</h2>
+  {{range $i, $im := .Data.Imports}}
+  <div class="stack">
+    <p><span class="mono">{{.File}}</span>
+      <span class="badge {{if eq .State "done"}}badge-ready{{else if eq .State "failed"}}badge-offline{{else}}badge-enrolling{{end}}">{{.Label}}</span>
+      <span class="muted small">{{short .Created}}</span></p>
+    {{with .Error}}<p class="muted small">{{.}}</p>{{end}}
+    {{if eq .State "ready"}}{{with .Summary}}
+    <form method="post" action="/accounts/{{$a.ID}}/imports/{{$im.ID}}/confirm" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <p class="muted small">The account <span class="mono">{{.User}}</span>: {{.Files}} files, {{bytes .Bytes}}.
+        {{if and $a.DiskMB (gt .Bytes (mib $a.DiskMB))}}<strong>That's more than the plan's disk space ({{gb $a.DiskMB}}), so the import will fail.</strong>{{end}}</p>
+      {{if .Sites}}<fieldset class="stack"><legend>Sites</legend>
+        {{range .Sites}}<label class="check"><input type="checkbox" name="site" value="{{.Name}}" checked>
+          <span>{{.Name}}{{with .Aliases}}, {{join . ", "}}{{end}} <span class="muted small mono">{{.Docroot}}</span></span></label>{{end}}
+      </fieldset>
+      <label>PHP for these sites
+        <select name="php">
+          {{range $a.PHPVersions}}<option value="{{.}}" selected>PHP {{.}}</option>{{end}}
+          <option value="">Static files only</option>
+        </select></label>{{end}}
+      {{if .Databases}}<fieldset class="stack"><legend>Databases</legend>
+        {{range .Databases}}<label class="check"><input type="checkbox" name="database" value="{{.Name}}" checked>
+          <span class="mono">{{.Name}} → t{{$a.UID}}_{{.Suffix}} <span class="muted small">{{bytes .Bytes}}</span></span></label>{{end}}
+      </fieldset>{{end}}
+      {{range .Notes}}<p class="muted small">{{.}}</p>{{end}}
+      <button class="btn btn-primary" type="submit">Import</button>
+    </form>
+    <form method="post" action="/accounts/{{$a.ID}}/imports/{{$im.ID}}/discard">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <button class="btn" type="submit">Discard</button>
+    </form>
+    {{end}}{{else}}
+    {{with .Plan}}{{if .User}}
+    <table class="table compact">
+      <thead><tr><th>Database in the backup</th><th>Here</th></tr></thead>
+      <tbody>{{range $from, $to := .Databases}}<tr><td class="mono">{{$from}}</td><td class="mono">{{$to}}</td></tr>{{end}}</tbody>
+    </table>
+    <p class="muted small">Database user: <span class="mono">{{.User}}</span></p>
+    {{end}}{{end}}
+    {{if .Open}}<p class="small"><a href="/accounts/{{$a.ID}}">Refresh</a></p>{{end}}
+    {{if and (eq $i 0) .Retryable}}
+    <form method="post" action="/accounts/{{$a.ID}}/imports/{{.ID}}/retry"
+          hx-confirm="Try again? Files and tables from the backup overwrite the ones in the account.">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <button class="btn" type="submit">Try again</button>
+    </form>{{end}}
+    {{end}}
+  </div>
+  {{end}}
+  {{if and $empty (not $open) (ne $a.Status "terminating")}}
+  <form method="post" action="/accounts/{{$a.ID}}/imports" class="stack">
+    <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+    <label>File name <input name="file" required maxlength="210" autocomplete="off" placeholder="cpmove-example.tar.gz"></label>
+    <button class="btn" type="submit">Read backup</button>
+    <p class="muted small">Copy the full backup to <span class="mono">/var/lib/ourpanel/agent/import</span> on {{$a.Node}} first.
+      You see what it holds before anything is imported. Mail, DNS and cron jobs don't come along.</p>
+  </form>
+  {{end}}
+</section>
+{{end}}
+{{end}}

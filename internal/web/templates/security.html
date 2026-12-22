@@ -1,0 +1,156 @@
+{{define "content"}}
+{{with .Data}}
+{{if not .Recent}}
+<div class="alert alert-warn" role="status">
+  {{if .ViaLink}}You opened the panel from your billing account. To add or remove passkeys, change your password or create API tokens, sign out and sign in with your password or a passkey.{{else}}You signed in more than 15 minutes ago. To add or remove passkeys, change your password or create API tokens, sign out and sign in again.{{end}}
+</div>
+{{end}}
+<div class="grid-main-side">
+  <div class="stack">
+    <section class="card">
+      <h2>Passkeys</h2>
+      <p class="muted small">A passkey signs you in with your device's fingerprint, face or PIN. It can't be phished or reused on another site.</p>
+      {{if .Passkeys}}
+      <table class="table">
+        <thead><tr><th>Name</th><th>Kind</th><th>Added</th><th>Last used</th><th></th></tr></thead>
+        <tbody>
+        {{range .Passkeys}}
+          <tr>
+            <td class="strong">{{.Nickname}}</td>
+            <td>{{if .BackupEligible}}<span class="badge">Synced</span>{{else}}<span class="badge">This device only</span>{{end}}</td>
+            <td>{{short .CreatedAt}}</td>
+            <td>{{ago .LastUsedAt}}</td>
+            <td>
+              <form method="post" action="{{$.Viewer.Base}}/security/passkeys/{{.ID}}/delete" hx-confirm="Remove the passkey “{{.Nickname}}”? It will no longer sign you in.">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small btn-danger" type="submit" {{if not $.Data.Recent}}disabled{{end}}>Remove</button>
+              </form>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p>You have no passkeys yet.</p>
+      {{end}}
+    </section>
+
+    <section class="card">
+      <h2>Password</h2>
+      {{if .HasPassword}}
+      <p>Password sign-in is <span class="strong">on</span>.</p>
+      <div class="actions-row">
+        <form method="post" action="{{$.Viewer.Base}}/security/password" hx-confirm="Replace your password with a new generated one? Your other sessions will be signed out.">
+          <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+          <button class="btn" type="submit" {{if not .Recent}}disabled{{end}}>New password</button>
+        </form>
+        {{if and .Passkeys .CanAdd}}
+        <form method="post" action="{{$.Viewer.Base}}/security/password/disable" hx-confirm="Turn off password sign-in? You'll sign in with a passkey only.">
+          <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+          <button class="btn btn-danger" type="submit" {{if not .Recent}}disabled{{end}}>Turn off password sign-in</button>
+        </form>
+        {{end}}
+      </div>
+      {{if not .Passkeys}}<p class="muted small">Add a passkey to be able to turn off password sign-in.</p>{{end}}
+      {{else}}
+      <p>Password sign-in is <span class="strong">off</span>. You sign in with a passkey.</p>
+      <form method="post" action="{{$.Viewer.Base}}/security/password" hx-confirm="Turn password sign-in back on with a new generated password?">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        <button class="btn" type="submit" {{if not .Recent}}disabled{{end}}>Turn on with a new password</button>
+      </form>
+      {{end}}
+    </section>
+
+    <section class="card" id="tokens">
+      <h2>API tokens</h2>
+      <p class="muted small">A token lets a script or app use the API at <code>{{.APIBase}}</code> as you,
+        limited to what you choose. Changing or turning off your password ends all your tokens.</p>
+      {{if .Tokens}}
+      <table class="table">
+        <thead><tr><th>Token</th><th></th></tr></thead>
+        <tbody>
+        {{range .Tokens}}
+          <tr>
+            <td class="wrap">
+              <div><span class="strong">{{.Name}}</span>
+                <span class="badge {{if eq .Mode "full"}}badge-offline{{else if eq .Mode "modify"}}badge-enrolling{{else}}badge-ready{{end}}">{{.Mode}}</span>
+                {{if .Expired}}<span class="badge badge-offline">expired</span>{{end}}</div>
+              <div class="muted small">{{join .Scopes ", "}}</div>
+              <div class="muted small">Created {{date .CreatedAt}} · last used {{ago .LastUsedAt}} ·
+                {{if .ExpiresAt}}{{if .Expired}}expired{{else}}expires{{end}} {{.ExpiresAt.Format "2006-01-02"}}{{else}}never expires{{end}}</div>
+            </td>
+            <td class="right">
+              <form method="post" action="{{$.Viewer.Base}}/security/tokens/{{.ID}}/revoke" hx-confirm="Revoke {{.Name}}? Anything using it stops working.">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <button class="btn btn-small btn-danger" type="submit">Revoke</button>
+              </form>
+            </td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="muted">No tokens.</p>
+      {{end}}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Add a passkey</h2>
+      {{if not .CanAdd}}
+      <p class="muted">Your plan doesn't include passkeys.</p>
+      {{else if .PasskeysOff}}
+      <p class="muted">Passkeys are off on this panel: {{.PasskeysOff}}</p>
+      {{else if ge (len .Passkeys) .Max}}
+      <p class="muted">You have {{.Max}} passkeys, the most allowed. Remove one to add another.</p>
+      {{else}}
+      <form id="add-passkey" class="stack" hx-boost="false" data-csrf="{{$.Viewer.CSRF}}"
+            data-options-url="{{$.Viewer.Base}}/security/passkeys/options" data-finish-url="{{$.Viewer.Base}}/security/passkeys">
+        <div id="passkey-error" class="alert alert-error" role="alert" hidden></div>
+        <label>Name <input name="nickname" maxlength="60" placeholder="Work laptop" autocomplete="off"></label>
+        <button class="btn btn-primary" type="submit" {{if not .Recent}}disabled{{end}}>Add a passkey</button>
+        <p class="muted small">Your browser asks where to save it: this device, your phone, or a security key.</p>
+      </form>
+      {{end}}
+    </section>
+
+    <section class="card">
+      <h2>Create an API token</h2>
+      {{if not .CanToken}}
+      <p class="muted">Your plan doesn't include API access.</p>
+      {{else if ge (len .Tokens) .MaxTokens}}
+      <p class="muted">You have {{.MaxTokens}} tokens, the most allowed. Revoke one to create another.</p>
+      {{else if not .TokenScopes}}
+      <p class="muted">Your plan has nothing a token could use yet.</p>
+      {{else}}
+      <form method="post" action="{{$.Viewer.Base}}/security/tokens" class="stack">
+        <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+        <label>Name <input name="name" required maxlength="64" placeholder="Deploy script" autocomplete="off"></label>
+        <fieldset class="stack-tight">
+          <legend>Areas</legend>
+          {{range .TokenScopes}}<label class="check"><input type="checkbox" name="scope" value="{{.}}" checked> {{.}}</label>{{end}}
+        </fieldset>
+        <label>Can
+          <select name="mode">
+            <option value="read" selected>Read only</option>
+            <option value="modify">Read, create and change</option>
+            <option value="full">Everything, including delete and new passwords</option>
+          </select>
+        </label>
+        <label>Expires
+          <select name="expires">
+            <option value="30">In 30 days</option>
+            <option value="90" selected>In 90 days</option>
+            <option value="365">In a year</option>
+            <option value="never">Never</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" type="submit" {{if not .Recent}}disabled{{end}}>Create token</button>
+      </form>
+      {{end}}
+    </section>
+  </div>
+</div>
+{{end}}
+{{end}}

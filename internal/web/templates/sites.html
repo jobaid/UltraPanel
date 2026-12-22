@@ -1,0 +1,117 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>Sites</h2>
+    {{if .Sites}}
+    <table class="table">
+      <thead><tr><th>Domain</th>{{if not $.Viewer.Account}}<th>Account</th>{{end}}<th>PHP</th><th>HTTPS</th><th>Cache</th><th>Firewall</th><th>Setup</th><th></th></tr></thead>
+      <tbody>
+      {{range .Sites}}
+        <tr>
+          <td>
+            <div class="strong">{{.Name}}</div>
+            <div class="muted small">{{if .Aliases}}{{join .Aliases ", "}} · {{end}}~/{{.Docroot}}</div>
+          </td>
+          {{if not $.Viewer.Account}}<td><div>{{.Username}}</div><div class="muted small">{{.Node}}</div></td>{{end}}
+          <td>{{if .PHPVersion}}{{.PHPVersion}}{{else}}<span class="muted">static</span>{{end}}</td>
+          <td>
+            {{if eq .CertStatus "issued"}}<span class="badge badge-ready">valid</span>
+              {{with .CertNotAfter}}<div class="muted small">until {{.Format "2006-01-02"}}</div>{{end}}
+            {{else if eq .CertStatus "failed"}}<span class="badge badge-offline" title="{{.CertError}}">failed</span>
+            {{else}}<span class="badge badge-enrolling" {{with .CertError}}title="{{.}}"{{end}}>pending</span>{{end}}
+            {{if and .CertError (ne .CertStatus "issued")}}<div class="muted small cert-error">{{trunc .CertError 90}}</div>{{end}}
+          </td>
+          <td>
+            {{if and .Varnish .CacheProblem}}<span class="badge badge-offline">not running</span>
+              <div class="muted small">{{.CacheProblem}}</div>
+            {{else if .Varnish}}<span class="badge badge-ready">on</span>
+            {{else}}<span class="muted">off</span>{{end}}
+            {{if or .Varnish (not $.Viewer.Account) ($.Viewer.Account.Has "varnish")}}
+            <form method="post" action="{{$.Viewer.Base}}/sites/{{.ID}}/cache">
+              <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+              {{if .Varnish}}
+              <button class="btn btn-small btn-ghost" type="submit" name="action" value="clear" aria-label="Clear the cache of {{.Name}}">Clear</button>
+              <button class="btn btn-small btn-ghost" type="submit" name="action" value="off" aria-label="Turn off the cache of {{.Name}}">Turn off</button>
+              {{else}}
+              <button class="btn btn-small btn-ghost" type="submit" name="action" value="on" aria-label="Turn on the cache of {{.Name}}">Turn on</button>
+              {{end}}
+            </form>
+            {{end}}
+          </td>
+          <td>
+            {{if and (ne .WAF "off") .WAFProblem}}<span class="badge badge-offline">not installed</span>
+              <div class="muted small">{{.WAFProblem}}</div>
+            {{else if eq .WAF "on"}}<span class="badge badge-ready">on</span>
+            {{else if eq .WAF "detect"}}<span class="badge badge-enrolling">log only</span>
+            {{else}}<span class="muted">off</span>{{end}}
+            {{if or (not $.Viewer.Account) ($.Viewer.Account.Has "waf")}}
+            <details>
+              <summary class="small" aria-label="Change the firewall of {{.Name}}">Change</summary>
+              <form method="post" action="{{$.Viewer.Base}}/sites/{{.ID}}/firewall" class="stack">
+                <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+                <label>Mode
+                  <select name="mode">
+                    <option value="off" {{if eq .WAF "off"}}selected{{end}}>Off</option>
+                    <option value="detect" {{if eq .WAF "detect"}}selected{{end}}>Log only</option>
+                    <option value="on" {{if eq .WAF "on"}}selected{{end}}>Block attacks</option>
+                  </select>
+                </label>
+                <label>Rules to leave out <input name="except" maxlength="400" inputmode="numeric" placeholder="942100, 911100" value="{{range $i, $id := .WAFExceptions}}{{if $i}}, {{end}}{{$id}}{{end}}"></label>
+                <button class="btn btn-small btn-ghost" type="submit">Save</button>
+              </form>
+            </details>
+            {{end}}
+          </td>
+          <td><span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span></td>
+          <td>
+            <form method="post" action="{{$.Viewer.Base}}/sites/{{.ID}}/delete" hx-confirm="Remove {{.Name}}? Files in the home folder are kept.">
+              <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+              <button class="btn btn-small btn-danger" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    <p class="muted small">The cache (Varnish) keeps pages for visitors without cookies. Before turning it on, remove rules in <code>.htaccess</code> that send HTTP to HTTPS: the server already does that, and behind the cache they loop. Don't use it for sites that allow only some IP addresses: their pages would be shown to everyone.</p>
+    <p class="muted small">The firewall checks requests with the OWASP Core Rule Set. It can also stop honest ones, so start with <em>Log only</em>. If it blocks something a site needs, leave out the rule named in the site's firewall log on the server.</p>
+    {{else}}
+    <p class="muted">No sites yet.</p>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Add a site</h2>
+    {{if or .Accounts $.Viewer.Account}}
+    <form method="post" action="{{$.Viewer.Base}}/sites" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      {{if not $.Viewer.Account}}
+      <label>Account
+        <select name="account" required>
+          {{range .Accounts}}<option value="{{.ID}}" {{if eq .ID (index $.Data.Form "account")}}selected{{end}}>{{.Username}} ({{.Node}})</option>{{end}}
+        </select>
+      </label>
+      {{end}}
+      <label>Domain <input name="domain" required maxlength="253" placeholder="example.com" value="{{index .Form "domain"}}"></label>
+      <label class="check"><input type="checkbox" name="www" {{if eq (index .Form "www") "on"}}checked{{end}}> Also serve www.</label>
+      <label>PHP
+        <select name="php">
+          {{range .PHP}}<option value="{{.}}" {{if eq . (index $.Data.Form "php")}}selected{{end}}>PHP {{.}}</option>{{end}}
+          <option value="" {{if eq "" (index $.Data.Form "php")}}selected{{end}}>Static files only</option>
+        </select>
+      </label>
+      <label>Document root <span class="muted small">(optional)</span>
+        <input name="docroot" maxlength="255" placeholder="public_html" value="{{index .Form "docroot"}}">
+      </label>
+      <label class="check"><input type="checkbox" name="hsts" {{if eq (index .Form "hsts") "on"}}checked{{end}}> Send HSTS (browsers then insist on HTTPS)</label>
+      <button class="btn btn-primary" type="submit">Add site</button>
+      <p class="muted small">HTTPS: a Let's Encrypt certificate is requested once the domain's DNS points to the server.</p>
+    </form>
+    {{else}}
+    <p class="muted">Create an <a href="{{$.Viewer.Base}}/accounts">account</a> first.</p>
+    {{end}}
+  </section>
+</div>
+{{end}}
+{{end}}

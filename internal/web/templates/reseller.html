@@ -1,0 +1,92 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <div class="stack">
+  <section class="card">
+    <h2>{{.R.Username}} <span class="badge {{if eq .R.Status "active"}}badge-ready{{else}}badge-offline{{end}}">{{if eq .R.Status "active"}}on{{else}}off{{end}}</span></h2>
+    <table class="table compact">
+      <tbody>
+        <tr><td class="muted">Email</td><td>{{.R.Email}}</td></tr>
+        <tr><td class="muted">Package</td><td><a href="/reseller-packages/{{.R.PackageID}}">{{.R.Package}}</a></td></tr>
+        <tr><td class="muted">Accounts</td><td>{{.R.Accounts}}{{if .R.MaxAccounts}} of {{.R.MaxAccounts}}{{end}}</td></tr>
+        <tr><td class="muted">Disk handed out</td><td>{{if .R.DiskMB}}{{gb .R.DiskMB}}{{else}}0 GB{{end}}{{if .R.MaxDiskMB}} of {{gb .R.MaxDiskMB}}{{end}}</td></tr>
+        <tr><td class="muted">Created</td><td>{{date .R.CreatedAt}}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Their accounts</h2>
+    {{if .Accounts}}
+    <table class="table">
+      <thead><tr><th>Account</th><th>Plan</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody>
+      {{range .Accounts}}
+        <tr>
+          <td><a class="strong" href="/accounts/{{.ID}}">{{.Username}}</a><div class="muted small">{{.Email}}</div></td>
+          <td>{{.Plan}}</td>
+          <td><span class="badge {{statusBadge .Status}}">{{.Status}}</span></td>
+          <td class="muted nowrap">{{date .CreatedAt}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}<p class="muted">No accounts yet.</p>{{end}}
+  </section>
+
+  <section class="card">
+    <h2>Recent activity</h2>
+    {{if .Events}}
+    <table class="table compact">
+      <thead><tr><th>What</th><th>Who</th><th>When</th></tr></thead>
+      <tbody>
+      {{range .Events}}<tr><td><code>{{.Action}}</code></td><td>{{.Actor}}</td><td class="muted">{{short .At}}</td></tr>{{end}}
+      </tbody>
+    </table>
+    <p class="small"><a href="/audit?actor={{.R.Username}}">What they did</a> · <a href="/audit?target={{.R.ID}}">Full history</a></p>
+    {{else}}<p class="muted">Nothing yet.</p>{{end}}
+  </section>
+  </div>
+
+  <div class="stack">
+  <section class="card">
+    <h2>Package</h2>
+    <form method="post" action="/resellers/{{.R.ID}}/package" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Move to
+        <select name="package" required>
+          {{range .Packages}}<option value="{{.ID}}" {{if eq .ID $.Data.R.PackageID}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select>
+      </label>
+      <button class="btn" type="submit">Change package</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Access</h2>
+    {{if eq .R.Status "active"}}
+    <form method="post" action="/resellers/{{.R.ID}}/status" class="stack"
+          hx-confirm="Turn {{.R.Username}} off? They're signed out and can't sign in. Their customers' accounts keep running.">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <input type="hidden" name="status" value="disabled">
+      <button class="btn" type="submit">Turn off</button>
+      <p class="muted small">Signs them out and stops their API tokens. Their customers aren't affected.</p>
+    </form>
+    {{else}}
+    <form method="post" action="/resellers/{{.R.ID}}/status" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <input type="hidden" name="status" value="active">
+      <button class="btn btn-primary" type="submit">Turn on</button>
+    </form>
+    {{end}}
+    <form method="post" action="/resellers/{{.R.ID}}/password" class="stack"
+          hx-confirm="Set a new password for {{.R.Username}}? They're signed out everywhere.">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <button class="btn" type="submit">New password</button>
+      <p class="muted small">Generated and shown once. Also turns password sign-in back on.</p>
+    </form>
+  </section>
+  </div>
+</div>
+{{end}}
+{{end}}

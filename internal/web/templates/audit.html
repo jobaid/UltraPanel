@@ -1,0 +1,38 @@
+{{define "content"}}
+{{with .Data}}
+<section class="card">
+  <form method="get" action="/audit" class="filters">
+    <label>Who <input name="actor" maxlength="64" placeholder="username" value="{{index .Filter "actor"}}"></label>
+    <label>Action starts with <input name="action" maxlength="64" placeholder="account." value="{{index .Filter "action"}}"></label>
+    <label>Target id <input name="target" maxlength="36" placeholder="uuid" value="{{index .Filter "target"}}"></label>
+    <button class="btn" type="submit">Filter</button>
+    {{if or (index .Filter "actor") (index .Filter "action") (index .Filter "target")}}<a href="/audit">Clear</a>{{end}}
+  </form>
+</section>
+
+<section class="card">
+  {{if .Events}}
+  <table class="table compact">
+    <thead><tr><th>When</th><th>Who</th><th>What</th><th>Target</th><th>Details</th></tr></thead>
+    <tbody>
+    {{range .Events}}
+      <tr>
+        <td class="muted nowrap">{{date .At}}</td>
+        <td>{{.Actor}}{{with .Impersonator}} <span class="muted small">as {{.}}</span>{{end}}
+          <div class="muted small">{{.Via}}{{with .IP}} · {{.}}{{end}}</div></td>
+        <td><code>{{.Action}}</code></td>
+        <td class="small">{{if .TargetID}}{{.TargetKind}}
+          {{if eq .TargetKind "account"}}<a href="/audit?target={{.TargetID}}" title="{{.TargetID}}">{{trunc .TargetID 8}}</a>
+          {{else}}<span title="{{.TargetID}}">{{trunc .TargetID 8}}</span>{{end}}{{end}}</td>
+        <td class="small mono wrap">{{if ne .Details "{}"}}{{trunc .Details 120}}{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{if .Next}}<p><a href="/audit?{{.Next}}">Older entries</a></p>{{end}}
+  {{else}}
+  <p class="muted">No matching entries.</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}

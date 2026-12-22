@@ -1,0 +1,46 @@
+{{define "content"}}
+{{with .Data}}
+<section class="stats" aria-label="Your package">
+  <div class="stat"><div class="stat-label">Accounts</div><div class="stat-value">{{.R.Accounts}}</div>
+    <div class="stat-sub">{{if .R.MaxAccounts}}of {{.R.MaxAccounts}} in your package{{else}}no limit{{end}}</div></div>
+  <div class="stat"><div class="stat-label">Disk handed out</div><div class="stat-value">{{if .R.DiskMB}}{{gb .R.DiskMB}}{{else}}0 GB{{end}}</div>
+    <div class="stat-sub">{{if .R.MaxDiskMB}}of {{gb .R.MaxDiskMB}}{{else}}no limit{{end}}</div></div>
+  <div class="stat"><div class="stat-label">Suspended</div><div class="stat-value">{{.Suspended}}</div>
+    <div class="stat-sub">account{{if ne .Suspended 1}}s{{end}}</div></div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Plans you can sell</h2>
+    {{if .Plans}}
+    <table class="table">
+      <thead><tr><th>Plan</th><th>Disk</th><th>CPU</th><th>Memory</th><th>Sites</th><th>Databases</th></tr></thead>
+      <tbody>
+      {{range .Plans}}
+        <tr>
+          <td class="strong">{{.Name}}{{with .Description}}<div class="muted small">{{.}}</div>{{end}}</td>
+          <td>{{gb .DiskMB}}</td>
+          <td>{{cores .CPUMillicores}}</td>
+          <td>{{gb (int64 .MemoryMB)}}</td>
+          <td>{{limit (int64 .MaxDomains) ""}}</td>
+          <td>{{limit (int64 .MaxDatabases) ""}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}<p class="muted">Your package has no plans yet. Ask your provider.</p>{{end}}
+  </section>
+
+  <section class="card">
+    <h2>Your package: {{.R.Package}}</h2>
+    {{if eq .R.AccountsLeft 0}}
+    <p>All your accounts are in use. Terminate one, or ask your provider for a bigger package.</p>
+    {{else}}
+    <p>You can add {{if lt .R.AccountsLeft 0}}accounts without a fixed limit{{else}}{{.R.AccountsLeft}} more account{{if ne .R.AccountsLeft 1}}s{{end}}{{end}}{{if ge .DiskLeftMB 0}}, with {{if .DiskLeftMB}}{{gb .DiskLeftMB}}{{else}}no{{end}} disk left to hand out{{end}}.</p>
+    <p><a class="btn btn-primary" href="/r/accounts">Accounts</a></p>
+    {{end}}
+    <p class="muted small">Your customers sign in to the same panel with their own username, and see only their account.</p>
+  </section>
+</div>
+{{end}}
+{{end}}

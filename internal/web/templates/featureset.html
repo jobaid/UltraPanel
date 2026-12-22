@@ -1,0 +1,21 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>Edit {{.Set.Name}}</h2>
+    <form method="post" action="/feature-sets/{{.Set.ID}}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Name <input name="name" required maxlength="64" value="{{index .Form "name"}}"></label>
+      {{template "featurefields" (dict "Features" .Features "Ticked" .Ticked)}}
+      <button class="btn btn-primary" type="submit">Save feature set</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Who it affects</h2>
+    <p>{{.Set.Plans}} plan{{if ne .Set.Plans 1}}s use{{else}} uses{{end}} this feature set. Their customers see the change on their next page.</p>
+    <p class="muted small">Turning a feature off hides its pages; it doesn't delete what customers already made.</p>
+    <p><a href="/plans">Back to plans</a></p>
+  </section>
+</div>
+{{end}}
+{{end}}

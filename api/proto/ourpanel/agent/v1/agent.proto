@@ -1,0 +1,376 @@
+// OurPanel control plane <-> node agent contract.
+//
+// Transport: gRPC over TLS 1.3 with mutual authentication.
+//   * The master (panel-api) is the gRPC CLIENT; every node runs panel-agent as the SERVER on :7443.
+//   * Server cert SAN URI: spiffe://ourpanel/node/<node-uuid>
+//   * Client cert SAN URI: spiffe://ourpanel/control-plane
+//   * Both chain to the OurPanel internal CA that the master runs. Certificates last 30 days and rotate at 2/3 of their life.
+//   * The agent requires the control-plane client certificate on EVERY RPC.
+//
+// Enrollment is not part of this service: the agent redeems its join token at the
+// master's HTTPS endpoint POST /api/v1/enroll (see internal/enroll). The join token
+// carries the CA fingerprint, so the agent can verify the CA it receives.
+//
+// Semantics: level-triggered desired state with generation fencing.
+//   * Apply carries (kind, id, generation, spec). The agent applies it only if
+//     generation > last_applied_generation(kind, id); otherwise it returns STALE and changes nothing.
+//   * Applies are idempotent: re-sending the same generation is always safe.
+//   * Deletion is an Apply with `deleted = true` (tombstone) at a new generation.
+syntax = "proto3";
+
+package ourpanel.agent.v1;
+
+option go_package = "github.com/ourpanel/ourpanel/gen/ourpanel/agent/v1;agentv1";
+
+import "google/protobuf/timestamp.proto";
+
+service NodeAgent {
+  // GetNodeInfo returns facts and capacity. Used for health checks and scheduling.
+  rpc GetNodeInfo(GetNodeInfoRequest) returns (NodeInfo);
+
+  // Apply reconciles one resource to the given generation.
+  rpc Apply(ApplyRequest) returns (ApplyResponse);
+
+  // ListApplied returns the agent's last applied generations, used for full resync after a master restore.
+  rpc ListApplied(ListAppliedRequest) returns (ListAppliedResponse);
+
+  // ListCertificates reports TLS certificate state per domain. Certificates are issued
+  // and renewed asynchronously by the agent (ACME), so the master polls this with the heartbeat.
+  rpc ListCertificates(ListCertificatesRequest) returns (ListCertificatesResponse);
+
+  // StreamEvents is a long-lived stream of status changes, usage samples and job progress from the node.
+  rpc StreamEvents(StreamEventsRequest) returns (stream Event);
+
+  // RunJob starts an imperative, non-reconciled task (backup now, restore, file-manager op).
+  rpc RunJob(RunJobRequest) returns (RunJobResponse);
+  rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
+  // GetJob reports a job's state (the master polls running backups with it).
+  rpc GetJob(GetJobRequest) returns (JobProgress);
+
+  // What each tenant on this node uses now (Phase 6): disk and inodes from its XFS project,
+  // CPU and memory from its systemd slice, database bytes from Percona.
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse);
+
+  // RotateCertificate asks the agent for a new CSR, signed by the master and pushed back.
+  rpc RotateCertificate(RotateCertificateRequest) returns (RotateCertificateResponse);
+
+  // Webmail (mail role): a one-time sign-in for one mailbox, valid for a minute. The
+  // token opens Roundcube at https://<node host>/?_task=login&ourpanel_sso=<token>.
+  rpc CreateWebmailLogin(CreateWebmailLoginRequest) returns (CreateWebmailLoginResponse);
+
+  // Pull (account moves, ADR-028) is the one RPC another node may call: the node named in
+  // an open move ticket. The first message names the move and the command; after that the
+  // caller sends the command's stdin and gets its stdout.
+  rpc Pull(stream PullData) returns (stream PullData);
+}
+
+message PullData {
+  string move_id = 1;            // first message only
+  repeated string argv = 2;      // first message only
+  bytes data = 3;
+  bool eof = 4;                  // the caller has no more stdin
+}
+
+// ─────────────────────────────────────────── node info
+message GetNodeInfoRequest {}
+message NodeInfo {
+  string node_id = 1;
+  string hostname = 2;
+  string agent_version = 3;
+  string os_release = 4;       // e.g. "AlmaLinux 10.1"
+  string kernel = 5;
+  repeated string roles = 6;
+  uint32 cpu_cores = 7;
+  uint64 memory_bytes = 8;
+  uint64 tenant_fs_bytes_total = 9;
+  uint64 tenant_fs_bytes_free = 10;
+  map<string, string> component_versions = 11; // percona, openlitespeed, podman, xtrabackup, ...
+  google.protobuf.Timestamp now = 12;
+}
+
+// ─────────────────────────────────────────── reconcile
+enum ResourceKind {
+  RESOURCE_KIND_UNSPECIFIED = 0;
+  RESOURCE_KIND_TENANT = 1;
+  RESOURCE_KIND_DOMAIN = 2;
+  RESOURCE_KIND_DATABASE = 3;
+  RESOURCE_KIND_DATABASE_USER = 4;
+  RESOURCE_KIND_MAIL_DOMAIN = 5;
+  RESOURCE_KIND_MAILBOX = 6;
+  RESOURCE_KIND_MAIL_ALIAS = 7;
+  RESOURCE_KIND_DNS_ZONE = 8;
+  RESOURCE_KIND_CRON_JOB = 9;
+  RESOURCE_KIND_BACKUP_POLICY = 10;
+}
+
+message ApplyRequest {
+  ResourceKind kind = 1;
+  string resource_id = 2;      // UUID from the control plane
+  int64  generation = 3;       // strictly increasing per (kind, resource_id)
+  bool   deleted = 4;          // tombstone
+  string idempotency_key = 5;  // outbox row id, for log correlation
+  oneof spec {
+    TenantSpec tenant = 10;
+    DomainSpec domain = 11;
+    DatabaseSpec database = 12;
+    DatabaseUserSpec database_user = 13;
+    MailDomainSpec mail_domain = 14;
+    MailboxSpec mailbox = 15;
+    MailAliasSpec mail_alias = 16;
+    DNSZoneSpec dns_zone = 17;
+    CronJobSpec cron_job = 18;
+    BackupPolicySpec backup_policy = 19;
+  }
+}
+
+enum ApplyOutcome {
+  APPLY_OUTCOME_UNSPECIFIED = 0;
+  APPLY_OUTCOME_APPLIED = 1;   // converged at this generation
+  APPLY_OUTCOME_STALE = 2;     // generation <= last applied; nothing done
+  APPLY_OUTCOME_PENDING = 3;   // accepted; convergence continues asynchronously (see StreamEvents)
+  APPLY_OUTCOME_REJECTED = 4;  // spec invalid on this node (validation error); do not retry unchanged
+}
+
+message ApplyResponse {
+  ApplyOutcome outcome = 1;
+  int64 observed_generation = 2;
+  repeated Condition conditions = 3;
+}
+
+message Condition {
+  string type = 1;             // Ready | QuotaApplied | CertificateIssued | ...
+  bool   status = 2;
+  string reason = 3;           // CamelCase machine reason
+  string message = 4;          // human text, never contains secrets
+  google.protobuf.Timestamp at = 5;
+}
+
+message ListAppliedRequest { ResourceKind kind = 1; }
+message ListAppliedResponse {
+  message Entry { string resource_id = 1; int64 generation = 2; bool deleted = 3; }
+  repeated Entry entries = 1;
+}
+
+message ListCertificatesRequest {}
+message ListCertificatesResponse { repeated CertificateStatus certificates = 1; }
+message CertificateStatus {
+  string domain_resource_id = 1;
+  string name = 2;
+  repeated string sans = 3;
+  string state = 4;                        // pending | issued | failed
+  string issuer = 5;                       // letsencrypt | custom
+  google.protobuf.Timestamp not_before = 6;
+  google.protobuf.Timestamp not_after = 7;
+  string last_error = 8;                   // never contains secrets
+  google.protobuf.Timestamp next_attempt = 9;
+}
+
+// ─────────────────────────────────────────── specs
+message ResourceLimits {
+  uint32 cpu_millicores = 1;   // 0 = unlimited
+  uint64 memory_bytes = 2;
+  uint32 tasks_max = 3;
+  uint64 disk_bytes = 4;       // XFS project quota, hard block limit
+  uint64 inodes = 5;           // XFS project quota, hard inode limit
+  uint32 port_speed_mbps = 6;
+  uint32 max_db_connections = 7;
+}
+
+message TenantSpec {
+  uint32 unix_uid = 1;         // also the XFS project id
+  string username = 2;         // "t<uid>"
+  bool   suspended = 3;
+  ResourceLimits limits = 4;
+  repeated string php_versions = 5;     // lsphp containers to keep available
+  repeated string ssh_public_keys = 6;  // SFTP (internal-sftp, chroot)
+  // Websites' PHP mail goes to this mail node's submission port with this login. Empty:
+  // the account has no mail, and the relay file is removed.
+  string mail_relay_host = 7;
+  string mail_relay_user = 8;
+  optional string mail_relay_password = 9;  // one-shot: only when it changes; never stored by the agent
+}
+
+message DomainSpec {
+  string tenant_resource_id = 1;
+  uint32 unix_uid = 2;
+  string name = 3;                      // lowercase FQDN, validated on both sides
+  repeated string aliases = 4;
+  string docroot = 5;                   // relative to tenant root; agent enforces RESOLVE_BENEATH
+  string php_version = 6;               // empty = static
+  bool   varnish = 7;
+  bool   hsts = 8;
+  string redirect_to = 9;               // absolute https URL or empty
+  TLSMode tls = 10;
+  bool   suspended = 11;
+  string waf = 12;                      // "" or "off", "detect" (log only), "on" (block)
+  repeated uint32 waf_exceptions = 13;  // Core Rule Set rules this site leaves out
+}
+
+enum TLSMode {
+  TLS_MODE_UNSPECIFIED = 0;
+  TLS_MODE_ACME_HTTP01 = 1;
+  TLS_MODE_ACME_DNS01 = 2;
+  TLS_MODE_CUSTOM = 3;                  // cert pushed via RunJob(install_certificate)
+}
+
+message DatabaseSpec {
+  uint32 unix_uid = 1;
+  string name = 2;                      // ^t<uid>_[a-z0-9_]{1,48}$
+  string charset = 3;
+  string collation = 4;
+}
+
+message DatabaseUserSpec {
+  uint32 unix_uid = 1;
+  string username = 2;                  // ^t<uid>_[a-z0-9_]{1,22}$
+  string host_pattern = 3;
+  // Set only when the password changes. The master clears its encrypted copy after delivery.
+  optional string password = 4;
+  uint32 max_user_connections = 5;
+  message Grant { string database = 1; repeated string privileges = 2; }
+  repeated Grant grants = 6;            // full desired set; agent revokes anything else
+}
+
+message MailDomainSpec {
+  string domain = 1;
+  string dkim_selector = 2;
+  uint32 max_hourly_email = 3;
+  bool   suspended = 4;
+  // The account's website relay login (all its mail domains carry the same one); it may
+  // send as any address of the domain.
+  string relay_user = 5;
+  string relay_password_hash = 6;       // Dovecot "{ARGON2ID}..." string
+}
+
+message MailboxSpec {
+  string address = 1;                   // local@domain
+  string password_hash = 2;             // Dovecot "{ARGON2ID}..." string, never plaintext
+  uint64 quota_bytes = 3;
+  bool   suspended = 4;
+}
+
+message MailAliasSpec {
+  string source = 1;                    // local@domain or *@domain
+  repeated string destinations = 2;
+}
+
+message DNSZoneSpec {
+  string origin = 1;                    // "example.com."
+  int64  serial = 2;
+  message Record {
+    string name = 1;
+    string type = 2;
+    uint32 ttl = 3;
+    uint32 priority = 4;
+    string content = 5;
+  }
+  repeated Record records = 3;
+}
+
+message CronJobSpec {
+  uint32 unix_uid = 1;
+  string on_calendar = 2;               // systemd OnCalendar
+  repeated string argv = 3;             // executed inside tenant container, never via sh -c
+  bool   enabled = 4;
+}
+
+// Not reconciled on nodes: the master schedules backups and sends RunJob (ADR-023).
+message BackupPolicySpec {
+  enum Scope { SCOPE_UNSPECIFIED = 0; SCOPE_NODE = 1; SCOPE_TENANT = 2; }
+  Scope  scope = 1;
+  uint32 unix_uid = 2;                  // for SCOPE_TENANT
+  string on_calendar = 3;
+  uint32 retention_days = 4;
+  bool   include_files = 5;
+  bool   include_databases = 6;
+  bool   include_mail = 7;
+  repeated BackupDestination destinations = 8;
+}
+
+message BackupDestination {
+  string id = 1;
+  string provider = 2;                  // gdrive | onedrive | s3 | sftp
+  map<string, string> config = 3;       // non-secret rclone options
+  bytes  sealed_credentials = 4;        // sealed to the node's public key (HPKE); only this node can open
+}
+
+// ─────────────────────────────────────────── events
+message StreamEventsRequest {
+  int64 resume_after_seq = 1;           // agent keeps a small on-disk ring buffer
+}
+
+message Event {
+  int64 seq = 1;
+  google.protobuf.Timestamp at = 2;
+  oneof body {
+    ResourceStatus resource_status = 10;
+    UsageSample usage = 11;
+    JobProgress job = 12;
+    NodeAlert alert = 13;
+  }
+}
+
+message ResourceStatus {
+  ResourceKind kind = 1;
+  string resource_id = 2;
+  int64  observed_generation = 3;
+  repeated Condition conditions = 4;
+}
+
+message GetUsageRequest {}
+message GetUsageResponse { repeated UsageSample samples = 1; }
+
+message UsageSample {
+  uint32 unix_uid = 1;
+  uint64 disk_bytes = 2;
+  uint64 inodes = 3;
+  uint64 memory_bytes = 4;
+  uint64 cpu_usec_total = 5;            // since the slice started; resets when it restarts
+  uint64 net_tx_bytes = 6;              // not measured yet
+  uint64 net_rx_bytes = 7;              // not measured yet
+  map<string, uint64> database_bytes = 8;
+}
+
+message JobProgress {
+  string job_id = 1;
+  enum State { STATE_UNSPECIFIED = 0; QUEUED = 1; RUNNING = 2; SUCCEEDED = 3; FAILED = 4; CANCELLED = 5; }
+  State  state = 2;
+  uint32 percent = 3;
+  string message = 4;
+  map<string, string> result = 5;       // e.g. snapshot_id, bytes_added
+}
+
+message NodeAlert {
+  enum Severity { SEVERITY_UNSPECIFIED = 0; INFO = 1; WARNING = 2; CRITICAL = 3; }
+  Severity severity = 1;
+  string code = 2;                      // DiskPressure, CertExpiring, ServiceDown, ...
+  string message = 3;
+}
+
+// ─────────────────────────────────────────── jobs
+message RunJobRequest {
+  string job_id = 1;                    // master-assigned UUID; idempotent
+  string kind = 2;                      // backup | restore | move-open | move-copy | move-stop | move-thaw | move-close | import-inspect | import-run
+  uint32 unix_uid = 3;
+  map<string, string> params = 4;
+  // Credentials the job needs (JSON), e.g. a backup destination's. They travel only over
+  // mTLS; the agent keeps them in tmpfs while the job runs and never stores them.
+  bytes  secret = 5;
+}
+
+message GetJobRequest { string job_id = 1; }
+message RunJobResponse { bool accepted = 1; string message = 2; }
+
+message CancelJobRequest { string job_id = 1; }
+message CancelJobResponse { bool cancelled = 1; }
+
+message RotateCertificateRequest { bytes signed_certificate_der = 1; repeated bytes ca_chain_der = 2; bool request_csr = 3; }
+message RotateCertificateResponse { bytes csr_der = 1; bool installed = 2; }
+
+message CreateWebmailLoginRequest {
+  string address = 1;                   // a mailbox on this node
+}
+
+message CreateWebmailLoginResponse {
+  string token = 1;                     // 43 characters, base64url
+}

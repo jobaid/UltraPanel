@@ -1,0 +1,42 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug panel-api",
+      "type": "go",
+      "request": "launch",
+      "mode": "auto",
+      "program": "${workspaceFolder}/cmd/panel-api",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "OurPanel: prepare database",
+      "env": {
+        "OURPANEL_PG_DSN": "postgres://op@127.0.0.1:55432/ourpanel?sslmode=require",
+        "OURPANEL_AUTO_MIGRATE": "true",
+        "OURPANEL_API_LISTEN": "127.0.0.1:8080",
+        "OURPANEL_COOKIE_SECURE": "false",
+        "OURPANEL_CA_DIR": "${env:LOCALAPPDATA}\\OurPanel\\dev-ca",
+        "OURPANEL_KEK_FILE": "${env:LOCALAPPDATA}\\OurPanel\\dev-ca\\kek",
+        "OURPANEL_PUBLIC_URL": "http://127.0.0.1:8080",
+        "OURPANEL_UI_URL": "http://localhost:8080",
+        "OURPANEL_NAMESERVERS": "ns1.example.test,ns2.example.test"
+      }
+    },
+    {
+      "name": "Debug panel-agent (dry run)",
+      "type": "go",
+      "request": "launch",
+      "mode": "auto",
+      "program": "${workspaceFolder}/cmd/panel-agent",
+      "cwd": "${workspaceFolder}",
+      "args": ["serve"],
+      "env": {
+        "OURPANEL_AGENT_DIR": "${env:LOCALAPPDATA}\\OurPanel\\dev-node\\identity",
+        "OURPANEL_STATE_DIR": "${env:LOCALAPPDATA}\\OurPanel\\dev-node\\state",
+        "OURPANEL_AGENT_LISTEN": "127.0.0.1:7443",
+        "OURPANEL_AGENT_DRYRUN": "true",
+        "OURPANEL_MYSQL_SOCKET": "${env:LOCALAPPDATA}\\OurPanel\\dev-node\\no-percona-on-windows.sock",
+        "OURPANEL_TENANT_ROOT": "/srv/tenants"
+      }
+    }
+  ]
+}

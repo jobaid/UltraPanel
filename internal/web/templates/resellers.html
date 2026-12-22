@@ -1,0 +1,83 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <div class="stack">
+  <section class="card">
+    <h2>Resellers</h2>
+    {{if .Resellers}}
+    <table class="table">
+      <thead><tr><th>Reseller</th><th>Package</th><th>Accounts</th><th>Disk handed out</th><th>Status</th></tr></thead>
+      <tbody>
+      {{range .Resellers}}
+        <tr>
+          <td><a class="strong" href="/resellers/{{.ID}}">{{.Username}}</a><div class="muted small">{{.Email}}</div></td>
+          <td>{{.Package}}</td>
+          <td>{{.Accounts}}{{if .MaxAccounts}} of {{.MaxAccounts}}{{end}}</td>
+          <td>{{if .DiskMB}}{{gb .DiskMB}}{{else}}0 GB{{end}}{{if .MaxDiskMB}} of {{gb .MaxDiskMB}}{{end}}</td>
+          <td><span class="badge {{if eq .Status "active"}}badge-ready{{else}}badge-offline{{end}}">{{if eq .Status "active"}}on{{else}}off{{end}}</span></td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No resellers yet. A reseller sells your plans to their own customers and manages those accounts in their own panel.</p>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Packages</h2>
+    {{if .Packages}}
+    <table class="table">
+      <thead><tr><th>Package</th><th>Accounts</th><th>Disk</th><th>Plans</th><th>Resellers</th></tr></thead>
+      <tbody>
+      {{range .Packages}}
+        <tr>
+          <td><a class="strong" href="/reseller-packages/{{.ID}}">{{.Name}}</a>{{with .Description}}<div class="muted small">{{.}}</div>{{end}}</td>
+          <td>{{limit (int64 .MaxAccounts) ""}}</td>
+          <td>{{gb .MaxDiskMB}}</td>
+          <td class="small">{{join .Plans ", "}}</td>
+          <td>{{.Resellers}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No packages yet. Create one first: it sets how many accounts a reseller may have and which plans they may sell.</p>
+    {{end}}
+  </section>
+  </div>
+
+  <div class="stack">
+  <section class="card">
+    <h2>Add a reseller</h2>
+    {{if .Packages}}
+    <form method="post" action="/resellers" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Username <input name="username" required maxlength="31" pattern="[a-z][a-z0-9]{2,30}"
+        placeholder="hostco" value="{{index .ResellerForm "username"}}"></label>
+      <label>Email <input name="email" type="email" required maxlength="254" value="{{index .ResellerForm "email"}}"></label>
+      <label>Package
+        <select name="package" required>
+          {{range .Packages}}<option value="{{.ID}}" {{if eq .ID (index $.Data.ResellerForm "package")}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Add reseller</button>
+      <p class="muted small">A strong initial password is generated and shown once.</p>
+    </form>
+    {{else}}
+    <p class="muted">Create a package first.</p>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Create a package</h2>
+    <form method="post" action="/reseller-packages" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      {{template "packagefields" (dict "Form" .PackageForm "Plans" .Plans "Ticked" .PackagePlans)}}
+      <button class="btn btn-primary" type="submit">Create package</button>
+    </form>
+  </section>
+  </div>
+</div>
+{{end}}
+{{end}}

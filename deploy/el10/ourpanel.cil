@@ -1,0 +1,7 @@
+; SELinux: tenants' PHP containers may use MySQL's socket. MySQL still asks for a password.
+(typeattributeset cil_gen_require container_t)
+(typeattributeset cil_gen_require mysqld_t)
+(typeattributeset cil_gen_require mysqld_var_run_t)
+(allow container_t mysqld_var_run_t (dir (getattr search open read)))
+(allow container_t mysqld_var_run_t (sock_file (getattr write open)))
+(allow container_t mysqld_t (unix_stream_socket (connectto)))

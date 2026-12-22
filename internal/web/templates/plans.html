@@ -1,0 +1,70 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <div class="stack">
+  <section class="card">
+    <h2>Hosting plans</h2>
+    {{if .Plans}}
+    <table class="table">
+      <thead><tr><th>Plan</th><th>Disk</th><th>CPU</th><th>Memory</th><th>Domains</th><th>Databases</th><th>PHP</th><th>Accounts</th></tr></thead>
+      <tbody>
+      {{range .Plans}}
+        <tr>
+          <td><a class="strong" href="/plans/{{.ID}}">{{.Name}}</a><div class="muted small">{{if .Description}}{{.Description}} · {{end}}{{.FeatureSet}} features</div></td>
+          <td>{{gb .DiskMB}}</td>
+          <td>{{cores .CPUMillicores}}</td>
+          <td>{{gb (int64 .MemoryMB)}}</td>
+          <td>{{limit (int64 .MaxDomains) ""}}</td>
+          <td>{{limit (int64 .MaxDatabases) ""}}</td>
+          <td class="small">{{if .PHPVersions}}{{join .PHPVersions ", "}}{{else}}<span class="muted">none</span>{{end}}</td>
+          <td>{{.Accounts}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No plans yet.</p>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Feature sets</h2>
+    <p class="muted small">What a plan's customers can use in their panel. A plan points to one feature set.</p>
+    <table class="table">
+      <thead><tr><th>Feature set</th><th>Features</th><th>Plans</th></tr></thead>
+      <tbody>
+      {{range .FeatureSets}}
+        <tr>
+          <td><a class="strong" href="/feature-sets/{{.ID}}">{{.Name}}</a></td>
+          <td class="small">{{if .Features}}{{join .Features ", "}}{{else}}<span class="muted">none</span>{{end}}</td>
+          <td>{{.Plans}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </section>
+  </div>
+
+  <div class="stack">
+  <section class="card">
+    <h2>Create a plan</h2>
+    <form method="post" action="/plans" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      {{template "planfields" (dict "Form" .Form "FeatureSets" .FeatureSets "PHP" .PHP "PHPForm" .PHPForm)}}
+      <button class="btn btn-primary" type="submit">Create plan</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Create a feature set</h2>
+    <form method="post" action="/feature-sets" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Name <input name="name" required maxlength="64" placeholder="Sites only" value="{{index .FSForm "name"}}"></label>
+      {{template "featurefields" (dict "Features" .Features "Ticked" .FSFeatures)}}
+      <button class="btn" type="submit">Create feature set</button>
+    </form>
+  </section>
+  </div>
+</div>
+{{end}}
+{{end}}

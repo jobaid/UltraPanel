@@ -1,0 +1,68 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <div class="stack">
+  <section class="card">
+    <h2>Billing integrations</h2>
+    <p class="muted small">A billing system creates, suspends and terminates accounts through the signed
+      provisioning API at <code>{{.APIBase}}</code>. It can only manage accounts it created.</p>
+    {{if .Integrations}}
+    <table class="table">
+      <thead><tr><th>Integration</th><th></th></tr></thead>
+      <tbody>
+      {{range .Integrations}}
+        <tr>
+          <td class="wrap">
+            <div><span class="strong">{{.Name}}</span> <span class="muted small">{{.Kind}}</span>
+              {{if .Enabled}}<span class="badge badge-ready">on</span>{{else}}<span class="badge badge-offline">off</span>{{end}}</div>
+            <div class="muted small">Id <code>{{.ID}}</code></div>
+            <div class="muted small">{{.Services}} account{{if ne .Services 1}}s{{end}} · last request {{ago .LastUsedAt}} · key from {{date .KeyRotatedAt}}</div>
+            <form method="post" action="/billing/{{.ID}}" class="stack-tight">
+              <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+              <label class="small">Allowed addresses <span class="muted">(empty: any)</span>
+                <input name="allowed_ips" value="{{range $i, $p := .AllowedIPs}}{{if $i}}, {{end}}{{$p}}{{end}}" placeholder="203.0.113.10, 2001:db8::/64" autocomplete="off">
+              </label>
+              <label class="check small"><input type="checkbox" name="enabled" {{if .Enabled}}checked{{end}}> Accept requests</label>
+              <button class="btn btn-small" type="submit">Save</button>
+            </form>
+          </td>
+          <td class="right">
+            <form method="post" action="/billing/{{.ID}}/rotate" hx-confirm="Make a new key for {{.Name}}? The current key stops working at once.">
+              <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+              <button class="btn btn-small" type="submit" {{if not $.Data.Recent}}disabled{{end}}>New key</button>
+            </form>
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No billing integrations yet.</p>
+    {{end}}
+  </section>
+  </div>
+
+  <div class="stack">
+  <section class="card">
+    <h2>Connect a billing system</h2>
+    <form method="post" action="/billing" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Name <input name="name" required maxlength="64" value="{{index .Form "name"}}" placeholder="FOSSBilling" autocomplete="off"></label>
+      <label>Billing system
+        <select name="kind">
+          {{range .Kinds}}<option value="{{.}}" {{if eq . (index $.Data.Form "kind")}}selected{{end}}>{{if eq . "fossbilling"}}FOSSBilling{{else}}Other (custom){{end}}</option>{{end}}
+        </select>
+      </label>
+      <label>Allowed addresses <span class="muted small">(optional)</span>
+        <textarea name="allowed_ips" rows="2" placeholder="The billing server's IP address">{{index .Form "allowed_ips"}}</textarea>
+      </label>
+      <button class="btn btn-primary" type="submit" {{if not .Recent}}disabled{{end}}>Create integration</button>
+      {{if not .Recent}}<p class="muted small">Sign out and in again to create a key (your sign-in is older than 15 minutes).</p>{{end}}
+      <p class="muted small">Then copy <code>integrations/fossbilling/OurPanel.php</code> into FOSSBilling's
+        <code>library/Server/Manager</code> folder and add a server with the settings shown.</p>
+    </form>
+  </section>
+  </div>
+</div>
+{{end}}
+{{end}}

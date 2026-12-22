@@ -1,0 +1,152 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>Recent backups and restores</h2>
+    {{if .Runs}}
+    <table class="table">
+      <thead><tr>{{if not $.Viewer.Account}}<th>Account</th>{{end}}<th>Job</th>{{if not $.Viewer.Account}}<th>Node</th>{{end}}<th>Destination</th><th>Status</th><th>Started</th><th>Added</th><th></th></tr></thead>
+      <tbody>
+      {{range .Runs}}
+        <tr>
+          {{if not $.Viewer.Account}}<td>{{.Account}}</td>{{end}}
+          <td>{{if eq .Kind "restore"}}Restore{{if .RestoreFiles}} · files{{end}}{{with .Databases}} · {{join . ", "}}{{end}}{{else}}Backup{{end}}</td>
+          {{if not $.Viewer.Account}}<td class="muted">{{.Node}}</td>{{end}}
+          <td class="muted">{{if or .Own (not $.Viewer.Account)}}{{.Destination}}{{else}}your hosting provider{{end}}</td>
+          <td>
+            <span class="badge {{if eq .Status "succeeded"}}badge-ready{{else if eq .Status "failed"}}badge-offline{{else}}badge-enrolling{{end}}">{{.Status}}</span>
+            {{if or .Own (not $.Viewer.Account)}}{{with .Error}}<div class="muted small cert-error">{{trunc . 120}}</div>{{end}}{{end}}
+            {{with .SnapshotID}}<div class="muted small mono">{{trunc . 12}}</div>{{end}}
+          </td>
+          <td class="muted">{{ago .StartedAt}}</td>
+          <td class="muted">{{with .BytesAdded}}{{bytes .}}{{end}}</td>
+          <td>{{if and (eq .Kind "backup") (eq .Status "succeeded") .SnapshotID}}<a class="btn btn-small" href="{{$.Viewer.Base}}/backups/runs/{{.ID}}/restore">Restore…</a>{{end}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No backups have run yet.</p>
+    {{end}}
+
+    {{if and $.Viewer.Account (not $.Viewer.Account.MaxBackupDestinations) (not .Destinations)}}
+    <p class="muted">Your hosting provider backs up your account; restore from the list above. Your plan doesn't include backups to your own Google Drive or OneDrive.</p>
+    {{else}}
+    <h2>{{if $.Viewer.Account}}Your own destinations{{else}}Destinations{{end}}</h2>
+    {{if .Destinations}}
+    <table class="table">
+      <thead><tr><th>Name</th><th>Type</th><th>Where</th><th></th></tr></thead>
+      <tbody>
+      {{range .Destinations}}
+        <tr>
+          <td class="strong">{{.Name}}
+            {{if eq .Status "reauth_required"}}<div><span class="badge badge-offline">sign in again</span></div>{{end}}</td>
+          <td>{{if eq .Provider "s3"}}S3-compatible{{else if eq .Provider "sftp"}}SFTP{{else if eq .Provider "gdrive"}}Google Drive{{else}}OneDrive{{end}}</td>
+          <td class="mono small">{{if eq .Provider "s3"}}{{index .Config "endpoint"}} · {{index .Config "bucket"}}{{else if eq .Provider "sftp"}}{{index .Config "user"}}@{{index .Config "host"}}{{end}}{{with index .Config "path"}}/{{.}}{{end}}</td>
+          <td class="actions-row">
+            {{if or (eq .Provider "gdrive") (eq .Provider "onedrive")}}
+            <form method="post" action="{{$.Viewer.Base}}/backups/oauth/start" hx-boost="false">
+              <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+              <input type="hidden" name="provider" value="{{.Provider}}">
+              <input type="hidden" name="destination" value="{{.ID}}">
+              <button class="btn btn-small{{if eq .Status "reauth_required"}} btn-primary{{end}}" type="submit">Reconnect</button>
+            </form>
+            {{end}}
+            {{if and .InUse (not $.Viewer.Account)}}<span class="muted small">used by the policy</span>{{else}}
+            <form method="post" action="{{$.Viewer.Base}}/backups/destinations/{{.ID}}/delete" hx-confirm="Remove {{.Name}}?{{if .InUse}} Your schedule stops too.{{end}} Backups already there are left alone.">
+              <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+              <button class="btn btn-small btn-danger" type="submit">Remove</button>
+            </form>
+            {{end}}
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No destinations yet. {{if $.Viewer.Account}}Connect your Google Drive or OneDrive to keep your own copy (up to {{$.Viewer.Account.MaxBackupDestinations}} on your plan).{{else}}Add one to start backing up.{{end}}</p>
+    {{end}}
+    {{end}}
+  </section>
+
+  <div class="stack">
+  {{if or (not $.Viewer.Account) $.Viewer.Account.MaxBackupDestinations .Destinations}}
+  <section class="card">
+    <h2>Schedule</h2>
+    {{if .Destinations}}
+    <form method="post" action="{{$.Viewer.Base}}/backups/policy" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Every day at (UTC) <input name="time" value="{{.Policy.Time}}" pattern="[0-2][0-9]:[0-5][0-9]" required></label>
+      <label>Keep backups for (days) <input name="retention_days" type="number" min="1" max="{{with $.Viewer.Account}}{{.BackupRetentionDays}}{{else}}3650{{end}}" value="{{.Policy.RetentionDays}}" required></label>
+      <label>Destination
+        <select name="destination" required>
+          {{range .Destinations}}<option value="{{.ID}}" {{if eq .ID $.Data.Policy.DestinationID}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="enabled" {{if .Policy.Enabled}}checked{{end}}> Run on schedule</label>
+      <button class="btn btn-primary" type="submit">Save schedule</button>
+      <p class="muted small">{{if $.Viewer.Account}}Your home folder and a dump of each database, in one encrypted snapshot at your destination (kept up to {{$.Viewer.Account.BackupRetentionDays}} days on your plan). Your hosting provider's backups are separate.{{else}}Every account is backed up: its home folder and a dump of each database, in one encrypted snapshot.{{end}}</p>
+    </form>
+    {{if .HasPolicy}}
+    <form method="post" action="{{$.Viewer.Base}}/backups/run" hx-confirm="{{if $.Viewer.Account}}Back up now?{{else}}Back up every account now?{{end}}">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <button class="btn" type="submit">Back up now</button>
+    </form>
+    {{end}}
+    {{else}}
+    <p class="muted">{{if $.Viewer.Account}}Connect a destination first.{{else}}Add a destination first.{{end}}</p>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{range .OAuth}}
+  <section class="card">
+    <h2>Connect {{.Name}}</h2>
+    <form method="post" action="{{$.Viewer.Base}}/backups/oauth/start" class="stack" hx-boost="false">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <input type="hidden" name="provider" value="{{.ID}}">
+      <label>Name <input name="name" value="{{if eq (index $.Data.Form "provider") .ID}}{{index $.Data.Form "name"}}{{end}}" required></label>
+      <label>Folder <input name="path" value="{{with index $.Data.Form (printf "%s_path" .ID)}}{{.}}{{else}}ourpanel-backups{{end}}" required></label>
+      <button class="btn btn-primary" type="submit">Sign in to {{.Name}}</button>
+      <p class="muted small">{{if eq .ID "gdrive"}}The panel only sees the files it creates in your Drive.{{else}}The panel reaches your OneDrive files to keep its backups there.{{end}} The sign-in is kept encrypted; if it stops working, the destination asks you to reconnect.</p>
+    </form>
+  </section>
+  {{end}}
+
+  {{if not $.Viewer.Account}}
+  <section class="card">
+    <h2>Add an S3-compatible destination</h2>
+    <form method="post" action="/backups/destinations" class="stack" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <input type="hidden" name="provider" value="s3">
+      <label>Name <input name="name" value="{{if eq (index .Form "provider") "s3"}}{{index .Form "name"}}{{end}}" required></label>
+      <label>Endpoint <input name="s3_endpoint" value="{{index .Form "s3_endpoint"}}" placeholder="https://s3.example.com" required></label>
+      <label>Region <input name="s3_region" value="{{index .Form "s3_region"}}" placeholder="optional"></label>
+      <label>Bucket <input name="s3_bucket" value="{{index .Form "s3_bucket"}}" required></label>
+      <label>Folder <input name="s3_path" value="{{index .Form "s3_path"}}" placeholder="optional, e.g. panel"></label>
+      <label>Access key ID <input name="s3_access_key_id" required></label>
+      <label>Secret access key <input name="s3_secret_access_key" type="password" required></label>
+      <button class="btn btn-primary" type="submit">Add destination</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Add an SFTP destination</h2>
+    <form method="post" action="/backups/destinations" class="stack" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <input type="hidden" name="provider" value="sftp">
+      <label>Name <input name="name" value="{{if eq (index .Form "provider") "sftp"}}{{index .Form "name"}}{{end}}" required></label>
+      <label>Host <input name="sftp_host" value="{{index .Form "sftp_host"}}" required></label>
+      <label>Port <input name="sftp_port" value="{{index .Form "sftp_port"}}" placeholder="22" inputmode="numeric"></label>
+      <label>User <input name="sftp_user" value="{{index .Form "sftp_user"}}" required></label>
+      <label>Folder <input name="sftp_path" value="{{index .Form "sftp_path"}}" placeholder="backups/panel" required></label>
+      <label>SSH private key <textarea name="sftp_key_pem" rows="5" class="mono" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" required></textarea></label>
+      <button class="btn btn-primary" type="submit">Add destination</button>
+      <p class="muted small">Credentials are encrypted and sent to a node only while it runs a backup. Each node gets its own repository under the folder.</p>
+    </form>
+  </section>
+  {{end}}
+  </div>
+</div>
+{{end}}
+{{end}}

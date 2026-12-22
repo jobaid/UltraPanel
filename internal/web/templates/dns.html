@@ -1,0 +1,50 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>DNS zones</h2>
+    {{if .Zones}}
+    <table class="table">
+      <thead><tr><th>Zone</th>{{if not $.Viewer.Account}}<th>Account</th>{{end}}<th>Records</th><th>Setup</th></tr></thead>
+      <tbody>
+      {{range .Zones}}
+        <tr>
+          <td><a class="strong" href="{{$.Viewer.Base}}/dns/{{.ID}}">{{.Name}}</a></td>
+          {{if not $.Viewer.Account}}<td>{{.Username}}</td>{{end}}
+          <td>{{.Records}}</td>
+          <td>
+            <span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span>
+            {{with .Problem}}<div class="muted small cert-error">{{trunc . 90}}</div>{{end}}
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No DNS zones yet.</p>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Host a domain's DNS</h2>
+    {{if .Free}}
+    <form method="post" action="{{$.Viewer.Base}}/dns" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Site
+        <select name="domain" required>
+          {{range .Free}}<option value="{{.ID}}">{{.Name}}{{if not $.Viewer.Account}} ({{.Username}}){{end}}</option>{{end}}
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Add zone</button>
+      <p class="muted small">The zone starts with the name server records and, when the server's address is known, A records for the domain and www.</p>
+    </form>
+    {{else}}
+    <p class="muted">Every site already has a zone. Add a <a href="{{$.Viewer.Base}}/sites">site</a> first.</p>
+    {{end}}
+    {{with .Nameservers}}
+    <p class="muted small">Name servers: <span class="mono">{{join . ", "}}</span></p>
+    {{end}}
+  </section>
+</div>
+{{end}}
+{{end}}

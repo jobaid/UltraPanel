@@ -1,0 +1,53 @@
+{{define "content"}}
+{{with .Data.A}}
+{{if not .Writable}}
+<div class="alert alert-warn" role="status">
+  Your account is <span class="strong">{{.Status}}</span>{{with .SuspendedReason}}: {{.}}{{end}}. You can look around,
+  but changes are paused. Contact your hosting provider.
+</div>
+{{end}}
+<section class="stats" aria-label="Usage">
+  {{if .Has "domains"}}
+  <div class="stat"><div class="stat-label">Sites</div><div class="stat-value">{{.Sites}}</div>
+    <div class="stat-sub">{{if .MaxDomains}}of {{.MaxDomains}} allowed{{else}}no limit{{end}}</div></div>
+  {{end}}
+  {{if .Has "databases"}}
+  <div class="stat"><div class="stat-label">Databases</div><div class="stat-value">{{.Databases}}</div>
+    <div class="stat-sub">{{if .MaxDatabases}}of {{.MaxDatabases}} allowed{{else}}no limit{{end}}</div></div>
+  <div class="stat"><div class="stat-label">Database users</div><div class="stat-value">{{.DatabaseUsers}}</div>
+    <div class="stat-sub">{{if .MaxDBConnections}}up to {{.MaxDBConnections}} connections each{{else}}no connection limit{{end}}</div></div>
+  {{end}}
+  <div class="stat"><div class="stat-label">Disk</div><div class="stat-value">{{gb .DiskMB}}</div>
+    <div class="stat-sub">{{limit .Inodes "files"}}</div></div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Your hosting</h2>
+    <table class="table compact">
+      <tbody>
+        <tr><td class="muted">Plan</td><td class="strong">{{.Plan}}</td></tr>
+        <tr><td class="muted">Server</td><td>{{.Node}}</td></tr>
+        <tr><td class="muted">Linux user</td><td class="mono">t{{.UID}}</td></tr>
+        <tr><td class="muted">Setup</td>
+          <td><span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span></td></tr>
+        <tr><td class="muted">CPU cores</td><td>{{cores .CPUMillicores}}</td></tr>
+        <tr><td class="muted">Memory</td><td>{{gb (int64 .MemoryMB)}}</td></tr>
+        {{if .Has "php"}}<tr><td class="muted">PHP versions</td><td>{{join .PHPVersions ", "}}</td></tr>{{end}}
+      </tbody>
+    </table>
+  </section>
+
+  {{template "usage" (dict "U" $.Data.Usage "A" .)}}
+
+  <section class="card">
+    <h2>Get started</h2>
+    <ol class="steps">
+      {{if .Has "domains"}}<li class="{{if .Sites}}done{{end}}"><a href="/my/sites">Add your site</a>, then point its DNS to the server. HTTPS follows automatically.</li>{{end}}
+      {{if .Has "databases"}}<li class="{{if .Databases}}done{{end}}"><a href="/my/databases">Create a database</a> and a user for your app.</li>{{end}}
+      {{if .Has "passkeys"}}<li><a href="/my/security">Add a passkey</a> to sign in without a password.</li>{{end}}
+    </ol>
+  </section>
+</div>
+{{end}}
+{{end}}

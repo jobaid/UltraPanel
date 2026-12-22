@@ -1,0 +1,25 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <section class="card">
+    <h2>Edit {{.Plan.Name}}</h2>
+    <form method="post" action="/plans/{{.Plan.ID}}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      {{template "planfields" (dict "Form" .Form "FeatureSets" .FeatureSets "PHP" .PHP "PHPForm" .PHPForm)}}
+      <button class="btn btn-primary" type="submit">Save plan</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>What saving does</h2>
+    <p>{{.Plan.Accounts}} account{{if ne .Plan.Accounts 1}}s are{{else}} is{{end}} on this plan.</p>
+    <ul class="muted small stack-tight">
+      <li>New disk, CPU, memory and connection limits are sent to each account's node.</li>
+      <li>Site and database counts limit new additions only; nothing existing is removed.</li>
+      <li>A PHP version that sites still use can't be removed.</li>
+      <li>The feature set decides which pages customers see.</li>
+    </ul>
+    <p><a href="/plans">Back to plans</a></p>
+  </section>
+</div>
+{{end}}
+{{end}}

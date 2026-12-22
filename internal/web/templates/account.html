@@ -1,0 +1,142 @@
+{{define "content"}}
+{{with .Data}}{{with .A}}
+<div class="grid-main-side">
+  <div class="stack">
+  <section class="card">
+    <h2>{{.Username}} <span class="badge {{statusBadge .Status}}">{{.Status}}</span></h2>
+    {{if eq .Status "suspended"}}<p class="muted">Suspended{{if and $.Viewer.IsAdmin (eq .SuspendedBy "reseller")}} by its reseller{{end}}{{with .SuspendedReason}}: {{.}}{{end}}</p>{{end}}
+    <table class="table compact">
+      <tbody>
+        <tr><td class="muted">Email</td><td>{{.Email}}</td></tr>
+        <tr><td class="muted">Plan</td><td>{{if $.Viewer.IsAdmin}}<a href="/plans/{{.PlanID}}">{{.Plan}}</a>{{else}}{{.Plan}}{{end}}</td></tr>
+        <tr><td class="muted">Node</td><td>{{.Node}}</td></tr>
+        <tr><td class="muted">Linux user</td><td><code>t{{.UID}}</code></td></tr>
+        <tr><td class="muted">Setup</td>
+          <td><span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span></td></tr>
+        <tr><td class="muted">Sites</td><td>{{.Sites}}{{if .MaxDomains}} of {{.MaxDomains}}{{end}}</td></tr>
+        <tr><td class="muted">Databases</td><td>{{.Databases}}{{if .MaxDatabases}} of {{.MaxDatabases}}{{end}} · {{.DatabaseUsers}} user{{if ne .DatabaseUsers 1}}s{{end}}</td></tr>
+        <tr><td class="muted">Created</td><td>{{date .CreatedAt}}</td></tr>
+        {{with $.Data.Billing}}<tr><td class="muted">Billing</td><td>{{.}}</td></tr>{{end}}
+        {{if $.Viewer.IsAdmin}}{{with .Reseller}}<tr><td class="muted">Reseller</td><td>{{.}}</td></tr>{{end}}{{end}}
+      </tbody>
+    </table>
+  </section>
+
+  {{template "usage" (dict "U" $.Data.Usage "A" .)}}
+
+  {{if $.Viewer.IsAdmin}}
+  <section class="card">
+    <h2>Server</h2>
+    {{$open := false}}{{range $.Data.Moves}}{{if .Open}}{{$open = true}}{{end}}{{end}}
+    {{if $.Data.Moves}}
+    <table class="table compact">
+      <thead><tr><th>Move</th><th>Where it is</th><th>Sites paused</th><th>Started</th></tr></thead>
+      <tbody>
+      {{range $.Data.Moves}}
+        <tr><td>{{.SourceHost}} → {{.TargetHost}}</td>
+          <td><span class="badge {{if eq .State "done"}}badge-ready{{else if eq .State "failed"}}badge-offline{{else}}badge-enrolling{{end}}">{{.Label}}</span>
+            {{with .Error}}<div class="muted small">{{.}}</div>{{end}}</td>
+          <td>{{if .FreezeEnded}}{{printf "%.0f" .Freeze.Seconds}} s{{else if .FreezeStarted}}now{{else}}—{{end}}</td>
+          <td class="muted">{{short .Created}}</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{end}}
+    {{if $open}}
+    <p class="small"><a href="/accounts/{{.ID}}">Refresh</a> · nobody can change the account until the move is done.</p>
+    {{else if and $.Data.Targets (ne .Status "terminating")}}
+    <form method="post" action="/accounts/{{.ID}}/move" class="stack"
+          hx-confirm="Move {{.Username}} to another node? Its sites pause for the final copy, usually under a minute.">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Move to
+        <select name="node" required>
+          {{range $.Data.Targets}}<option value="{{.ID}}">{{.Hostname}}</option>{{end}}
+        </select>
+      </label>
+      <button class="btn" type="submit">Move account</button>
+      <p class="muted small">Files copy while the sites stay live. Then the sites pause while what changed and the
+        databases copy, and DNS switches to the new node. The old node keeps the sites paused for an hour, then is cleaned up.</p>
+    </form>
+    {{else if not $.Data.Moves}}<p class="muted">No other ready node can take this account.</p>{{end}}
+  </section>
+
+  {{template "imports" $}}
+
+  <section class="card">
+    <h2>Recent activity</h2>
+    {{if $.Data.Events}}
+    <table class="table compact">
+      <thead><tr><th>What</th><th>Who</th><th>When</th></tr></thead>
+      <tbody>
+      {{range $.Data.Events}}
+        <tr><td><code>{{.Action}}</code></td><td>{{.Actor}}</td><td class="muted">{{short .At}}</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+    <p class="small"><a href="/audit?target={{.ID}}">Full history</a></p>
+    {{else}}<p class="muted">Nothing yet.</p>{{end}}
+  </section>
+  {{end}}
+  </div>
+
+  <div class="stack">
+  {{if and (eq .Status "suspended") $.Viewer.Reseller (ne .SuspendedBy "reseller")}}
+  <section class="card">
+    <h2>Suspended by your provider</h2>
+    <p>Your hosting provider suspended this account, so only they can change it or lift the suspension.</p>
+    <p class="muted small">Contact them if you think it should be active again.</p>
+  </section>
+  {{else}}
+  <section class="card">
+    <h2>Plan</h2>
+    <form method="post" action="{{$.Viewer.Base}}/accounts/{{.ID}}/plan" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Move to
+        <select name="plan" required>
+          {{range $.Data.Plans}}<option value="{{.ID}}" {{if eq .ID $.Data.A.PlanID}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select>
+      </label>
+      <button class="btn" type="submit">Change plan</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Access</h2>
+    {{if eq .Status "suspended"}}
+    <form method="post" action="{{$.Viewer.Base}}/accounts/{{.ID}}/unsuspend" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <button class="btn btn-primary" type="submit">Lift suspension</button>
+    </form>
+    {{else}}
+    <form method="post" action="{{$.Viewer.Base}}/accounts/{{.ID}}/suspend" class="stack"
+          hx-confirm="Suspend {{.Username}}? Their sites show a suspended page and they can't change anything.">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label>Reason <span class="muted small">(shown to the customer)</span>
+        <input name="reason" maxlength="200" placeholder="Unpaid invoice"></label>
+      <button class="btn" type="submit">Suspend</button>
+    </form>
+    {{end}}
+    <form method="post" action="{{$.Viewer.Base}}/accounts/{{.ID}}/password" class="stack"
+          hx-confirm="Set a new password for {{.Username}}? They're signed out everywhere.">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <button class="btn" type="submit">New password</button>
+      <p class="muted small">Generated and shown once. Also turns password sign-in back on.</p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Terminate</h2>
+    <form method="post" action="{{$.Viewer.Base}}/accounts/{{.ID}}/terminate" class="stack"
+          hx-confirm="Terminate {{.Username}}? Sites and databases are deleted. This can't be undone.">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <p class="muted small">Deletes the sites, databases (with their data) and database users, locks the Linux user
+        and disables the customer's sign-in. Files in the home folder stay for backups. Can't be undone.</p>
+      <label>Type <span class="strong">{{.Username}}</span> to confirm <input name="confirm" required autocomplete="off"></label>
+      <button class="btn btn-danger" type="submit">Terminate account</button>
+    </form>
+  </section>
+  {{end}}
+  </div>
+</div>
+{{end}}{{end}}
+{{end}}

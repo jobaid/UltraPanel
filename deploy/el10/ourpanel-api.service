@@ -1,0 +1,24 @@
+[Unit]
+Description=OurPanel control panel
+After=network-online.target postgresql-19.service
+Wants=network-online.target
+Requires=postgresql-19.service
+
+[Service]
+User=ourpanel
+Group=ourpanel
+EnvironmentFile=/etc/ourpanel/api.env
+ExecStart=/usr/sbin/panel-api serve
+Restart=on-failure
+RestartSec=3
+StateDirectory=ourpanel-api
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
