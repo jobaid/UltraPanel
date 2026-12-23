@@ -62,10 +62,14 @@ func tenantPayload(ctx context.Context, tx pgx.Tx, accountID string) (TenantPayl
 	var cpu, memMB, tasks, port, dbConns int
 	err := tx.QueryRow(ctx, `
 		SELECT a.unix_uid, a.node_id::text, a.status, pl.disk_mb, pl.inodes, pl.cpu_millicores, pl.memory_mb,
-		       pl.tasks_max, pl.port_speed_mbps, pl.max_db_connections, pl.php_versions
+		       pl.tasks_max, pl.port_speed_mbps, pl.max_db_connections, pl.php_versions,
+		       a.web_server, a.varnish_enabled, a.varnish_preset, a.varnish_ttl_seconds, a.varnish_bypass_paths, a.varnish_bypass_cookies,
+		       a.redis_enabled, least(a.redis_memory_mb, pl.redis_max_mb), pl.php_max_children, pl.max_upload_mb
 		  FROM accounts a JOIN plans pl ON pl.id = a.plan_id
 		 WHERE a.id = $1`, accountID).
-		Scan(&p.UnixUID, &nodeID, &status, &diskMB, &inodes, &cpu, &memMB, &tasks, &port, &dbConns, &p.PHPVersions)
+		Scan(&p.UnixUID, &nodeID, &status, &diskMB, &inodes, &cpu, &memMB, &tasks, &port, &dbConns, &p.PHPVersions,
+			&p.WebServer, &p.Varnish.Enabled, &p.Varnish.Preset, &p.Varnish.TTL, &p.Varnish.BypassPaths, &p.Varnish.BypassCookies,
+			&p.Redis.Enabled, &p.Redis.MemoryMB, &p.PHP.MaxChildren, &p.PHP.UploadMB)
 	if err == pgx.ErrNoRows {
 		return p, "", ErrNotFound
 	}
@@ -119,7 +123,7 @@ func pushSite(ctx context.Context, tx pgx.Tx, accountID, siteID string, remove b
 	rows, err := tx.Query(ctx, `
 		SELECT d.id::text, a.node_id::text, d.name, d.docroot, coalesce(d.php_version, ''), d.hsts,
 		       d.varnish_enabled, coalesce(d.redirect_to, ''), a.unix_uid, a.status IN ('suspended', 'moving'),
-		       d.waf_mode, d.waf_exceptions,
+		       d.waf_mode, d.waf_exceptions, d.nginx_rules,
 		       coalesce((SELECT array_agg(x.name ORDER BY x.name) FROM domains x
 		                  WHERE x.parent_domain_id = d.id AND x.deleted_at IS NULL), '{}')
 		  FROM domains d JOIN accounts a ON a.id = d.account_id
@@ -132,7 +136,7 @@ func pushSite(ctx context.Context, tx pgx.Tx, accountID, siteID string, remove b
 	sites, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (site, error) {
 		var s site
 		err := r.Scan(&s.id, &s.nodeID, &s.p.Name, &s.p.Docroot, &s.p.PHPVersion, &s.p.HSTS,
-			&s.p.Varnish, &s.p.RedirectTo, &s.p.UnixUID, &s.p.Suspended, &s.p.WAF, &s.p.WAFExceptions, &s.p.Aliases)
+			&s.p.Varnish, &s.p.RedirectTo, &s.p.UnixUID, &s.p.Suspended, &s.p.WAF, &s.p.WAFExceptions, &s.p.NginxRules, &s.p.Aliases)
 		return s, err
 	})
 	if err != nil {
@@ -412,7 +416,7 @@ func (db *DB) TerminateAccount(ctx context.Context, sc Scope, id string) (userna
 
 // Features are the feature-set entries the panel knows, in display order.
 var Features = []string{"domains", "ssl", "dns", "mail", "php", "databases", "filemanager", "sftp", "cron",
-	"backups", "account", "sessions", "passkeys", "api", "varnish", "waf"}
+	"backups", "account", "sessions", "passkeys", "api", "varnish", "waf", "redis"}
 
 // CleanFeatures returns the known features among in, in canonical order, and whether
 // in had nothing else.
@@ -504,11 +508,13 @@ func (db *DB) UpdatePlan(ctx context.Context, id string, in PlanInput) (accounts
 			UPDATE plans SET name = $2, description = $3, feature_set_id = $4, disk_mb = $5, inodes = $6,
 			       cpu_millicores = $7, memory_mb = $8, max_domains = $9, max_databases = $10, max_mailboxes = $11,
 			       php_versions = coalesce($12::text[], php_versions), max_db_connections = $13, mailbox_quota_mb = $14,
-			       max_hourly_email = $15, max_backup_destinations = $16, backup_retention_days = coalesce(NULLIF($17, 0), 14)
+			       max_hourly_email = $15, max_backup_destinations = $16, backup_retention_days = coalesce(NULLIF($17, 0), 14),
+			       php_max_children = coalesce(NULLIF($18, 0), 10), max_upload_mb = coalesce(NULLIF($19, 0), 64),
+			       redis_max_mb = coalesce(NULLIF($20, 0), 128)
 			 WHERE id = $1`,
 			id, in.Name, in.Description, in.FeatureSetID, in.DiskMB, in.Inodes, in.CPUMillicores, in.MemoryMB,
 			in.MaxDomains, in.MaxDatabases, in.MaxMailboxes, in.PHPVersions, in.MaxDBConnections, in.MailboxQuotaMB, in.MaxHourlyEmail,
-			in.MaxBackupDestinations, in.BackupRetentionDays); err != nil {
+			in.MaxBackupDestinations, in.BackupRetentionDays, in.PHPMaxChildren, in.MaxUploadMB, in.RedisMaxMB); err != nil {
 			return mapConflict(err)
 		}
 		rows, err := tx.Query(ctx, `SELECT id::text FROM accounts WHERE plan_id = $1 AND deleted_at IS NULL ORDER BY id FOR UPDATE`, id)

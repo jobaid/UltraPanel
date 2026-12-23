@@ -121,8 +121,8 @@ td.actions { display: flex; gap: 6px; justify-content: flex-end; }
 
 /* ── forms */
 label { display: grid; gap: 5px; font-size: .88rem; font-weight: 550; }
-input, select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%; }
-input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+input, select, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, pre:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 fieldset { border: 0; padding: 0; margin: 0; }
 legend { font-size: .88rem; font-weight: 550; margin-bottom: 6px; }
 .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
@@ -136,6 +136,20 @@ legend { font-size: .88rem; font-weight: 550; margin-bottom: 6px; }
 .btn-ghost:hover { background: var(--surface-2); }
 .btn-small { padding: 5px 10px; font-size: .85rem; }
 .btn-block { width: 100%; justify-self: stretch; }
+
+.choice { display: flex; align-items: flex-start; gap: 10px; }
+.choice input { width: auto; margin-top: 4px; }
+.choice > span { display: grid; font-weight: 450; }
+textarea { resize: vertical; font-family: var(--mono); font-size: .9rem; }
+.code-box { white-space: pre; overflow-x: auto; }
+.code { margin: 8px 0; padding: 10px 12px; background: var(--surface-2); border-radius: 8px; font: .85rem/1.5 var(--mono); overflow-x: auto; }
+.rule-errors { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.rule-errors code { display: block; margin-top: 2px; color: var(--muted); overflow-wrap: anywhere; }
+summary { cursor: pointer; }
+.err-text { color: var(--err-text); }
+.ok-text { color: var(--ok-text); }
+.wrap { overflow-wrap: anywhere; }
+.align-start { align-items: start; }
 
 /* ── alerts & secrets */
 .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: .92rem; }

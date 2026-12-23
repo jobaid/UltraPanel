@@ -49,6 +49,8 @@ type Options struct {
 	Secrets *secretbox.Box
 	// Webmail asks a mail node for a one-time webmail sign-in (nodes.Manager.WebmailLogin).
 	Webmail func(ctx context.Context, nodeID, address string) (token string, err error)
+	// PurgeCache clears cached pages of an account on its node (nodes.Manager.PurgeCache).
+	PurgeCache purgeFunc
 	// OAuth are the Google Drive and OneDrive clients for backup destinations, by id.
 	OAuth map[string]oauthdest.Provider
 	// Nameservers are the NS records of new DNS zones (ULTRAPANEL_NAMESERVERS).
@@ -143,6 +145,13 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /sites/{id}/delete", s.admin(s.sitesDelete))
 	mux.Handle("POST /sites/{id}/cache", s.admin(s.siteCache))
 	mux.Handle("POST /sites/{id}/firewall", s.admin(s.siteFirewall))
+	mux.Handle("GET /sites/{id}/rules", s.admin(s.rulesPage))
+	mux.Handle("POST /sites/{id}/rules", s.admin(s.rulesSave))
+	mux.Handle("GET /accounts/{id}/web", s.admin(s.webPage))
+	mux.Handle("POST /accounts/{id}/web/server", s.admin(s.webServer))
+	mux.Handle("POST /accounts/{id}/web/varnish", s.admin(s.webVarnish))
+	mux.Handle("POST /accounts/{id}/web/redis", s.admin(s.webRedis))
+	mux.Handle("POST /accounts/{id}/web/purge", s.admin(s.webPurge))
 	mux.Handle("GET /databases", s.admin(s.databasesPage))
 	mux.Handle("POST /databases", s.admin(s.databasesCreate))
 	mux.Handle("POST /databases/{id}/delete", s.admin(s.databasesDelete))
@@ -212,6 +221,13 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /r/sites/{id}/delete", s.reseller(s.sitesDelete))
 	mux.Handle("POST /r/sites/{id}/cache", s.reseller(s.siteCache))
 	mux.Handle("POST /r/sites/{id}/firewall", s.reseller(s.siteFirewall))
+	mux.Handle("GET /r/sites/{id}/rules", s.reseller(s.rulesPage))
+	mux.Handle("POST /r/sites/{id}/rules", s.reseller(s.rulesSave))
+	mux.Handle("GET /r/accounts/{id}/web", s.reseller(s.webPage))
+	mux.Handle("POST /r/accounts/{id}/web/server", s.reseller(s.webServer))
+	mux.Handle("POST /r/accounts/{id}/web/varnish", s.reseller(s.webVarnish))
+	mux.Handle("POST /r/accounts/{id}/web/redis", s.reseller(s.webRedis))
+	mux.Handle("POST /r/accounts/{id}/web/purge", s.reseller(s.webPurge))
 	mux.Handle("GET /r/databases", s.reseller(s.databasesPage))
 	mux.Handle("POST /r/databases", s.reseller(s.databasesCreate))
 	mux.Handle("POST /r/databases/{id}/delete", s.reseller(s.databasesDelete))
@@ -251,6 +267,13 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /my/sites/{id}/delete", s.customer(sites, s.sitesDelete))
 	mux.Handle("POST /my/sites/{id}/cache", s.customer(sites, s.siteCache))
 	mux.Handle("POST /my/sites/{id}/firewall", s.customer(sites, s.siteFirewall))
+	mux.Handle("GET /my/sites/{id}/rules", s.customer(sites, s.rulesPage))
+	mux.Handle("POST /my/sites/{id}/rules", s.customer(sites, s.rulesSave))
+	mux.Handle("GET /my/web", s.customer(sites, s.webPage))
+	mux.Handle("POST /my/web/server", s.customer(sites, s.webServer))
+	mux.Handle("POST /my/web/varnish", s.customer(sites, s.webVarnish))
+	mux.Handle("POST /my/web/redis", s.customer(sites, s.webRedis))
+	mux.Handle("POST /my/web/purge", s.customer(sites, s.webPurge))
 	mux.Handle("GET /my/databases", s.customer(dbs, s.databasesPage))
 	mux.Handle("POST /my/databases", s.customer(dbs, s.databasesCreate))
 	mux.Handle("POST /my/databases/{id}/delete", s.customer(dbs, s.databasesDelete))

@@ -54,12 +54,7 @@ func (s *AppliedStore) Set(kind, id string, a Applied) error {
 	prev, had := s.m[key(kind, id)]
 	s.m[key(kind, id)] = a
 	b, _ := json.MarshalIndent(s.m, "", " ")
-	tmp := s.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		s.restore(kind, id, prev, had)
-		return err
-	}
-	if err := os.Rename(tmp, s.path); err != nil {
+	if err := writeState(s.path, b); err != nil {
 		s.restore(kind, id, prev, had)
 		return err
 	}

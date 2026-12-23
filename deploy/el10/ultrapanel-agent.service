@@ -1,6 +1,6 @@
 [Unit]
 Description=UltraPanel node agent
-After=network-online.target mysqld.service lshttpd.service
+After=network-online.target mysqld.service nginx.service httpd.service varnish.service
 Wants=network-online.target
 RequiresMountsFor=/srv/tenants
 ConditionPathExists=/etc/ultrapanel/agent/node.key

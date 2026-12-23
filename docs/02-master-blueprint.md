@@ -38,12 +38,12 @@
       ┌─────────────────▼───┐   ┌───────▼─────────────┐   ┌──────────────────┐
       │ WEB NODE (n)        │   │ MAIL NODE (m)       │   │ DNS (k)          │
       │ panel-agent         │   │ panel-agent         │   │ BIND 9 secondary │
-      │ OpenLiteSpeed/LSWS  │   │ Postfix · Dovecot   │   │ catalog zones    │
-      │ Varnish (per-domain)│   │ Rspamd · Roundcube  │   └──────────────────┘
-      │ tenant lsphp (Podman│   │ Valkey (socket only,│
-      │                     │   │  Rspamd state)      │
+      │ Nginx :80/:443, then│   │ Postfix · Dovecot   │   │ catalog zones    │
+      │ Varnish, Nginx or   │   │ Rspamd · Roundcube  │   └──────────────────┘
+      │ Apache on loopback  │   │ Valkey (socket only,│
+      │ tenant PHP-FPM+Redis│   │  Rspamd state)      │
       │                     │   │ Roundcube: SQLite   │
-      │  Quadlet, rootless) │   └─────────────────────┘
+      │  (Podman, rootless) │   └─────────────────────┘
       │ Percona Server 8.4  │
       │ XFS /srv/tenants    │──► restic + rclone ─► Drive / OneDrive / S3 / SFTP
       └─────────────────────┘
@@ -119,7 +119,7 @@ dispatcher (SKIP LOCKED) ──Apply{kind,id,generation,spec}──► agent
 | Layer | Mechanism |
 | --- | --- |
 | Identity | Linux user `t<uid>`, uid ≥ 100000, nologin, subuid/subgid range |
-| Processes | rootless Podman (Quadlet `lsphp-<ver>.container`), seccomp default, `--cap-drop=all`, read-only rootfs |
+| Processes | rootless Podman (Quadlet `up-php-fpm-<ver>.container`, `up-redis.container`), an SELinux category pair per tenant, seccomp default, `--cap-drop=all`, read-only rootfs |
 | Resources | systemd `user-<uid>.slice`: `CPUQuota`, `MemoryMax`, `MemorySwapMax=0`, `TasksMax`, `IOWeight` |
 | Disk | XFS project quota on `/srv/tenants/<uid>` (blocks + inodes) |
 | Network | per-tenant Podman network. Egress filtered by nftables (SMTP only to the mail relay) |
@@ -171,11 +171,11 @@ UltraPanel/
 | Phase | Scope | Exit criteria |
 | --- | --- | --- |
 | **1 — Spine** *(this scaffold)* | Repo, PG 19 schema + migrator, state machine + outbox, ephemeral store, mTLS gRPC contract, agent skeleton with health, Percona datastore, XFS quota argv | `go build ./... && go vet ./... && go test ./...` green. Schema applies cleanly on PG 19 |
-| **2 — Tenancy MVP** | ✅ *Slice 1: admin UI (password sign-in, sessions, CSRF, dashboard, nodes + join tokens, plans, accounts → outbox).* ✅ *Slice 2: node enrollment (internal CA, fingerprinted join token, HTTPS enroll), NodeAgent over mTLS, heartbeat, outbox dispatcher, Tenant reconciler (user, home, cgroup slice, XFS quota).* ✅ *Slice 3: sites: OLS vhost + managed listeners, rootless lsphp Quadlet per tenant/PHP version, Let's Encrypt HTTP-01 with renewal and status sync, Sites UI.* ✅ *Slice 4: databases: schemas, users, full grant sets, sealed one-shot passwords, plan limits, Databases UI.* ✅ *Slice 5: passkey sign-in (WebAuthn, username-less, autofill), Sign-in & security page.* ✅ *Slice 6: customer panel under `/my` (overview, own sites, databases, sign-in methods; account-scoped queries, plan feature gates, suspended = read-only).* Exit test passed on a real EL10 server (ADR-032). | Create tenant → site serves PHP over HTTPS on a fresh EL10 node |
+| **2 — Tenancy MVP** | ✅ *Slice 1: admin UI (password sign-in, sessions, CSRF, dashboard, nodes + join tokens, plans, accounts → outbox).* ✅ *Slice 2: node enrollment (internal CA, fingerprinted join token, HTTPS enroll), NodeAgent over mTLS, heartbeat, outbox dispatcher, Tenant reconciler (user, home, cgroup slice, XFS quota).* ✅ *Slice 3: sites: vhosts (since replaced, ADR-033), rootless PHP Quadlet per tenant/PHP version, Let's Encrypt HTTP-01 with renewal and status sync, Sites UI.* ✅ *Slice 4: databases: schemas, users, full grant sets, sealed one-shot passwords, plan limits, Databases UI.* ✅ *Slice 5: passkey sign-in (WebAuthn, username-less, autofill), Sign-in & security page.* ✅ *Slice 6: customer panel under `/my` (overview, own sites, databases, sign-in methods; account-scoped queries, plan feature gates, suspended = read-only).* Exit test passed on a real EL10 server (ADR-032). | Create tenant → site serves PHP over HTTPS on a fresh EL10 node |
 | **3 — Commerce** | ✅ *Slice 1: account lifecycle (suspend, unsuspend, change plan, new password, terminate), editable plans and feature sets, audit log page.* ✅ *Slice 2: API tokens (read/modify/full, scopes, expiry, hashed) and the bearer JSON API.* ✅ *Slice 3: signed billing provisioning API, Billing page, FOSSBilling server manager, login links.* ✅ *Slice 4: reseller packages, reseller panel (`/r`) and API tokens.* Exit test still open | FOSSBilling order provisions, suspends and terminates end-to-end |
 | **4 — Mail & DNS** | Mail node role (incl. socket-only Valkey for Rspamd), mailbox/alias/DKIM reconcilers, Roundcube SSO, BIND catalog zones | Mail send/receive passes SPF/DKIM/DMARC. Zone change reaches the secondaries within 5 s. ✅ *Slice 1: DNS zones, primary node with catalog zone. Slice 2: mail domains, mailboxes, aliases, DKIM keys, mail DNS records. Slice 3: Rspamd + Valkey, DKIM signing, send cap, mail suspension. Slice 4: website mail relay. Slice 5: webmail with sign-in from the panel.* Exit test still open |
 | **5 — Backups** | restic+rclone engine, admin and tenant OAuth destinations, restore wizard | Scheduled backup to OneDrive + full restore verified. ✅ *Slice 1: backup engine (S3 and SFTP destinations, nightly admin policy, per-account restic snapshots with database dumps). Slice 2: restore of files and databases, checked before anything changes. Slice 3: Google Drive and OneDrive destinations. Slice 4: customers' own backups and restores. Exit flow passes end to end against a fake provider; not yet against real OneDrive.* |
-| **6 — Operations** | Account moves between nodes, usage metering, Varnish toggle, WAF (OLS ModSecurity + OWASP CRS), importers | Live move with < 60 s write freeze. *Slice 1: usage metering (ADR-027). Slice 2: account moves (ADR-028). Slice 3: Varnish per site (ADR-029). Slice 4: firewall per site (ADR-030). Slice 5: cPanel import (ADR-031).* All slices built; the exit test on real servers is open |
+| **6 — Operations** | Account moves between nodes, usage metering, Varnish toggle, WAF (ModSecurity + OWASP CRS), importers | Live move with < 60 s write freeze. *Slice 1: usage metering (ADR-027). Slice 2: account moves (ADR-028). Slice 3: Varnish per site (ADR-029). Slice 4: firewall per site (ADR-030). Slice 5: cPanel import (ADR-031). Afterwards the web servers were replaced (ADR-033).* All slices built; the exit test on real servers is open |
 
 ## 10. Non-functional targets
 

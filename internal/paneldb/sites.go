@@ -34,6 +34,7 @@ type DomainPayload struct {
 	Suspended        bool     `json:"suspended"`
 	WAF              string   `json:"waf,omitempty"`
 	WAFExceptions    []int32  `json:"waf_exceptions,omitempty"`
+	NginxRules       string   `json:"nginx_rules,omitempty"`
 	Deleted          bool     `json:"deleted,omitempty"` // tombstone marker (see nodes.BuildApply)
 }
 
@@ -181,9 +182,24 @@ func (db *DB) DeleteSite(ctx context.Context, sc Scope, id string) (name string,
 }
 
 // SetSiteCache turns a site's Varnish cache on or off (nil: leave it as it is) and queues
-// the site for its node, which also clears what Varnish holds for it.
+// the site for its node, which also clears what Varnish holds for it. Turning it on also
+// turns on the account's cache, if that was off.
 func (db *DB) SetSiteCache(ctx context.Context, sc Scope, id string, on *bool) (name string, err error) {
-	return db.changeSite(ctx, sc, id, `varnish_enabled = coalesce($5, d.varnish_enabled)`, on)
+	err = db.InTx(ctx, func(tx pgx.Tx) error {
+		var accountID string
+		if name, accountID, err = changeSite(ctx, tx, sc, id, `varnish_enabled = coalesce($5, d.varnish_enabled)`, on); err != nil {
+			return err
+		}
+		if on == nil || !*on {
+			return nil
+		}
+		tag, err := tx.Exec(ctx, `UPDATE accounts SET varnish_enabled = true WHERE id = $1 AND NOT varnish_enabled`, accountID)
+		if err != nil || tag.RowsAffected() == 0 {
+			return err
+		}
+		return pushTenant(ctx, tx, accountID)
+	})
+	return name, err
 }
 
 // SetSiteFirewall sets a site's firewall mode (off, detect or on) and the Core Rule Set
@@ -198,24 +214,28 @@ func (db *DB) SetSiteFirewall(ctx context.Context, sc Scope, id, mode string, ex
 // changeSite updates one site in scope (set's arguments start at $5) and queues it.
 func (db *DB) changeSite(ctx context.Context, sc Scope, id, set string, args ...any) (name string, err error) {
 	err = db.InTx(ctx, func(tx pgx.Tx) error {
-		if err := notFrozen(ctx, tx, sc, "(SELECT account_id FROM domains WHERE id = $1)", id); err != nil {
-			return err
-		}
-		var accountID string
-		err := tx.QueryRow(ctx, `
-			UPDATE domains d SET `+set+`
-			 WHERE d.id = $1 AND d.kind IN ('primary','addon') AND d.deleted_at IS NULL
-			   AND `+sc.where("d.account_id", 2)+`
-			RETURNING d.name, d.account_id::text`, append([]any{id, sc.all, sc.account, sc.reseller}, args...)...).Scan(&name, &accountID)
-		if err == pgx.ErrNoRows {
-			return ErrNotFound
-		}
-		if err != nil {
-			return err
-		}
-		return pushSite(ctx, tx, accountID, id, false)
+		name, _, err = changeSite(ctx, tx, sc, id, set, args...)
+		return err
 	})
 	return name, err
+}
+
+func changeSite(ctx context.Context, tx pgx.Tx, sc Scope, id, set string, args ...any) (name, accountID string, err error) {
+	if err := notFrozen(ctx, tx, sc, "(SELECT account_id FROM domains WHERE id = $1)", id); err != nil {
+		return "", "", err
+	}
+	err = tx.QueryRow(ctx, `
+		UPDATE domains d SET `+set+`
+		 WHERE d.id = $1 AND d.kind IN ('primary','addon') AND d.deleted_at IS NULL
+		   AND `+sc.where("d.account_id", 2)+`
+		RETURNING d.name, d.account_id::text`, append([]any{id, sc.all, sc.account, sc.reseller}, args...)...).Scan(&name, &accountID)
+	if err == pgx.ErrNoRows {
+		return "", "", ErrNotFound
+	}
+	if err != nil {
+		return "", "", err
+	}
+	return name, accountID, pushSite(ctx, tx, accountID, id, false)
 }
 
 // Site is one row of a sites list.
@@ -228,6 +248,9 @@ type Site struct {
 	WAF                                                      string // off, detect or on
 	WAFExceptions                                            []int32
 	WAFProblem                                               string // why the node serves it without the firewall
+	WebServer                                                string // the account's: apache or nginx
+	HasRules                                                 bool   // has Nginx rules of its own
+	Problem                                                  string // why the node refused the site or its rules
 	Desired, Observed                                        int64
 	CertStatus, CertError                                    string
 	CertNotAfter                                             *time.Time
@@ -239,12 +262,15 @@ func (db *DB) ListSites(ctx context.Context, sc Scope) ([]Site, error) {
 		SELECT d.id::text, d.name, d.docroot, coalesce(d.php_version, ''), a.id::text, p.username, n.hostname,
 		       coalesce((SELECT array_agg(x.name ORDER BY x.name) FROM domains x
 		                  WHERE x.parent_domain_id = d.id AND x.deleted_at IS NULL), '{}'),
-		       a.unix_uid, d.hsts, d.varnish_enabled,
+		       a.unix_uid, d.hsts, d.varnish_enabled AND a.varnish_enabled,
 		       coalesce((SELECT c->>'message' FROM jsonb_array_elements(d.conditions) c
 		                  WHERE c->>'type' = 'Cache' AND c->>'status' = 'false' LIMIT 1), ''),
 		       d.waf_mode, d.waf_exceptions,
 		       coalesce((SELECT c->>'message' FROM jsonb_array_elements(d.conditions) c
 		                  WHERE c->>'type' = 'Firewall' AND c->>'status' = 'false' LIMIT 1), ''),
+		       a.web_server, d.nginx_rules <> '',
+		       coalesce((SELECT c->>'message' FROM jsonb_array_elements(d.conditions) c
+		                  WHERE c->>'type' IN ('Ready', 'Rules') AND c->>'status' = 'false' LIMIT 1), ''),
 		       d.desired_generation, d.observed_generation,
 		       coalesce(c.status, 'pending'), coalesce(c.last_error, ''), c.not_after, d.created_at
 		  FROM domains d
@@ -263,7 +289,7 @@ func (db *DB) ListSites(ctx context.Context, sc Scope) ([]Site, error) {
 		var s Site
 		err := r.Scan(&s.ID, &s.Name, &s.Docroot, &s.PHPVersion, &s.AccountID, &s.Username, &s.Node,
 			&s.Aliases, &s.UID, &s.HSTS, &s.Varnish, &s.CacheProblem,
-			&s.WAF, &s.WAFExceptions, &s.WAFProblem, &s.Desired, &s.Observed,
+			&s.WAF, &s.WAFExceptions, &s.WAFProblem, &s.WebServer, &s.HasRules, &s.Problem, &s.Desired, &s.Observed,
 			&s.CertStatus, &s.CertError, &s.CertNotAfter, &s.CreatedAt)
 		return s, err
 	})

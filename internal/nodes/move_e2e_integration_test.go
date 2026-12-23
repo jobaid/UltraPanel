@@ -141,8 +141,8 @@ func startNode(t *testing.T, ctx context.Context, db *paneldb.DB, ca *pki.CA, ma
 	certs := &agent.CertManager{StateFile: filepath.Join(stateDir, "certs.json"), CertFiles: paths.CertFiles, FS: n.fs, Log: log, Disabled: "dry run"}
 	certs.Load()
 	sites := &agent.SiteReconciler{Paths: paths, Runner: n.run, FS: n.fs, Specs: specs, Applied: applied, Certs: certs,
-		StateDir: stateDir, OLSUser: "nobody", OLSGroup: "nobody", DryRun: true, Log: log}
-	if err := sites.Init(); err != nil {
+		StateDir: stateDir, DryRun: true, Log: log}
+	if err := sites.Init(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	n.mover = &agent.Mover{Root: "/srv/tenants", Dir: "/var/lib/ultrapanel/moves", Self: "/usr/sbin/panel-agent",

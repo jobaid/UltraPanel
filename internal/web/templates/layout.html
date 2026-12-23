@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/htmx.min.js" defer></script>
   <script src="/static/passkey.js" defer></script>
+  <script src="/static/copy.js" defer></script>
 </head>
 {{if .Viewer}}
 <body hx-boost="true" hx-headers='{"X-CSRF-Token": "{{.Viewer.CSRF}}"}'>
@@ -17,7 +18,8 @@
       {{if .Viewer.Account}}{{with .Viewer.Account}}
       <nav aria-label="Main">
         <a href="/my" {{if eq $.Active "my"}}aria-current="page"{{end}}>Overview</a>
-        {{if .Has "domains"}}<a href="/my/sites" {{if eq $.Active "my/sites"}}aria-current="page"{{end}}>Sites</a>{{end}}
+        {{if .Has "domains"}}<a href="/my/sites" {{if eq $.Active "my/sites"}}aria-current="page"{{end}}>Sites</a>
+        <a href="/my/web" {{if eq $.Active "my/web"}}aria-current="page"{{end}}>Web server</a>{{end}}
         {{if .Has "databases"}}<a href="/my/databases" {{if eq $.Active "my/databases"}}aria-current="page"{{end}}>Databases</a>{{end}}
         {{if .Has "dns"}}<a href="/my/dns" {{if eq $.Active "my/dns"}}aria-current="page"{{end}}>DNS</a>{{end}}
         {{if .Has "mail"}}<a href="/my/mail" {{if eq $.Active "my/mail"}}aria-current="page"{{end}}>Mail</a>{{end}}

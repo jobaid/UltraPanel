@@ -174,7 +174,7 @@ Concrete practices to adopt:
 | Flat `key=value` config files read by many processes | No schema, no history, sync conflicts | Typed config in PG plus an audit log. Nodes get config through gRPC |
 | Imperative `UPDATE.sh` per version | Hard to roll back. Drift between servers | Versioned SQL migrations + idempotent agent reconcilers + RPM packages |
 | Per-account compose files in the user-writable home | The account can tamper with its own orchestration | Tenant units are **Quadlet files owned by root** outside the home. The tenant can only change allowed knobs through the API |
-| Shared Caddy, 4 web server choices, 3 MySQL flavors, PG, Mongo | Huge test matrix | **One** web server family (OpenLiteSpeed/LSWS) and **one** DB engine (Percona 8.4 LTS) |
+| Shared Caddy, 4 web server choices, 3 MySQL flavors, PG, Mongo | Huge test matrix | **One** edge (Nginx) with two origins, Apache or Nginx, generated from the same settings (ADR-033) and **one** DB engine (Percona 8.4 LTS) |
 | Community capped at 3 users | n/a for us | Our own licensing |
 
 ## 7. What this means for UltraPanel

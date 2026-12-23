@@ -76,12 +76,16 @@ func (s *Service) Apply(ctx context.Context, req *agentv1.ApplyRequest) (*agentv
 		}
 		return s.apply(ctx, kindTenant, req, func() ([]*agentv1.Condition, error) {
 			conds, err := s.Tenants.Apply(ctx, spec, req.GetDeleted())
-			if err == nil && s.Specs != nil {
-				stored := proto.CloneOf(spec)
-				stored.MailRelayPassword = nil // only the relay file keeps it
-				err = s.Specs.Put(kindTenant, req.GetResourceId(), stored)
+			if err != nil || s.Specs == nil {
+				return conds, err
 			}
-			return conds, err
+			stored := proto.CloneOf(spec)
+			stored.MailRelayPassword = nil // only the relay file keeps it
+			if s.Sites == nil {
+				return conds, s.Specs.Put(kindTenant, req.GetResourceId(), stored)
+			}
+			web, err := s.Sites.ApplyTenant(ctx, req.GetResourceId(), stored, req.GetDeleted())
+			return append(conds, web...), err
 		})
 	case agentv1.ResourceKind_RESOURCE_KIND_DOMAIN:
 		spec := req.GetDomain()
@@ -248,6 +252,26 @@ func (s *Service) CreateWebmailLogin(_ context.Context, req *agentv1.CreateWebma
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return &agentv1.CreateWebmailLoginResponse{Token: token}, nil
+}
+
+// PurgeVarnishCache drops cached pages of one tenant.
+func (s *Service) PurgeVarnishCache(ctx context.Context, req *agentv1.PurgeVarnishCacheRequest) (*agentv1.PurgeVarnishCacheResponse, error) {
+	if s.Sites == nil || !slices.Contains(s.Roles, "web") {
+		return nil, status.Error(codes.FailedPrecondition, "this node does not have the web role")
+	}
+	if !reStoreName.MatchString(req.GetTenantResourceId()) {
+		return nil, status.Error(codes.InvalidArgument, "tenant_resource_id is required")
+	}
+	dry, err := s.Sites.Purge(ctx, req)
+	switch {
+	case errors.Is(err, ErrBadPurge):
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	case errors.Is(err, ErrNoCache):
+		return nil, status.Error(codes.FailedPrecondition, err.Error())
+	case err != nil:
+		return nil, status.Error(codes.Unavailable, err.Error())
+	}
+	return &agentv1.PurgeVarnishCacheResponse{DryRun: dry}, nil
 }
 
 // RunJob starts an imperative job: a backup, a restore, or a step of a move or an import.

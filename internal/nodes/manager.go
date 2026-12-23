@@ -346,27 +346,68 @@ func (m *Manager) dispatch(ctx context.Context) {
 
 // WebmailLogin asks a mail node for a one-time webmail sign-in for one of its mailboxes.
 func (m *Manager) WebmailLogin(ctx context.Context, nodeID, address string) (string, error) {
-	list, err := m.db.EnrolledNodes(ctx)
+	cl, err := m.clientByID(ctx, nodeID)
 	if err != nil {
 		return "", err
 	}
-	for _, n := range list {
-		if n.ID != nodeID {
-			continue
-		}
-		cl, err := m.client(n)
-		if err != nil {
-			return "", err
-		}
-		cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-		defer cancel()
-		resp, err := cl.CreateWebmailLogin(cctx, &agentv1.CreateWebmailLoginRequest{Address: address})
-		if err != nil {
-			return "", errors.New(status.Convert(err).Message())
-		}
-		return resp.GetToken(), nil
+	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	resp, err := cl.CreateWebmailLogin(cctx, &agentv1.CreateWebmailLoginRequest{Address: address})
+	if err != nil {
+		return "", errors.New(status.Convert(err).Message())
 	}
-	return "", errors.New("the mail server isn't enrolled")
+	return resp.GetToken(), nil
+}
+
+func (m *Manager) clientByID(ctx context.Context, nodeID string) (agentv1.NodeAgentClient, error) {
+	list, err := m.db.EnrolledNodes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, n := range list {
+		if n.ID == nodeID {
+			return m.client(n)
+		}
+	}
+	return nil, errors.New("the server isn't enrolled")
+}
+
+// PurgeCache asks an account's node to drop cached pages. The caller has checked that the
+// viewer may do this to req's account; the node uses the account's own purge token.
+func (m *Manager) PurgeCache(ctx context.Context, nodeID string, req *agentv1.PurgeVarnishCacheRequest) error {
+	cl, err := m.clientByID(ctx, nodeID)
+	if err != nil {
+		return err
+	}
+	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	if _, err := cl.PurgeVarnishCache(cctx, req); err != nil {
+		return errors.New(status.Convert(err).Message())
+	}
+	return nil
+}
+
+// addPurgeToken puts the account's purge token into a tenant change on its way to the
+// node. It is added here so that it is never in the outbox, not even sealed. Accounts with
+// the cache off get theirs too: PHP has it from the start and needn't restart for the cache.
+func (m *Manager) addPurgeToken(ctx context.Context, req *agentv1.ApplyRequest) error {
+	v := req.GetTenant().GetVarnish()
+	if req.Deleted || v == nil {
+		return nil
+	}
+	enc, err := m.db.VarnishToken(ctx, req.ResourceId, m.seal)
+	if err != nil {
+		return fmt.Errorf("purge token: %w", err)
+	}
+	if m.opt.Secrets == nil {
+		return errors.New("purge token: this panel has no key to open secrets")
+	}
+	token, err := m.opt.Secrets.Open(enc, paneldb.VarnishTokenAAD(req.ResourceId))
+	if err != nil {
+		return fmt.Errorf("purge token: %w", err)
+	}
+	v.PurgeToken = string(token)
+	return nil
 }
 
 // openSecret opens a row's one-shot sealed password.
@@ -507,6 +548,9 @@ func (m *Manager) deliver(ctx context.Context, n paneldb.EnrolledNode, it paneld
 	req, err := BuildApply(it, m.opt.Secrets)
 	if err != nil {
 		return err // stays queued; retried with backoff (fixed by upgrading the panel)
+	}
+	if err := m.addPurgeToken(ctx, req); err != nil {
+		return err
 	}
 	cl, err := m.client(n)
 	if err != nil {

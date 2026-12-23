@@ -12,8 +12,10 @@
           <td>
             <div class="strong">{{.Name}}</div>
             <div class="muted small">{{if .Aliases}}{{join .Aliases ", "}} · {{end}}~/{{.Docroot}}</div>
+            <div class="small">{{if eq .WebServer "nginx"}}Nginx{{else}}Apache{{end}} · <a href="{{$.Viewer.Base}}/sites/{{.ID}}/rules" aria-label="Nginx rules of {{.Name}}">{{if .HasRules}}own rules{{else}}rules{{end}}</a></div>
+            {{with .Problem}}<div class="small err-text wrap">{{.}}</div>{{end}}
           </td>
-          {{if not $.Viewer.Account}}<td><div>{{.Username}}</div><div class="muted small">{{.Node}}</div></td>{{end}}
+          {{if not $.Viewer.Account}}<td><div><a href="{{$.Viewer.Base}}/accounts/{{.AccountID}}/web" aria-label="Web server of {{.Username}}">{{.Username}}</a></div><div class="muted small">{{.Node}}</div></td>{{end}}
           <td>{{if .PHPVersion}}{{.PHPVersion}}{{else}}<span class="muted">static</span>{{end}}</td>
           <td>
             {{if eq .CertStatus "issued"}}<span class="badge badge-ready">valid</span>
@@ -23,7 +25,7 @@
             {{if and .CertError (ne .CertStatus "issued")}}<div class="muted small cert-error">{{trunc .CertError 90}}</div>{{end}}
           </td>
           <td>
-            {{if and .Varnish .CacheProblem}}<span class="badge badge-offline">not running</span>
+            {{if and .Varnish .CacheProblem}}<span class="badge badge-offline">not used</span>
               <div class="muted small">{{.CacheProblem}}</div>
             {{else if .Varnish}}<span class="badge badge-ready">on</span>
             {{else}}<span class="muted">off</span>{{end}}
@@ -40,7 +42,7 @@
             {{end}}
           </td>
           <td>
-            {{if and (ne .WAF "off") .WAFProblem}}<span class="badge badge-offline">not installed</span>
+            {{if and (ne .WAF "off") .WAFProblem}}<span class="badge badge-offline">not used</span>
               <div class="muted small">{{.WAFProblem}}</div>
             {{else if eq .WAF "on"}}<span class="badge badge-ready">on</span>
             {{else if eq .WAF "detect"}}<span class="badge badge-enrolling">log only</span>
@@ -74,8 +76,8 @@
       {{end}}
       </tbody>
     </table>
-    <p class="muted small">The cache (Varnish) keeps pages for visitors without cookies. Before turning it on, remove rules in <code>.htaccess</code> that send HTTP to HTTPS: the server already does that, and behind the cache they loop. Don't use it for sites that allow only some IP addresses: their pages would be shown to everyone.</p>
-    <p class="muted small">The firewall checks requests with the OWASP Core Rule Set. It can also stop honest ones, so start with <em>Log only</em>. If it blocks something a site needs, leave out the rule named in the site's firewall log on the server.</p>
+    <p class="muted small">The cache (Varnish) keeps pages for visitors who aren't signed in. Its settings are under <em>Web server</em>. The server doesn't read <code>.htaccess</code> files; write Nginx rules instead.</p>
+    <p class="muted small">The firewall checks requests with the OWASP Core Rule Set, on accounts that use Apache. It can also stop honest ones, so start with <em>Log only</em>. If it blocks something a site needs, leave out the rule named in the site's firewall log on the server.</p>
     {{else}}
     <p class="muted">No sites yet.</p>
     {{end}}

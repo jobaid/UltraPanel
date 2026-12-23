@@ -1,0 +1,46 @@
+# SELinux rules for UltraPanel's web servers (ADR-033). Built and loaded by setup.sh:
+#   checkmodule -M -m -o ultrapanel_web.mod ultrapanel_web.te
+#   semodule_package -o ultrapanel_web.pp -m ultrapanel_web.mod && semodule -i ultrapanel_web.pp
+#
+# Nginx and Apache both run as httpd_t, tenants' containers as container_t, each with its
+# own pair of categories. Nothing here lets one tenant's container near another's.
+module ultrapanel_web 1.0;
+
+require {
+	attribute port_type;
+	type httpd_t;
+	type varnishd_t;
+	type varnishd_port_t;
+	type container_t;
+	type container_file_t;
+	type mysqld_t;
+	type mysqld_var_run_t;
+	class dir { getattr open read search };
+	class file { getattr ioctl lock map open read };
+	class lnk_file { getattr read };
+	class sock_file { getattr open write };
+	class unix_stream_socket connectto;
+	class tcp_socket { name_bind name_connect };
+}
+
+# The web servers behind the edge, 127.0.0.1:8081 and :8082. A type of their own, so that
+# neither httpd_can_network_connect nor varnishd_connect_any has to be turned on.
+type ultrapanel_origin_port_t;
+typeattribute ultrapanel_origin_port_t port_type;
+allow httpd_t ultrapanel_origin_port_t:tcp_socket { name_bind name_connect };
+allow varnishd_t ultrapanel_origin_port_t:tcp_socket name_connect;
+# From the edge to Varnish.
+allow httpd_t varnishd_port_t:tcp_socket name_connect;
+
+# Sites' files, read only.
+allow httpd_t container_file_t:dir { getattr open read search };
+allow httpd_t container_file_t:file { getattr ioctl lock map open read };
+allow httpd_t container_file_t:lnk_file { getattr read };
+# PHP-FPM's socket in each tenant's folder.
+allow httpd_t container_file_t:sock_file { getattr write };
+allow httpd_t container_t:unix_stream_socket connectto;
+
+# Tenants' PHP may use MySQL's socket. MySQL still asks for a password.
+allow container_t mysqld_var_run_t:dir { getattr open read search };
+allow container_t mysqld_var_run_t:sock_file { getattr open write };
+allow container_t mysqld_t:unix_stream_socket connectto;

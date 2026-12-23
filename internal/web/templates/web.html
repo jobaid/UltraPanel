@@ -1,0 +1,140 @@
+{{define "content"}}
+{{with .Data}}
+{{$csrf := $.Viewer.CSRF}}{{$a := $.Viewer.Account}}{{$url := .URL}}{{$form := .Form}}{{$w := .W}}
+{{if .W.Retrying}}
+<div class="alert alert-warn" role="status">
+  The server couldn't apply the last change yet. It keeps what worked before and tries again by itself.
+  {{if $.Viewer.IsAdmin}}<div class="small mono wrap">{{.W.Retrying}}</div>{{end}}
+</div>
+{{end}}
+{{with .W.Problem "Ready"}}<div class="alert alert-error" role="alert">The server refused the last change and keeps what worked before: {{.}}</div>{{end}}
+
+<div class="grid-2 align-start">
+  <section class="card stack" aria-labelledby="h-server">
+    <h2 id="h-server">Web server <span class="badge {{if ge .W.Observed .W.Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .W.Desired .W.Observed}}</span></h2>
+    <form method="post" action="{{.URL}}/server" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$csrf}}">
+      <fieldset class="stack">
+        <legend>What runs the sites</legend>
+        <label class="choice"><input type="radio" name="server" value="apache" {{if eq .W.WebServer "apache"}}checked{{end}}>
+          <span><span class="strong">Apache</span><span class="muted small">Works with most applications as they come, and is the only one with the web application firewall.</span></span></label>
+        <label class="choice"><input type="radio" name="server" value="nginx" {{if eq .W.WebServer "nginx"}}checked{{end}}>
+          <span><span class="strong">Nginx</span><span class="muted small">Lighter, and each site can have Nginx rules of its own.</span></span></label>
+      </fieldset>
+      <button class="btn btn-primary" type="submit">Save web server</button>
+    </form>
+    <p class="muted small">Either way, visitors reach the server's own Nginx first. It handles HTTPS and certificates and passes requests on
+      to this web server, so addresses and certificates stay the same. The switch doesn't interrupt the sites. Neither reads <code>.htaccess</code> files.</p>
+  </section>
+
+  <section class="card stack" aria-labelledby="h-redis">
+    <h2 id="h-redis">Redis
+      {{if not .W.Redis.Enabled}}<span class="badge">off</span>
+      {{else if .W.Problem "Redis"}}<span class="badge badge-offline">not running</span>
+      {{else if lt .W.Observed .W.Desired}}<span class="badge badge-enrolling">being set up</span>
+      {{else}}<span class="badge badge-ready">running</span>{{end}}</h2>
+    {{with .W.Problem "Redis"}}<p class="err-text small">{{.}}</p>{{end}}
+    <p class="muted small">Keeps what an application asks its database for most in memory. It belongs to this account alone and forgets everything when it restarts, so use it as a cache only.</p>
+    {{if or .W.Redis.Enabled (not $a) ($a.Has "redis")}}
+    <form method="post" action="{{.URL}}/redis" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$csrf}}">
+      <label class="check"><input type="checkbox" name="redis" {{if index .Form "redis"}}checked{{end}}> Use Redis</label>
+      <label>Memory (MB)
+        <input name="memory" type="number" min="{{.MinRedis}}" max="{{.W.RedisMaxMB}}" required aria-describedby="redis-max" value="{{index .Form "memory"}}">
+        <span class="muted small" id="redis-max">{{.MinRedis}} to {{.W.RedisMaxMB}} MB in this plan. When it is full, what was used least goes first. Saving restarts PHP, which takes a second or two.</span></label>
+      <button class="btn btn-primary" type="submit">Save Redis</button>
+    </form>
+    {{else}}<p class="muted">The plan doesn't include Redis.</p>{{end}}
+    {{if .W.Redis.Enabled}}
+    <p>Socket: <code id="redis-socket">{{.Socket}}</code>
+      <button class="btn btn-small btn-ghost" type="button" data-copy="redis-socket" aria-label="Copy the socket's path" aria-live="polite">Copy</button></p>
+    <p class="muted small">Only this account's PHP can reach it. There is no port and no password.</p>
+    {{range $i, $s := .Snippets}}
+    <details>
+      <summary>Set up {{$s.Site}}</summary>
+      <div class="stack">
+        <div>
+          <p class="small"><span class="strong">WordPress:</span> install the plugin “Redis Object Cache” and add this to <code>wp-config.php</code>, above “stop editing”.</p>
+          <pre class="code" id="wp-{{$i}}" tabindex="0">{{$s.WordPress}}</pre>
+          <button class="btn btn-small btn-ghost" type="button" data-copy="wp-{{$i}}" aria-label="Copy the WordPress settings of {{$s.Site}}" aria-live="polite">Copy</button>
+        </div>
+        <div>
+          <p class="small"><span class="strong">Drupal 11:</span> install the module “redis”, turn it on, then add this to <code>sites/default/settings.php</code>.</p>
+          <pre class="code" id="d11-{{$i}}" tabindex="0">{{$s.Drupal}}</pre>
+          <button class="btn btn-small btn-ghost" type="button" data-copy="d11-{{$i}}" aria-label="Copy the Drupal settings of {{$s.Site}}" aria-live="polite">Copy</button>
+        </div>
+      </div>
+    </details>
+    {{end}}
+    {{end}}
+  </section>
+
+  <section class="card stack" aria-labelledby="h-cache">
+    <h2 id="h-cache">Cache (Varnish)
+      {{if not .W.Varnish.Enabled}}<span class="badge">off</span>
+      {{else if .W.Problem "Cache"}}<span class="badge badge-offline">not used</span>
+      {{else if lt .W.Observed .W.Desired}}<span class="badge badge-enrolling">being set up</span>
+      {{else}}<span class="badge badge-ready">on</span>{{end}}</h2>
+    {{with .W.Problem "Cache"}}<p class="err-text small">{{.}}</p>{{end}}
+    <p class="muted small">Keeps finished pages and hands them out without running PHP. Visitors who are signed in or have something in a shopping cart always get their own page.</p>
+    {{if or .W.Varnish.Enabled (not $a) ($a.Has "varnish")}}
+    <form method="post" action="{{.URL}}/varnish" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$csrf}}">
+      <label class="check"><input type="checkbox" name="varnish" {{if index .Form "varnish"}}checked{{end}}> Use the cache</label>
+      <label>What the sites run
+        <select name="preset">
+          <option value="none" {{if eq (index .Form "preset") "none"}}selected{{end}}>Something else</option>
+          <option value="wordpress" {{if eq (index .Form "preset") "wordpress"}}selected{{end}}>WordPress</option>
+          <option value="drupal11" {{if eq (index .Form "preset") "drupal11"}}selected{{end}}>Drupal 11</option>
+        </select></label>
+      <label>Keep pages for (seconds)
+        <input name="ttl" type="number" min="{{.MinTTL}}" max="{{.MaxTTL}}" required aria-describedby="ttl-help" value="{{index .Form "ttl"}}">
+        <span class="muted small" id="ttl-help">Used when a page doesn't say so itself.</span></label>
+      <label>Folders never to cache
+        <textarea name="paths" rows="3" spellcheck="false" placeholder="/shop&#10;/members" aria-describedby="paths-help">{{index .Form "paths"}}</textarea>
+        <span class="muted small" id="paths-help">One per line. Everything below a folder is left out too.</span></label>
+      <label>Cookies that mean “don't cache”
+        <textarea name="cookies" rows="3" spellcheck="false" placeholder="my_login" aria-describedby="cookies-help">{{index .Form "cookies"}}</textarea>
+        <span class="muted small" id="cookies-help">One name per line. The usual ones of the chosen application are known already.</span></label>
+      <button class="btn btn-primary" type="submit">Save cache</button>
+    </form>
+    {{else}}<p class="muted">The plan doesn't include the Varnish cache.</p>{{end}}
+    {{if and .W.Varnish.Enabled .Sites}}
+    <table class="table compact">
+      <caption class="muted small">Sites. Change them on the <a href="{{$.Viewer.Base}}/sites">Sites</a> page.</caption>
+      <tbody>{{range .Sites}}<tr><td class="wrap">{{.Name}}</td><td class="wrap">{{if not .Varnish}}<span class="muted">not cached</span>{{else if .CacheProblem}}<span class="err-text small">{{.CacheProblem}}</span>{{else}}cached{{end}}</td></tr>{{end}}</tbody>
+    </table>
+    {{end}}
+  </section>
+
+  {{if .W.Varnish.Enabled}}
+  <section class="card stack" aria-labelledby="h-clear">
+    <h2 id="h-clear">Clear the cache</h2>
+    <form method="post" action="{{.URL}}/purge" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$csrf}}">
+      <label>What to clear
+        <select name="kind">
+          <option value="url" {{if eq (index .Form "kind") "url"}}selected{{end}}>One page</option>
+          <option value="prefix" {{if eq (index .Form "kind") "prefix"}}selected{{end}}>Everything that starts with…</option>
+          <option value="pattern" {{if eq (index .Form "kind") "pattern"}}selected{{end}}>Everything that matches a pattern</option>
+          <option value="tags" {{if eq (index .Form "kind") "tags"}}selected{{end}}>Drupal cache tags</option>
+        </select></label>
+      <label>Site <span class="muted small">(not used for tags)</span>
+        <select name="site">{{range .Sites}}<option value="{{.ID}}" {{if eq .ID (index $form "site")}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+      <label>Address, pattern or tags
+        <input name="value" required maxlength="4000" spellcheck="false" autocapitalize="off" aria-describedby="value-help" placeholder="/blog/first-post" value="{{index .Form "value"}}">
+        <span class="muted small" id="value-help">Examples: <code>/blog/first-post</code> for a page, <code>/blog/</code> for a folder,
+          <code>^/blog/[0-9]+</code> for a pattern, <code>node:12 taxonomy_term:3</code> for tags.</span></label>
+      <button class="btn" type="submit">Clear</button>
+    </form>
+    <form method="post" action="{{.URL}}/purge" hx-confirm="Clear every cached page of all sites of this account? The sites are slower until the cache has filled up again.">
+      <input type="hidden" name="csrf_token" value="{{$csrf}}">
+      <button class="btn btn-danger" type="submit" name="kind" value="all">Clear everything</button>
+    </form>
+    <p class="muted small">PHP can clear it as well. Its environment has <code>ULTRAPANEL_ACCOUNT</code>, <code>ULTRAPANEL_PURGE_URL</code> and
+      <code>ULTRAPANEL_PURGE_TOKEN</code> for plugins that need them.</p>
+  </section>
+  {{end}}
+</div>
+{{end}}
+{{end}}

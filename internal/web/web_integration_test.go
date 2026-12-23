@@ -57,7 +57,8 @@ func setup(t *testing.T) (*paneldb.DB, *httptest.Server) {
 	}
 	ui, err := New(db, Options{CookieSecure: false, PublicURL: "https://panel.test", Secrets: box,
 		Nameservers: []string{"ns1.host.test", "ns2.host.test"}, OAuth: testOAuth,
-		JoinToken: func(secret string) string { return "opj1." + secret + ".FP" },
+		JoinToken:  func(secret string) string { return "opj1." + secret + ".FP" },
+		PurgeCache: testPurge,
 		Webmail: func(ctx context.Context, nodeID, address string) (string, error) {
 			if testWebmail == nil {
 				return "", errors.New("no mail servers in this test")
@@ -87,6 +88,9 @@ var testKEK = bytes.Repeat([]byte{42}, 32)
 
 // testWebmail stands in for the mail node's webmail RPC (set by a test, then reset).
 var testWebmail func(ctx context.Context, nodeID, address string) (string, error)
+
+// testPurge stands in for the node's purge RPC (set before setup, then reset).
+var testPurge purgeFunc
 
 // testOAuth: the backup destination providers setup gives the server (nil: none).
 var testOAuth map[string]oauthdest.Provider

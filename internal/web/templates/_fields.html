@@ -18,6 +18,9 @@
   <label>Mailbox size (MB) <input name="mailbox_quota_mb" inputmode="numeric" value="{{index .Form "mailbox_quota_mb"}}"></label>
   <label>Mail per mailbox per hour <input name="max_hourly_email" inputmode="numeric" value="{{index .Form "max_hourly_email"}}"></label>
   <label>DB connections per user <input name="max_db_connections" inputmode="numeric" value="{{index .Form "max_db_connections"}}"></label>
+  <label>PHP processes per version <input name="php_max_children" inputmode="numeric" value="{{index .Form "php_max_children"}}"></label>
+  <label>Largest upload (MB) <input name="max_upload_mb" inputmode="numeric" value="{{index .Form "max_upload_mb"}}"></label>
+  <label>Redis memory up to (MB) <input name="redis_max_mb" inputmode="numeric" value="{{index .Form "redis_max_mb"}}"></label>
   <label>Own backup destinations <input name="max_backup_destinations" inputmode="numeric" value="{{index .Form "max_backup_destinations"}}"></label>
   <label>Own backups kept up to (days) <input name="backup_retention_days" inputmode="numeric" value="{{index .Form "backup_retention_days"}}"></label>
 </div>
@@ -25,7 +28,7 @@
   <legend>PHP versions</legend>
   {{range .PHP}}<label class="check"><input type="checkbox" name="php" value="{{.}}" {{if has $.PHPForm .}}checked{{end}}> PHP {{.}}</label>{{end}}
 </fieldset>
-<p class="muted small">0 means unlimited. No PHP version ticked: static sites only.</p>
+<p class="muted small">0 means unlimited, except for PHP processes, uploads and Redis, which always have a limit. No PHP version ticked: static sites only.</p>
 {{end}}
 
 {{define "featurefields"}}

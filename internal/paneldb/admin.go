@@ -172,6 +172,7 @@ type Plan struct {
 	MaxDBConnections, MailboxQuotaMB                int
 	MaxHourlyEmail                                  int
 	MaxBackupDestinations, BackupRetentionDays      int
+	PHPMaxChildren, MaxUploadMB, RedisMaxMB         int
 	PHPVersions                                     []string
 	Accounts                                        int64
 }
@@ -182,7 +183,7 @@ func (db *DB) listPlans(ctx context.Context, where string, args ...any) ([]Plan,
 	rows, err := db.Pool.Query(ctx, `
 		SELECT p.id::text, p.name, p.description, f.name, f.id::text, p.disk_mb, p.inodes, p.cpu_millicores, p.memory_mb,
 		       p.max_domains, p.max_databases, p.max_mailboxes, p.max_db_connections, p.mailbox_quota_mb, p.max_hourly_email, p.php_versions,
-		       p.max_backup_destinations, p.backup_retention_days,
+		       p.max_backup_destinations, p.backup_retention_days, p.php_max_children, p.max_upload_mb, p.redis_max_mb,
 		       (SELECT count(*) FROM accounts a WHERE a.plan_id = p.id AND a.deleted_at IS NULL)
 		  FROM plans p JOIN feature_sets f ON f.id = p.feature_set_id WHERE `+where+` ORDER BY p.name`, args...)
 	if err != nil {
@@ -192,7 +193,7 @@ func (db *DB) listPlans(ctx context.Context, where string, args ...any) ([]Plan,
 		var p Plan
 		err := r.Scan(&p.ID, &p.Name, &p.Description, &p.FeatureSet, &p.FeatureSetID, &p.DiskMB, &p.Inodes, &p.CPUMillicores,
 			&p.MemoryMB, &p.MaxDomains, &p.MaxDatabases, &p.MaxMailboxes, &p.MaxDBConnections, &p.MailboxQuotaMB, &p.MaxHourlyEmail, &p.PHPVersions,
-			&p.MaxBackupDestinations, &p.BackupRetentionDays, &p.Accounts)
+			&p.MaxBackupDestinations, &p.BackupRetentionDays, &p.PHPMaxChildren, &p.MaxUploadMB, &p.RedisMaxMB, &p.Accounts)
 		return p, err
 	})
 }
@@ -206,6 +207,8 @@ type PlanInput struct {
 	MaxHourlyEmail                         int      // per mailbox; 0: no cap
 	MaxBackupDestinations                  int      // the customer's own backup destinations; 0: none
 	BackupRetentionDays                    int      // the longest a customer's own backups are kept; 0: 14
+	PHPMaxChildren, MaxUploadMB            int      // PHP processes per version, upload size; 0: 10 and 64
+	RedisMaxMB                             int      // the most Redis memory an account can choose; 0: 128
 	PHPVersions                            []string // nil: the default set (create) or unchanged (update)
 }
 
@@ -214,12 +217,13 @@ func (db *DB) CreatePlan(ctx context.Context, in PlanInput) (string, error) {
 	err := db.Pool.QueryRow(ctx, `
 		INSERT INTO plans (name, description, feature_set_id, disk_mb, inodes, cpu_millicores, memory_mb,
 		                   max_domains, max_databases, max_mailboxes, max_db_connections, php_versions, mailbox_quota_mb, max_hourly_email,
-		                   max_backup_destinations, backup_retention_days)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, coalesce($12::text[], ARRAY['8.3','8.4','8.5']), $13, $14, $15, coalesce(NULLIF($16, 0), 14))
+		                   max_backup_destinations, backup_retention_days, php_max_children, max_upload_mb, redis_max_mb)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, coalesce($12::text[], ARRAY['8.3','8.4','8.5']), $13, $14, $15, coalesce(NULLIF($16, 0), 14),
+		        coalesce(NULLIF($17, 0), 10), coalesce(NULLIF($18, 0), 64), coalesce(NULLIF($19, 0), 128))
 		RETURNING id::text`,
 		in.Name, in.Description, in.FeatureSetID, in.DiskMB, in.Inodes, in.CPUMillicores, in.MemoryMB,
 		in.MaxDomains, in.MaxDatabases, in.MaxMailboxes, in.MaxDBConnections, in.PHPVersions, in.MailboxQuotaMB, in.MaxHourlyEmail,
-		in.MaxBackupDestinations, in.BackupRetentionDays).Scan(&id)
+		in.MaxBackupDestinations, in.BackupRetentionDays, in.PHPMaxChildren, in.MaxUploadMB, in.RedisMaxMB).Scan(&id)
 	return id, mapConflict(err)
 }
 
@@ -276,7 +280,12 @@ type TenantPayload struct {
 	// goes sealed beside the payload, once.
 	MailRelayHost string `json:"mail_relay_host,omitempty"`
 	MailRelayUser string `json:"mail_relay_user,omitempty"`
-	Deleted       bool   `json:"deleted,omitempty"` // tombstone marker (see nodes.BuildApply)
+	// The web stack (ADR-033). The cache's purge token isn't here: the dispatcher adds it.
+	WebServer string         `json:"web_server"`
+	Varnish   VarnishPayload `json:"varnish"`
+	Redis     RedisPayload   `json:"redis"`
+	PHP       PHPPayload     `json:"php"`
+	Deleted   bool           `json:"deleted,omitempty"` // tombstone marker (see nodes.BuildApply)
 }
 
 // CreateAccount creates the user principal, the tenant account and its generation-1

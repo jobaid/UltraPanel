@@ -62,7 +62,25 @@ service NodeAgent {
   // an open move ticket. The first message names the move and the command; after that the
   // caller sends the command's stdin and gets its stdout.
   rpc Pull(stream PullData) returns (stream PullData);
+
+  // PurgeVarnishCache drops cached pages of one tenant (web role, ADR-033). It names the
+  // tenant, never a purge token: the agent uses the token it stored with the tenant's spec,
+  // and refuses hosts that aren't the tenant's.
+  rpc PurgeVarnishCache(PurgeVarnishCacheRequest) returns (PurgeVarnishCacheResponse);
 }
+
+message PurgeVarnishCacheRequest {
+  string tenant_resource_id = 1;
+  string host = 2;               // one of the tenant's site names; required for url, optional otherwise
+  oneof target {
+    string url = 3;              // one address: path and query, starting with "/"
+    string url_pattern = 4;      // a regular expression on path and query, e.g. "^/blog/"
+    CacheTags tags = 5;          // pages with any of these Drupal cache tags
+    bool everything = 6;         // the tenant's whole cache (or one host's)
+  }
+}
+message CacheTags { repeated string tags = 1; }
+message PurgeVarnishCacheResponse { bool dry_run = 1; }  // true: planned and logged only
 
 message PullData {
   string move_id = 1;            // first message only
@@ -84,7 +102,7 @@ message NodeInfo {
   uint64 memory_bytes = 8;
   uint64 tenant_fs_bytes_total = 9;
   uint64 tenant_fs_bytes_free = 10;
-  map<string, string> component_versions = 11; // percona, openlitespeed, podman, xtrabackup, ...
+  map<string, string> component_versions = 11; // percona, nginx, podman, xtrabackup, ...
   google.protobuf.Timestamp now = 12;
 }
 
@@ -181,13 +199,39 @@ message TenantSpec {
   string username = 2;         // "t<uid>"
   bool   suspended = 3;
   ResourceLimits limits = 4;
-  repeated string php_versions = 5;     // lsphp containers to keep available
+  repeated string php_versions = 5;     // not used: the sites decide which PHP-FPM containers run
   repeated string ssh_public_keys = 6;  // SFTP (internal-sftp, chroot)
   // Websites' PHP mail goes to this mail node's submission port with this login. Empty:
   // the account has no mail, and the relay file is removed.
   string mail_relay_host = 7;
   string mail_relay_user = 8;
   optional string mail_relay_password = 9;  // one-shot: only when it changes; never stored by the agent
+  string web_server = 10;               // "apache" or "nginx"; empty (older panels) = apache
+  VarnishSpec varnish = 11;             // absent: off
+  RedisSpec redis = 12;                 // absent: off
+  PHPSpec php = 13;                     // absent: the agent's defaults
+}
+
+// VarnishSpec is an account's cache settings. DomainSpec.varnish says which sites use it.
+message VarnishSpec {
+  bool   enabled = 1;
+  string preset = 2;                    // "none", "wordpress" or "drupal11"
+  uint32 default_ttl_seconds = 3;       // 0 = 300
+  repeated string bypass_paths = 4;     // "/shop/api": never cached, with everything below
+  repeated string bypass_cookies = 5;   // requests with one of these skip the cache
+  // Allows clearing this account's cache: 64 hex digits. The panel adds it on delivery (it
+  // is never in the outbox); the agent keeps it in its root-only state and never logs it.
+  string purge_token = 6;
+}
+
+message RedisSpec {
+  bool   enabled = 1;
+  uint32 max_memory_mb = 2;             // 32 to 4096
+}
+
+message PHPSpec {
+  uint32 max_children = 1;              // most PHP processes per version, 1 to 200
+  uint32 max_upload_mb = 2;             // upload and request size, 1 to 128
 }
 
 message DomainSpec {
@@ -204,6 +248,9 @@ message DomainSpec {
   bool   suspended = 11;
   string waf = 12;                      // "" or "off", "detect" (log only), "on" (block)
   repeated uint32 waf_exceptions = 13;  // Core Rule Set rules this site leaves out
+  // The site's own Nginx rules, for accounts with the nginx web server. The agent parses
+  // them against an allowlist and writes only what it renders from the parsed form.
+  string nginx_rules = 14;
 }
 
 enum TLSMode {

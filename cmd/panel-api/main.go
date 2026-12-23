@@ -149,7 +149,7 @@ func serve(log *slog.Logger) error {
 	ui, err := web.New(db, web.Options{
 		CookieSecure: cfg.CookieSecure, Logger: log, PublicURL: cfg.PublicURL, UIURL: cfg.UIURL, Secrets: secrets, Nameservers: cfg.Nameservers, OAuth: oauth,
 		JoinToken: func(secret string) string { return enroll.FormatToken(secret, ca.Fingerprint()) },
-		Webmail:   mgr.WebmailLogin,
+		Webmail:   mgr.WebmailLogin, PurgeCache: mgr.PurgeCache,
 	})
 	if err != nil {
 		return err

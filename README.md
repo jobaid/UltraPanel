@@ -38,7 +38,7 @@ internal/agent          NodeAgent gRPC service, authorization, tenant reconciler
 internal/pki            master's internal CA (node + control-plane certificates)
 internal/enroll         node enrollment: POST /api/v1/enroll + the agent's client
 internal/nodes          master ↔ node: mTLS connections, heartbeat, outbox dispatcher, cert sync
-internal/webstack       OpenLiteSpeed vhost + listener section, lsphp Quadlet units (pure rendering)
+internal/webstack       Nginx, Apache, Varnish, PHP-FPM and Redis configuration (pure rendering); nginxval checks customers' Nginx rules
 internal/cpbackup       reads cPanel account backups for the importer (untrusted input)
 internal/acme           Let's Encrypt via lego (HTTP-01, webroot)
 internal/secretbox      envelope encryption (AES-256-GCM) for secrets the panel must hold briefly
@@ -133,12 +133,10 @@ panel-agent enroll -master https://panel.example.com -token opj1....
 ULTRAPANEL_ACME_ACCEPT_TOS=true ULTRAPANEL_ACME_EMAIL=ops@example.com panel-agent serve   # normally a systemd service
 ```
 
-Web nodes need OpenLiteSpeed in `/usr/local/lsws`, Podman 5 or later, an XFS `/srv/tenants` with
-`prjquota`, SELinux labels and rules as in `deploy/el10`, and a root folder per PHP version
-(`ULTRAPANEL_LSPHP_ROOT`, default `/var/lib/ultrapanel/php/{version}`) that includes `msmtp`
-and sets `sendmail_path = "/usr/bin/msmtp -C /etc/ultrapanel/relay/msmtprc -t -i --read-envelope-from"`.
-The agent owns
-ports 80 and 443 through a marked block at the end of `httpd_config.conf`.
+Web nodes run Nginx on ports 80 and 443, with Nginx, Apache and Varnish on loopback behind it, and
+each customer's PHP-FPM and Redis in rootless Podman containers (ADR-033). `deploy/el10/setup.sh` installs
+and configures all of it on EL10, loads the SELinux rules, and also moves a node that still uses
+OpenLiteSpeed. Start with the [runbooks](docs/04-runbooks.md). `ultrapanel-check-web` checks a node at any time.
 `ULTRAPANEL_ACME_ACCEPT_TOS=true` means you accept Let's Encrypt's subscriber agreement.
 Without it, sites keep a self-signed placeholder certificate.
 
@@ -187,9 +185,9 @@ the CA fingerprint, `panel-agent enroll`, the NodeAgent gRPC service over mTLS, 
 (ready/offline), and the outbox dispatcher. A new account becomes a Linux tenant on its node:
 user, home, cgroup limits and XFS quota.
 **Phase 2, slice 3 (sites): done.** Sites page (add with www alias, PHP version or static,
-document root, HSTS; remove). On the node: docroot created as the tenant, OpenLiteSpeed
-vhost plus the agent-managed :80/:443 listener block, a rootless lsphp container per tenant
-and PHP version (Podman Quadlet, removed when unused), and Let's Encrypt certificates
+document root, HSTS; remove). On the node: docroot created as the tenant, the web server's files
+(OpenLiteSpeed at first, now the stack of ADR-033), a rootless PHP container per tenant and PHP version
+(Podman Quadlet, removed when unused), and Let's Encrypt certificates
 (HTTP-01) with a placeholder until issued, renewal 30 days before expiry, and status shown
 in the panel.
 **Phase 2, slice 4 (databases): done.** Databases page: add or delete databases
@@ -322,14 +320,13 @@ tests of Phases 3–6 on real servers are still open.
 **Phase 6, slice 3 (Varnish per site): done.** On the **Sites** page a site's cache can be
 turned on, off or cleared (also `POST /api/v1/sites/{id}/cache`). Customers need the plan
 feature `varnish` to turn it on. A node without Varnish serves the site directly and the page
-says so (ADR-029). See [Varnish on web nodes](docs/00-project-overview.md#varnish-on-web-nodes-optional).
+says so. (First built for OpenLiteSpeed, ADR-029; now part of the web stack below.)
 
 **Phase 6, slice 4 (firewall per site): done.** On the **Sites** page each site's firewall can be
 off, log only or blocking, with rules to leave out (also `POST /api/v1/sites/{id}/firewall`).
-It uses OpenLiteSpeed's ModSecurity module and the OWASP Core Rule Set, which you install on the
-node; without them the site is served unprotected and the page says so (ADR-030). Customers need
-the plan feature `waf` to change it. See
-[Firewall on web nodes](docs/00-project-overview.md#firewall-on-web-nodes-optional).
+It uses Apache's ModSecurity module and the OWASP Core Rule Set, both from EL10's repositories, so it
+needs an account on Apache. Where it can't work, the site is served unprotected and the page says so
+(ADR-030, ADR-033). Customers need the plan feature `waf` to change it.
 
 **Phase 6, slice 5 (importing cPanel backups): done.** Put a full cPanel backup in the node's import
 folder and enter its name on a new account's page. The panel shows the sites and databases it
@@ -337,5 +334,14 @@ found, you pick, and it makes them and loads the files and data. Mail, DNS and c
 come along, and sites need their new database name, user and password (ADR-031). See
 [Importing a cPanel backup](docs/00-project-overview.md#importing-a-cpanel-backup). It hasn't been
 tried with a real cPanel backup yet. This was the last planned slice.
+
+**New web stack: done.** OpenLiteSpeed is replaced by Nginx in front and, per account, Apache or Nginx
+behind it, with PHP-FPM (ADR-033). On the new **Web server** page of an account (admins, resellers and customers):
+the web server, a Varnish cache with presets for WordPress and Drupal 11, clearing by page, prefix, pattern or Drupal tag, and
+a Redis of its own. Sites on Nginx have a page for their own Nginx rules, checked before they are used.
+`.htaccess` isn't read any more. Tested on one EL10 virtual machine, including the move from
+OpenLiteSpeed and the way back: see
+[what was tried](docs/00-project-overview.md#the-new-web-stack-on-the-same-server).
+
 The Phase 2 exit test passed on a real EL10 server (ADR-032); those of the later phases are open. See
 [docs/02-master-blueprint.md §9](docs/02-master-blueprint.md).

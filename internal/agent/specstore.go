@@ -14,7 +14,7 @@ import (
 )
 
 // SpecStore keeps the last applied spec of every resource on disk (agent state dir).
-// Node-wide files, such as the OLS listener maps, are rendered from all stored specs,
+// Node-wide files, such as Varnish's list of accounts, are rendered from all stored specs,
 // so they never depend on the order in which changes arrived.
 type SpecStore struct {
 	dir string
@@ -48,14 +48,7 @@ func (s *SpecStore) Put(kind, id string, m proto.Message) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
-		return err
-	}
-	tmp := p + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, p)
+	return writeState(p, b)
 }
 
 // Get loads a spec into m. It reports false if none is stored.

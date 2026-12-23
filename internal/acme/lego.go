@@ -1,6 +1,6 @@
 // Package acme obtains certificates from an ACME CA (Let's Encrypt by default) with
 // the lego library, answering HTTP-01 challenges from a webroot that every
-// OpenLiteSpeed vhost serves at /.well-known/acme-challenge/ (ADR-008).
+// edge Nginx serves at /.well-known/acme-challenge/ (ADR-008).
 package acme
 
 import (

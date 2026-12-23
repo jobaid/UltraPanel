@@ -45,7 +45,7 @@ records the desired state, and the node's agent makes the host match it.
 | Billing | FOSSBilling first (ADR-006) |
 | Rspamd state | Valkey on mail nodes only (ADR-012) |
 | Containers | Rootless Podman via Quadlet (ADR-007) |
-| Web server | OpenLiteSpeed per node (ADR-008) |
+| Web server | Nginx in front; Apache or Nginx per account behind it; Varnish in between if wanted; PHP-FPM and Redis per tenant (ADR-033) |
 | DNS | BIND 9 with catalog zones (ADR-009) |
 | File transfer | SFTP only, no FTP (ADR-010) |
 | Sign-in | Passkeys (WebAuthn) plus passwords (ADR-013) |
@@ -75,7 +75,7 @@ Admins / customers / FOSSBilling
 ┌──────────────────────────── node ──────────────────────────────┐
 │ panel-agent (NodeAgent service)                                 │
 │   TenantReconciler: Linux user, home, cgroup slice, XFS quota   │
-│   SiteReconciler: OpenLiteSpeed vhosts, lsphp Quadlet units     │
+│   SiteReconciler: Nginx, Apache, Varnish, PHP-FPM, Redis        │
 │   CertManager: Let's Encrypt HTTP-01 (lego), renewal            │
 │   DBReconciler: Percona schemas, users, grants                  │
 │   SpecStore + AppliedStore (last applied generation per item)   │
@@ -145,7 +145,7 @@ running them. That is how the whole system runs on Windows for development.
 | --- | --- |
 | **1. Admin UI** | Password sign-in (Argon2id, per-IP and per-user rate limits, equal timing for unknown users), sessions, two-layer CSRF, dashboard, nodes + one-time join tokens, plans, accounts (queued for the node). |
 | **2. Enrollment** | Internal CA, join token `opj1.<secret>.<ca-fingerprint>`, `panel-agent enroll` over HTTPS, the NodeAgent gRPC service over mTLS, heartbeat (ready/offline), outbox dispatcher, tenant reconciler (user, home, cgroup limits, XFS quota). |
-| **3. Sites** | Sites page: domain, www alias, PHP version or static, document root, HSTS. On the node: OLS vhost and the agent-managed listener block, a rootless lsphp container per tenant and PHP version, Let's Encrypt with placeholder certificate, renewal 30 days before expiry, status shown in the panel. |
+| **3. Sites** | Sites page: domain, www alias, PHP version or static, document root, HSTS. On the node: the web server's files, a rootless PHP container per tenant and PHP version, Let's Encrypt with placeholder certificate, renewal 30 days before expiry, status shown in the panel. (Built on OpenLiteSpeed; the web server part was replaced by ADR-033.) |
 | **4. Databases** | Databases page: databases `t<uid>_name` (utf8mb4) and users `t<uid>_name@localhost` with full access to chosen databases of the same account. Plan limits. Sealed one-shot passwords, in-order delivery, full grant sets, prefix checks on the agent. The socket folder is mounted read-only into PHP containers. |
 | **5. Passkeys** | Username-less passkey sign-in (button and autofill), Sign-in & security page (add up to 10, remove, new password, password off). Changes need a sign-in within 15 minutes and sign out other sessions. |
 | **6. Customer panel** | Customers sign in (password or passkey) and land in `/my`: an overview of their plan, server and usage, plus their own sites, databases, database users and sign-in methods. Every query is limited to their own account; pages follow the plan's feature set; a suspended account is read-only. |
@@ -189,11 +189,30 @@ Phase 5 exit test: a scheduled backup to OneDrive and a full restore, verified.
 | --- | --- | --- |
 | **1. Usage metering** | The panel asks every ready node (`GetUsage`, every 15 min) what each tenant uses: disk and inodes from its XFS project, CPU time and memory from its systemd slice, database bytes from Percona. One sample per account per round, kept 8 days. Customers see disk, files, databases, CPU over 24 h and memory on their overview, admins on the account page, with meters against the plan (ADR-027). | ✅ Done (dry run with canned reports; not yet on a real XFS volume) |
 | **2. Account moves** | An admin moves an account to another node from its page. The new node pulls the home with rsync over the agents' mTLS (`Pull`, allowed only to the node named in the move ticket), first while the sites are live. Then the sites freeze: the old node stops the tenant and locks its MySQL users, the new node copies what changed, the databases, the users with their password hashes and the certificates. One transaction switches the node, DNS records and mail relay password. The old node is cleaned up after an hour. A failure before the switch gives the account back (ADR-028). | ✅ Done (two agents in dry run over real mTLS: sites frozen about 0.3 s; not yet with real rsync and Percona) |
-| **3. Varnish** | A cache switch per site: OLS :443 → Varnish → OLS on loopback :8090 → lsphp. On, off and clear from the Sites page and the API; plan feature `varnish` for customers. A node without a working Varnish serves the site directly and says so (ADR-029). | ✅ Done (rendered config and commands checked; not yet run with real OpenLiteSpeed and Varnish) |
-| **4. WAF** | OLS ModSecurity with the OWASP Core Rule Set per site: off, log only or block, with rules to leave out, from the Sites page and the API; plan feature `waf` for customers. A node without it serves the site unprotected and says so (ADR-030). | ✅ Done (rendered config and commands checked; not yet run with the real module and rules) |
+| **3. Varnish** | A cache switch per site, on the Sites page and in the API; plan feature `varnish` for customers. A node without a working Varnish serves the site directly and says so (ADR-029). | ✅ Done, then rebuilt as part of the web stack below |
+| **4. WAF** | ModSecurity with the OWASP Core Rule Set per site: off, log only or block, with rules to leave out, from the Sites page and the API; plan feature `waf` for customers. Where it can't work, the site is served unprotected and the page says so (ADR-030). | ✅ Done, then rebuilt on Apache as part of the web stack below |
 | **5. Importers** | An admin imports a full cPanel backup into a new account from its page: the node reads the file, the page shows its sites and databases, the admin picks, and the panel makes them and loads files and data with the tenant's own rights. Mail, DNS, cron and PostgreSQL don't come along. Other panels' formats aren't read yet (ADR-031). | ✅ Done (made-up backups, stand-in tar and mysql processes; not yet with a real cPanel backup or Percona) |
 
 Phase 6 exit test: a live move with under 60 s of write freeze. `TestIntegrationAccountMove` passes it with two agents (recording runners, stand-in mysqldump and mysql processes); the run on real servers is still open.
+
+### After Phase 6: the web stack
+
+OpenLiteSpeed is replaced on every web node (ADR-033):
+
+```
+visitor ─ :80/:443 ─► edge Nginx ─┬──────────────────────────► origin Nginx  127.0.0.1:8081 ─┐
+                                  └─► Varnish 127.0.0.1:6081 ─► origin Apache 127.0.0.1:8082 ─┴─► PHP-FPM socket of the tenant
+```
+
+| What | Status |
+| --- | --- |
+| Apache or Nginx per account, changed on the **Web server** page while its sites stay online | ✅ Done, tried on EL10 |
+| Nginx rules per site (accounts on Nginx): parsed, checked against a list, written again from the parsed form | ✅ Done, tried on EL10 |
+| Varnish per account and site: presets for WordPress and Drupal 11, time, folders and cookies that skip it; clearing by page, prefix, pattern, tag or everything, from the panel and from PHP | ✅ Done, tried on EL10 with small test pages, not with a real WordPress or Drupal |
+| Redis per account: a cache on a unix socket, size limited by the plan, with settings to paste for WordPress and Drupal | ✅ Done, tried on EL10 with PHP's Redis extension |
+| Firewall on Apache with EL10's own packages | ✅ Done, tried on EL10 |
+| Move of a node from OpenLiteSpeed, and back | ✅ Done, tried on EL10 (see [the runbooks](04-runbooks.md)) |
+| These settings in the JSON API | not built |
 
 ---
 
@@ -341,8 +360,17 @@ resulting state for its node in one transaction.
 | `CreateSite` | Checks the plan's site limit and PHP versions (scoped). |
 | `SetSiteCache` | Turn a site's Varnish cache on or off, or clear it (scoped); queues only that site (`pushSite`). |
 | `SetSiteFirewall` | Set a site's firewall mode and the rules it leaves out (scoped). `changeSite` is shared with `SetSiteCache`. |
+| `SiteRules`, `SetSiteRules` | A site's own Nginx rules, and why a node refused them (scoped). |
 | `DeleteSite`, `ListSites` | Remove or list sites, limited to a `Scope`. |
 | `SyncCertificates` | Record certificate status reported by a node. |
+
+**Web server, cache and Redis** (`webstack.go`, all scoped)
+
+| Function | Purpose |
+| --- | --- |
+| `WebSettings` | An account's settings, what its plan allows, and whether the node has applied them. |
+| `SetWebServer`, `SetVarnish`, `SetRedis` | Change one of them and queue the account and its sites. |
+| `VarnishToken` | The account's purge token, sealed; made on first use. |
 
 **Databases**
 
@@ -427,6 +455,7 @@ resulting state for its node in one transaction.
 | `Service.ListCertificates` | Certificate status. |
 | `Service.RunJob`, `Service.GetJob` | Start a backup, restore or move job (web nodes), report a job's state. |
 | `Service.Pull`, `Mover.Serve`, `Tunnel` | Account moves: the old node runs one allowed command for the new node (the rsync sender, `rsyncSender`, rooted at the home; `dump <db>`; `users`; `cert <name>`) and streams its stdin and stdout. |
+| `Service.PurgeVarnishCache` | Clear an account's cache in Varnish: a page, a prefix, a pattern, tags or everything. |
 | `Service.GetUsage`, `UsageCollector.Collect` | Measure every tenant on a web node: XFS project report, slice `cpu.stat`/`memory.current`, schema sizes. |
 | `NewServer`, `SetServing` | gRPC server with health reporting. |
 | `Authorize`, `PeerNode` | Only the control-plane SPIFFE ID may call, except `Pull`, which a node may open; `Mover.Serve` then checks it against the move ticket. |
@@ -436,8 +465,8 @@ resulting state for its node in one transaction.
 | Reconciler | What it manages |
 | --- | --- |
 | `TenantReconciler.Apply` | Linux user, home, cgroup slice, XFS quota. On web nodes also the tenant's msmtp file for PHP mail (`/etc/ultrapanel/relay/<uid>/msmtprc`, owner-only), kept when a later spec carries no password; the agent's spec store never holds the password. |
-| `SiteReconciler.Apply`, `Init`, `Reload` | Vhost files, managed listener block, lsphp units. For cached sites also the origin vhost, `useVCL` (our VCL active in Varnish) and `clearCache` (bans). `wafInstalled` checks for the firewall's module and rules. |
-| `CertManager` (`Want`, `Forget`, `List`, `Run`, `RunOnce`) | Certificates. Also `EnsureDefaultCert`. |
+| `SiteReconciler` (`Apply`, `ApplyTenant`, `ConvergeAll`, `Run`, `Init`, `Reload`, `Purge`) | Everything that serves sites (ADR-033): edge and origin vhosts, `tenants.vcl`, PHP-FPM and Redis units. A change is written through a journal (`change.go`), tested, loaded, and put back if a step fails. `Run` goes through all tenants at start and every hour, one by one, and tidies what is left over. `units.go`: containers, socket folders, SELinux levels. `varnish.go`: compile, load and switch the VCL, and clear the cache. |
+| `CertManager` (`Want`, `Forget`, `List`, `Run`, `RunOnce`) | Certificates. |
 | `DBReconciler.ApplyDatabase`, `ApplyUser` | Tenant-prefix checks, password redaction. |
 | `MailReconciler.ApplyDomain`, `ApplyMailbox`, `ApplyAlias`, `Init` | On the `mail` role: checks every spec again, renders the Postfix tables (`domains`, `mailboxes`, `aliases`, built with `postmap lmdb:`) and the Dovecot passwd-file from all stored specs; makes the domain's DKIM key (RSA 2048) and reports only the public key (condition `DKIMKey`). A mailbox waits until its domain is on the node. Writes Valkey's `valkey.conf` and ACL, Rspamd's `redis.conf`, `dkim_signing.conf`, the selector map and `ratelimit.conf`; Rspamd files go live only after `rspamadm configtest`. A suspended domain's mailboxes get `nologin`. Sets up webmail at start: the Dovecot master login (`masters`), Roundcube's `config.inc.php` and the `ultrapanel_sso` plugin. `WebmailLogin` writes one-time tokens to `/run/ultrapanel/webmail`. |
 | `BackupRunner` (`Load`, `Start`, `Get`) | On web nodes: one backup job at a time. Checks the request again, writes the rclone config and restic password to tmpfs, `restic init` if the repository is new, `mysqldump` of each database, one `restic backup` of home folder and dumps (tag `uid=<uid>`), `restic forget --keep-within --prune`, then removes credentials and dumps. Backups leave out `.cache` and `.local/share/containers`. Restores (ADR-024): snapshot tag check, `restic restore --verify` to `/srv/tenants/.restore/<job>`, dump completeness check, copy into the home folder as the tenant (`setpriv`), each database saved then replaced (put back on failure), then the files swapped in by the tenant (`swapScript`). Job states in `jobs.json`; jobs cut off by a restart are failed. |
@@ -464,13 +493,15 @@ resulting state for its node in one transaction.
 * `ValidateDatabase`, `ValidateUser`.
 * XtraBackup command lines: `BackupArgv`, `PrepareArgv`, `LowPriority`.
 
-### `internal/webstack`: OpenLiteSpeed and PHP rendering (pure functions)
+### `internal/webstack`: the web stack's files (pure functions)
 
-* Validation: `ValidDomain`, `ValidDocroot`, `ValidPHP`, `ValidRedirect`, `Site.Validate`.
-* `Site.Cached`, `VCL` (the embedded `ultrapanel.vcl`), `VCLName`.
-* `Site.Firewalled`, `WAFConf` (the embedded `waf.conf`), `WAFFiles` (what the operator installs), `WAFLog`, `ValidWAFException`.
-* Rendering: `RenderVhconf`, `RenderOrigin` (the vhost behind Varnish), `RenderManaged`, `SpliceManaged`, `RenderLSPHPQuadlet`.
-* Paths: `Paths` (`Home`, `VhconfFile`, `CertFiles`, `PHPSocket`, `QuadletFile`, `MySQLSocketDir`); also `DefaultPaths`.
+* Validation: `ValidDomain`, `ValidDocroot`, `ValidPHP`, `ValidRedirect`, `ValidBypassPath`, `ValidPurgePattern`, `ValidCacheTags`; `Site.Validate`, `Account.Validate`. Every renderer checks its input again.
+* `nginx.go`: `NginxShared`, `RenderEdge`, `RenderOriginNginx`, `PreviewRules`. `apache.go`: `ApacheShared`, `RenderOriginApache`.
+* `varnish.go`: `default.vcl` (embedded), `RenderTenantsVCL`, `VCLName`. `waf.conf` (embedded), `WAFFiles`, `WAFLog`, `ValidWAFException`.
+* `quadlet.go`: `RenderPHPConf`, `RenderPHPUnit`, `RenderRedisConf`, `RenderRedisUnit`, `RenderTmpfiles`, `MCSLevel` (a tenant's own pair of SELinux categories).
+* `snippets.go`: the Redis settings for WordPress and Drupal shown in the panel.
+* `nginxval`: customers' Nginx rules. `Validate` parses them and checks every directive and argument against a list; `Config.Render` writes them from the parsed form; `ValidateAndRender` does both. Errors name the line. Has a fuzz test.
+* Paths: `Paths`, `DefaultPaths`.
 
 ### `internal/dnszone`: DNS records and BIND files (pure functions)
 
@@ -617,6 +648,10 @@ Generated Go code is in `gen/`; regenerate it with `make proto`.
 | `GET/POST /sites`, `POST /sites/{id}/delete` | admin | sites |
 | `POST /sites/{id}/firewall` | admin | `mode` (`off`, `detect`, `on`) and `except` (rule numbers); also under `/r`, and `/my` for customers + `waf` |
 | `POST /sites/{id}/cache` | admin | `action`: `on`, `off` or `clear` the Varnish cache (also under `/r` and `/my`) |
+| `GET /accounts/{id}/web` | admin | web server, cache and Redis of an account (also `/r/accounts/{id}/web` and `/my/web`) |
+| `POST …/web/server`, `…/web/varnish`, `…/web/redis` | admin | change them; customers need the plan features `varnish` and `redis` to turn those on, never to turn them off |
+| `POST …/web/purge` | admin | clear the cache: `kind` (`url`, `prefix`, `pattern`, `tags`, `all`), `site`, `value` |
+| `GET/POST /sites/{id}/rules` | admin | a site's own Nginx rules; `action` `check` only checks, `save` saves (also under `/r` and `/my`) |
 | `GET/POST /databases`, `POST /databases/{id}/delete` | admin | databases |
 | `GET/POST /dns`, `GET /dns/{id}`, `POST /dns/{id}/delete` | admin | DNS zones (the same under `/r` for resellers and `/my` for customers + `dns`) |
 | `POST /dns/{id}/records`, `POST /dns/{id}/records/{rid}/delete` | admin | records |
@@ -759,6 +794,8 @@ Migrations live in `internal/paneldb/migrations`:
 * `0016_waf.sql`: `domains.waf_mode` and `waf_exceptions`.
 * `0017_imports.sql`: `account_imports` (file, step, job, what the backup holds, what gets loaded,
   the sealed database password until the load is done; one open import per account).
+* `0018_web_stack.sql`: the accounts' web server, Varnish and Redis settings and sealed purge token,
+  `domains.nginx_rules`, and the plans' `php_max_children`, `max_upload_mb` and `redis_max_mb`.
 
 **Tables**
 
@@ -802,8 +839,8 @@ Migrations live in `internal/paneldb/migrations`:
 | `ULTRAPANEL_AGENT_LISTEN` | `:7443` | gRPC listen address |
 | `ULTRAPANEL_AGENT_DIR` | `/etc/ultrapanel/agent` | node key, certificate, CA, node.json |
 | `ULTRAPANEL_AGENT_DRYRUN` | `true` off Linux | log instead of changing the host |
-| `ULTRAPANEL_OLS_ROOT` | `/usr/local/lsws` | OpenLiteSpeed |
-| `ULTRAPANEL_LSPHP_ROOT` | `/var/lib/ultrapanel/php/{version}` | root folder of the PHP containers, one per version, shared read-only by every tenant (ADR-032; `deploy/el10/setup.sh` makes it); must include `msmtp` and set `sendmail_path = "/usr/bin/msmtp -C /etc/ultrapanel/relay/msmtprc -t -i --read-envelope-from"` |
+| `ULTRAPANEL_PHP_ROOT` | `/var/lib/ultrapanel/php-fpm/{version}` | root folder of the PHP containers, one per version, shared read-only by every tenant (`deploy/el10/setup.sh` makes it) |
+| `ULTRAPANEL_REDIS_ROOT` | `/var/lib/ultrapanel/redis/current` | root folder of the Redis containers, shared read-only |
 | `ULTRAPANEL_ACME_EMAIL` | (none) | expiry notices |
 | `ULTRAPANEL_ACME_DIRECTORY` | Let's Encrypt production | ACME server |
 | `ULTRAPANEL_ACME_ACCEPT_TOS` | `false` | must be `true` to request certificates |
@@ -850,36 +887,10 @@ GOOS=linux GOARCH=amd64 go build -o bin/ ./cmd/...
 * `internal/nodes` runs enrollment → mTLS agent → dispatch end to end, and a move between two agents.
 * `internal/web` uses a software authenticator (`softauthn_test.go`) for passkey ceremonies.
 
-### Varnish on web nodes (optional)
+### Web nodes
 
-Needed only for sites with the cache on. Not yet tried on a real server. Run `dnf install varnish`,
-then in `systemctl edit varnish` bind it to loopback, start it with the agent's VCL and bring it
-back if it stops:
-
-```ini
-[Service]
-ExecStart=
-ExecStart=/usr/sbin/varnishd -a 127.0.0.1:6081 -f /etc/varnish/ultrapanel.vcl -s malloc,512m
-Restart=always
-```
-
-Compare `ExecStart` with the packaged unit first and keep its other options. The agent writes
-`ultrapanel.vcl` when it starts, so start the agent before Varnish. For real visitor addresses in
-PHP and `.htaccess`, set `useIpInProxyHeader 2` (trusted addresses only) in OpenLiteSpeed's
-`httpd_config.conf` and add `127.0.0.1T` to the allow list of its `accessControl`.
-
-### Firewall on web nodes (optional)
-
-Needed only for sites with the firewall on. Not yet tried on a real server.
-
-1. `dnf install ols-modsecurity` (LiteSpeed's repository) puts the module in
-   `/usr/local/lsws/modules/mod_security.so`. Remove any `module mod_security` block of your own
-   from `httpd_config.conf`; the agent writes one.
-2. Get a Core Rule Set 4.x release from <https://github.com/coreruleset/coreruleset/releases>
-   (4.25 is the long-term one) and check its signature. Its notes ask for libmodsecurity 3.0.16 or
-   later. Unpack it so that `/etc/ultrapanel/waf/crs/` holds `crs-setup.conf` (renamed from
-   `crs-setup.conf.example`) and `rules/`, all readable by everyone.
-3. On the Sites page choose **Change** and **Save** for each site that said "not installed".
+`deploy/el10/setup.sh` sets up everything a web node needs, and `ultrapanel-check-web` checks it. Ports, files, purge
+requests, what to do when something fails, and the move from OpenLiteSpeed are in [the runbooks](04-runbooks.md).
 
 ### DNS node setup (BIND 9.18 on EL10)
 
@@ -997,7 +1008,7 @@ ssl = required
 
 Webmail: install Roundcube (1.6 or later) from its release archive into
 `/usr/share/roundcubemail` with PHP 8 (`php-pdo` with SQLite, `php-intl`, `php-mbstring`), and
-serve that folder at `https://<mail node>/` with OpenLiteSpeed, running PHP as a `roundcube`
+serve that folder at `https://<mail node>/` with Nginx and PHP-FPM, running PHP as a `roundcube`
 user and group (the agent makes `/var/lib/roundcube` and the token folder for it). Only
 `public_html` needs to be reachable if your Roundcube version has it. The agent writes
 Roundcube's configuration; don't run its installer.
@@ -1023,14 +1034,37 @@ Run on 2026-12-21 on AlmaLinux 10.3 (SELinux enforcing, 2 CPUs, 3 GB of memory) 
 | Terminate | sites, processes, database and user gone, login locked, files kept |
 | Restart of the server, with one customer suspended | everything starts by itself; lifting the suspension revives the site |
 
-The bugs it found are listed in ADR-032. All are fixed.
+The bugs it found are listed in ADR-032. All are fixed. These tests ran on OpenLiteSpeed.
+
+### The new web stack on the same server
+
+Run on 2026-12-22 on the same virtual machine: Nginx, Apache 2.4 with ModSecurity 2.9 and Core Rule Set, Varnish 7.6.1,
+PHP-FPM 8.4.29 and Redis 7.4.9, with one account and one site.
+
+| Tried | Result |
+| --- | --- |
+| Setup on an empty server, then node, account and site made through the panel | works; every check of `ultrapanel-check-web` passes |
+| Move from OpenLiteSpeed with `setup.sh`, and setup again afterwards | works; the site was away for about 3 s at the move, and not at all during the second run |
+| The way back in the runbook, then the move again | works; the site was away for about 6 s |
+| Both origins: PHP, static files, clean addresses, uploads, hidden files, faked visitor addresses | the same answers from both |
+| Switching Apache ↔ Nginx, and the cache on and off, with requests running | none failed |
+| Nginx rules: a wrong one, then `return 410` and `deny all` | refused with its reason; the others work |
+| Varnish: hits, skipped folders and cookies, clearing in all five ways, and from PHP | works; without the token, or from outside, clearing is refused |
+| Varnish stopped and started with requests running | none failed |
+| Redis on and off | PHP reaches it over its socket; the plan's memory limit is set |
+| Firewall off, log only, block | an SQL injection passes, is logged, gets a 403; ordinary requests, uploads and JSON pass |
+| Suspend and lift | 503 page, containers stopped, and back |
+| Restart of the server | the site answered 18 s after the start of the system |
+| Power cut right after a change | everything came back; before a fix, the agent's own records could end up empty |
+| The agent's records lost | sites stay up, the agent changes nothing and says which site it doesn't know; sending the account again repairs it |
+| From a customer's PHP | no capabilities, only its own home, programs can't be started; of the server's own ports only the one for clearing the cache answers |
+| SELinux | enforcing all the time; nothing refused in normal use |
 
 ### Gaps
 
 * **Only one EL10 server has been tried**: a virtual machine that was master, web and db node at
   once (see [Test on a real EL10 server](#test-on-a-real-el10-server)). Not tried there: Let's
-  Encrypt, Varnish, the firewall (OpenLiteSpeed's workers run as `lswrkr`, not `nobody`, so check
-  that they can write its log), mail, DNS, backups, two servers and a live move, and aarch64.
+  Encrypt, mail, DNS, backups, two servers and a live move, and aarch64.
 * **Updating PHP** means building its folder again and restarting the server (ADR-032).
 * **Passkeys** were tested with a software authenticator, not a real device.
 * **Databases**: no remote (`%`) hosts, only full-access grants, no size reporting yet. Suspending
@@ -1073,13 +1107,10 @@ The bugs it found are listed in ADR-032. All are fixed.
   mailbox usage display.
   Removed mailboxes' mail stays on the node's disk. Lowering a plan's mailbox size doesn't shrink
   existing mailboxes. Mailbox passwords are made by the panel, not chosen.
-* **Firewall**: tested only as rendered config. To check on a real node: the rules load without
-  `setSecRule` errors, a test attack gets a 403 on one site and passes on another, and a rule
-  left out stops matching. The panel doesn't show the firewall log. CRS plugins aren't loaded.
-* **Varnish**: tested only as rendered config and recorded commands. To check on a real node: the
-  VCL compiles, OpenLiteSpeed passes on the visitor's `Host` and adds their address to
-  `X-Forwarded-For` (the VCL trusts the last address OpenLiteSpeed adds), and `HTTPS=on` reaches
-  PHP. The agent doesn't watch Varnish between changes.
+* **Web stack** (ADR-033): on the test machine some container restarts took up to two minutes. VirtualBox had frozen the machine's clock, and Linux charged the
+  lost time to the tenant's CPU limit; to be watched on a real server. `.htaccess` isn't read. The firewall needs Apache and doesn't look into JSON bodies, and the
+  panel doesn't show its log. Not tried: real WordPress and Drupal sites, their cache plugins, many accounts on one
+  server, and load. If a node loses its records, the master doesn't send them again by itself (see the runbooks). Moving to it with several nodes hasn't been tried either. The settings aren't in the JSON API.
 * **Account moves**: tested with two agents in dry run over real mTLS, not yet with real rsync,
   Percona and XFS. Node certificates issued before this slice lack the client usage a move
   needs: re-enroll those nodes (node certificate rotation isn't built yet). The freeze includes

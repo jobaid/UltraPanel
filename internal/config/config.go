@@ -40,8 +40,8 @@ type Agent struct {
 	ListenAddr   string // ULTRAPANEL_AGENT_LISTEN
 	IdentityDir  string // ULTRAPANEL_AGENT_DIR: node.key, node.crt, ca.crt, node.json (written by enroll)
 	DryRun       bool   // ULTRAPANEL_AGENT_DRYRUN: plan host changes without running them (default on non-Linux)
-	OLSRoot      string // ULTRAPANEL_OLS_ROOT (OpenLiteSpeed install dir)
-	LSPHPRoot    string // ULTRAPANEL_LSPHP_ROOT ("{version}" is replaced, e.g. 8.4)
+	PHPRoot      string // ULTRAPANEL_PHP_ROOT: root folder of the PHP containers ("{version}" is replaced, e.g. 8.4)
+	RedisRoot    string // ULTRAPANEL_REDIS_ROOT: root folder of the Redis containers
 	ACMEEmail    string // ULTRAPANEL_ACME_EMAIL (optional expiry notices)
 	ACMEDir      string // ULTRAPANEL_ACME_DIRECTORY (default Let's Encrypt production)
 	ACMETOS      bool   // ULTRAPANEL_ACME_ACCEPT_TOS: the operator accepts the CA's subscriber agreement
@@ -93,8 +93,8 @@ func LoadAgent() (Agent, error) {
 		ListenAddr:   env("ULTRAPANEL_AGENT_LISTEN", ":7443"),
 		IdentityDir:  env("ULTRAPANEL_AGENT_DIR", "/etc/ultrapanel/agent"),
 		DryRun:       envBool("ULTRAPANEL_AGENT_DRYRUN", runtime.GOOS != "linux"),
-		OLSRoot:      env("ULTRAPANEL_OLS_ROOT", "/usr/local/lsws"),
-		LSPHPRoot:    env("ULTRAPANEL_LSPHP_ROOT", "/var/lib/ultrapanel/php/{version}"),
+		PHPRoot:      env("ULTRAPANEL_PHP_ROOT", "/var/lib/ultrapanel/php-fpm/{version}"),
+		RedisRoot:    env("ULTRAPANEL_REDIS_ROOT", "/var/lib/ultrapanel/redis/current"),
 		ACMEEmail:    os.Getenv("ULTRAPANEL_ACME_EMAIL"),
 		ACMEDir:      os.Getenv("ULTRAPANEL_ACME_DIRECTORY"),
 		ACMETOS:      envBool("ULTRAPANEL_ACME_ACCEPT_TOS", false),

@@ -4,7 +4,5 @@
 .env
 /.graphify/
 /deploy/el10/panel-*
-/deploy/el10/litespeed.repo
-/deploy/el10/RPM-GPG-KEY-litespeed
 /.engram/
 /.claude/settings.local.json

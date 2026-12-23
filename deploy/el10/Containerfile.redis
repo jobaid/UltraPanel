@@ -1,0 +1,9 @@
+# Redis for tenants' caches, reached through a unix socket only. Built by setup.sh.
+# 7.4 has a licence (RSALv2/SSPLv1) that limits offering Redis itself as a service. Valkey
+# is a drop-in replacement: build with
+#   REDIS_IMAGE=docker.io/valkey/valkey@sha256:… ./setup.sh
+ARG IMAGE
+FROM ${IMAGE}
+RUN set -e; for p in server cli; do \
+      command -v redis-$p >/dev/null || ln -s "$(command -v valkey-$p)" /usr/local/bin/redis-$p; done; \
+    redis-server --version; mkdir -p /run/redis /etc/ultrapanel; touch /etc/ultrapanel/redis.conf # places for mounts

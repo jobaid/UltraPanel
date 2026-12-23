@@ -15,7 +15,6 @@ import (
 
 	agentv1 "github.com/jobaid/UltraPanel/gen/ultrapanel/agent/v1"
 	perconamysql "github.com/jobaid/UltraPanel/internal/datastore/percona_mysql"
-	"github.com/jobaid/UltraPanel/internal/webstack"
 )
 
 type fakeEngine struct {
@@ -178,23 +177,5 @@ func TestServiceDatabaseRouting(t *testing.T) {
 	}
 	if _, ok := applied.Get(kindDatabaseUser, "u1"); ok {
 		t.Fatal("failed apply was recorded")
-	}
-}
-
-func TestQuadletMySQLMount(t *testing.T) {
-	p := webstack.DefaultPaths()
-	q, err := p.RenderLSPHPQuadlet(100001, "8.4")
-	if err != nil || strings.Contains(string(q), "mysqld") {
-		t.Fatalf("no db role: %v\n%s", err, q)
-	}
-	p.MySQLSocketDir = "/run/mysqld"
-	if q, err = p.RenderLSPHPQuadlet(100001, "8.4"); err != nil || !strings.Contains(string(q), "\nVolume=/run/mysqld:/run/mysqld:ro\n") {
-		t.Fatalf("db role: %v\n%s", err, q)
-	}
-	for _, bad := range []string{"run/mysqld", "/run/my sqld", "/run/mysqld/", "/run/x:/etc:rw"} {
-		p.MySQLSocketDir = bad
-		if _, err := p.RenderLSPHPQuadlet(100001, "8.4"); err == nil {
-			t.Fatalf("accepted %q", bad)
-		}
 	}
 }

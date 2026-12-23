@@ -15,7 +15,6 @@ import (
 	"math/big"
 	"os"
 	"path"
-	"path/filepath"
 	"slices"
 	"sort"
 	"sync"
@@ -54,7 +53,7 @@ const (
 )
 
 // CertManager issues and renews site certificates in the background. Until a real
-// certificate exists, each site uses a self-signed placeholder, so OLS can always load
+// certificate exists, each site uses a self-signed placeholder, so Nginx can always load
 // the vhost and answer the ACME HTTP-01 challenge on :80.
 type CertManager struct {
 	StateFile string                               // JSON file in the agent state dir
@@ -62,7 +61,7 @@ type CertManager struct {
 	FS        HostFS
 	Issuer    Issuer // nil: ACME disabled (dry run, or terms not accepted)
 	Disabled  string // why Issuer is nil, reported as last_error
-	OnIssued  func() // called after new files are written (reload OLS)
+	OnIssued  func() // called after new files are written (reload Nginx)
 	Log       *slog.Logger
 	Now       func() time.Time
 
@@ -96,14 +95,7 @@ func (m *CertManager) Load() error {
 
 func (m *CertManager) saveLocked() error {
 	b, _ := json.MarshalIndent(m.certs, "", " ")
-	if err := os.MkdirAll(filepath.Dir(m.StateFile), 0o700); err != nil {
-		return err
-	}
-	tmp := m.StateFile + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, m.StateFile)
+	return writeState(m.StateFile, b)
 }
 
 func (m *CertManager) kick() {
@@ -150,7 +142,9 @@ func (m *CertManager) Want(domainID, name string, sans []string) error {
 // Forget drops a domain's certificate state and files.
 func (m *CertManager) Forget(domainID, name string) error {
 	m.mu.Lock()
-	delete(m.certs, domainID)
+	if c := m.certs[domainID]; c != nil && c.Name == name { // not after a rename: the state is the new name's
+		delete(m.certs, domainID)
+	}
 	err := m.saveLocked()
 	m.mu.Unlock()
 	if err != nil {
@@ -314,19 +308,4 @@ func selfSigned(sans []string) (certPEM, keyPEM []byte, err error) {
 	}
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}),
 		pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: kder}), nil
-}
-
-// EnsureDefaultCert writes the listener's fallback certificate if missing.
-func EnsureDefaultCert(fsys HostFS, cert, key string) error {
-	if fsys.Exists(cert) && fsys.Exists(key) {
-		return nil
-	}
-	c, k, err := selfSigned(nil)
-	if err != nil {
-		return err
-	}
-	if err := fsys.WriteFile(key, k, 0o600); err != nil {
-		return err
-	}
-	return fsys.WriteFile(cert, c, 0o644)
 }

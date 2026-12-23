@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -102,14 +101,7 @@ func (b *BackupRunner) saveLocked() error {
 		}
 	}
 	raw, _ := json.Marshal(b.jobs)
-	if err := os.MkdirAll(filepath.Dir(b.StateFile), 0o700); err != nil {
-		return err
-	}
-	tmp := b.StateFile + ".tmp"
-	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, b.StateFile)
+	return writeState(b.StateFile, raw)
 }
 
 func (b *BackupRunner) set(id string, st agentv1.JobProgress_State, msg string, result map[string]string) {

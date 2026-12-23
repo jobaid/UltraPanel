@@ -5,6 +5,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"slices"
 	"sort"
 
 	"github.com/jackc/pgx/v5"
@@ -58,6 +59,9 @@ func (db *DB) Migrate(ctx context.Context) ([]string, error) {
 				return err
 			}
 			applied = append(applied, name)
+		}
+		if slices.Contains(applied, "0018_web_stack.sql") {
+			return pushEveryAccount(ctx, tx) // nodes learn each account's web server and cache settings
 		}
 		return nil
 	})

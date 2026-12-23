@@ -13,6 +13,7 @@
         <tr><td class="muted">Linux user</td><td><code>t{{.UID}}</code></td></tr>
         <tr><td class="muted">Setup</td>
           <td><span class="badge {{if ge .Observed .Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Desired .Observed}}</span></td></tr>
+        <tr><td class="muted">Web server</td><td><a href="{{$.Viewer.Base}}/accounts/{{.ID}}/web">Web server, cache and Redis</a></td></tr>
         <tr><td class="muted">Sites</td><td>{{.Sites}}{{if .MaxDomains}} of {{.MaxDomains}}{{end}}</td></tr>
         <tr><td class="muted">Databases</td><td>{{.Databases}}{{if .MaxDatabases}} of {{.MaxDatabases}}{{end}} · {{.DatabaseUsers}} user{{if ne .DatabaseUsers 1}}s{{end}}</td></tr>
         <tr><td class="muted">Created</td><td>{{date .CreatedAt}}</td></tr>

@@ -52,12 +52,17 @@ func main() {
 		err = serve(log)
 	case "enroll":
 		err = enrollCmd(args)
+	case "init-web": // for setup.sh: what Nginx, Apache and Varnish need to start on a new server
+		var cfg config.Agent
+		if cfg, err = config.LoadAgent(); err == nil {
+			err = (&agent.SiteReconciler{Paths: webPaths(cfg, nil), Runner: agent.ExecRunner{}, FS: agent.RealFS{}, Log: log}).Init(context.Background())
+		}
 	case "tunnel":
 		err = tunnelCmd(args)
 	case "version":
 		fmt.Println(version.Version)
 	default:
-		err = fmt.Errorf("unknown command %q (want serve, enroll, tunnel or version)", cmd)
+		err = fmt.Errorf("unknown command %q (want serve, enroll, init-web, tunnel or version)", cmd)
 	}
 	if err != nil {
 		log.Error("panel-agent "+cmd+" failed", "err", err)
@@ -288,14 +293,18 @@ func serve(log *slog.Logger) error {
 	return nil
 }
 
-func newSites(ctx context.Context, cfg config.Agent, roles []string, log *slog.Logger, runner agent.Runner, hostFS agent.HostFS,
-	specs *agent.SpecStore, applied *agent.AppliedStore) (*agent.SiteReconciler, error) {
+func webPaths(cfg config.Agent, roles []string) webstack.Paths {
 	paths := webstack.DefaultPaths()
-	paths.OLSRoot, paths.TenantRoot, paths.LSPHPRoot = cfg.OLSRoot, cfg.TenantRoot, cfg.LSPHPRoot
+	paths.TenantRoot, paths.PHPRoot, paths.RedisRoot = cfg.TenantRoot, cfg.PHPRoot, cfg.RedisRoot
 	if slices.Contains(roles, "db") {
 		paths.MySQLSocketDir = path.Dir(cfg.MySQLSocket)
 	}
+	return paths
+}
 
+func newSites(ctx context.Context, cfg config.Agent, roles []string, log *slog.Logger, runner agent.Runner, hostFS agent.HostFS,
+	specs *agent.SpecStore, applied *agent.AppliedStore) (*agent.SiteReconciler, error) {
+	paths := webPaths(cfg, roles)
 	certs := &agent.CertManager{
 		StateFile: filepath.Join(cfg.StateDir, "certs.json"), CertFiles: paths.CertFiles, FS: hostFS, Log: log,
 	}
@@ -319,10 +328,8 @@ func newSites(ctx context.Context, cfg config.Agent, roles []string, log *slog.L
 	}
 	sites := &agent.SiteReconciler{
 		Paths: paths, Runner: runner, FS: hostFS, Specs: specs, Applied: applied, Certs: certs,
-		StateDir: cfg.StateDir, OLSUser: "nobody", OLSGroup: "nobody", DryRun: cfg.DryRun, Log: log,
-	}
-	if err := sites.Init(); err != nil {
-		return nil, fmt.Errorf("web role setup: %w", err)
+		StateDir: cfg.StateDir, VarnishURL: "http://" + webstack.VarnishAddr, DryRun: cfg.DryRun, Log: log,
+		StartWait: 15 * time.Second, Settle: time.Second,
 	}
 	certs.OnIssued = func() {
 		if err := sites.Reload(ctx); err != nil {
@@ -330,6 +337,7 @@ func newSites(ctx context.Context, cfg config.Agent, roles []string, log *slog.L
 		}
 	}
 	go certs.Run(ctx)
+	go sites.Run(ctx)
 	return sites, nil
 }
 

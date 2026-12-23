@@ -1,22 +1,25 @@
-# PHP for tenants' sites: LiteSpeed's lsphp on EL10, with msmtp for PHP mail.
-# Built by setup.sh, which copies the host's LiteSpeed repository files here.
-FROM quay.io/almalinuxorg/almalinux:10
+# PHP-FPM for tenants' sites on EL10: PHP and its extensions from Remi's repository, msmtp
+# for PHP mail. Built by setup.sh, once for each PHP version (TAG is "84" for 8.4).
+# AlmaLinux 10 as of 2026-11-16. "dnf upgrade" below brings in what was fixed since.
+FROM quay.io/almalinuxorg/almalinux@sha256:498b0b31dab82c3be22ac50efb8bf865adce85576495da20de8cedc48b29eec6
 ARG TAG
-COPY litespeed.repo /etc/yum.repos.d/
-COPY RPM-GPG-KEY-litespeed /etc/pki/rpm-gpg/
-# msmtp is in EPEL. LiteSpeed builds PHP for EL10 against ICU and Oniguruma from Remi.
 RUN printf 'timeout=10\nminrate=20k\n' >> /etc/dnf/dnf.conf \
+ && dnf -y upgrade \
  && dnf -y install epel-release https://rpms.remirepo.net/enterprise/remi-release-10.rpm \
- && dnf -y install msmtp ca-certificates lsphp${TAG} lsphp${TAG}-common lsphp${TAG}-mysqlnd lsphp${TAG}-pdo \
-      lsphp${TAG}-mbstring lsphp${TAG}-xml lsphp${TAG}-gd lsphp${TAG}-intl lsphp${TAG}-bcmath lsphp${TAG}-zip \
-      lsphp${TAG}-soap lsphp${TAG}-sodium \
- && { [ "$TAG" -ge 85 ] || dnf -y install lsphp${TAG}-opcache; } \
+ && dnf -y install msmtp ca-certificates php${TAG}-php-fpm php${TAG}-php-mysqlnd php${TAG}-php-pdo \
+      php${TAG}-php-mbstring php${TAG}-php-xml php${TAG}-php-gd php${TAG}-php-intl php${TAG}-php-bcmath \
+      php${TAG}-php-pecl-zip php${TAG}-php-soap php${TAG}-php-sodium php${TAG}-php-pecl-redis6 php${TAG}-php-pecl-apcu \
+ && { [ "$TAG" -ge 85 ] || dnf -y install php${TAG}-php-opcache; } \
  && dnf clean all \
- && ln -s /usr/local/lsws/lsphp${TAG}/bin/lsphp /usr/local/bin/lsphp
-RUN set -e; dir=$(lsphp -i | sed -n 's/<[^>]*>/ /g; s/^ *Scan this dir for additional .ini files *\(=>\)\? *//p' | tr -d ' '); \
-    test -d "$dir"; \
-    printf '%s\n' 'sendmail_path = "/usr/bin/msmtp -C /etc/ultrapanel/relay/msmtprc -t -i --read-envelope-from"' \
-      'mysqli.default_socket = /run/mysqld/mysqld.sock' 'pdo_mysql.default_socket = /run/mysqld/mysqld.sock' \
-      'expose_php = Off' 'upload_max_filesize = 64M' 'post_max_size = 64M' > "$dir/99-ultrapanel.ini"
+ && ln -s /opt/remi/php${TAG}/root/usr/sbin/php-fpm /usr/local/bin/php-fpm
+# Settings that are the same for every tenant. The rest is in the pool configuration that
+# panel-agent writes for each one.
+RUN printf '%s\n' 'expose_php = Off' 'mysqli.default_socket = /run/mysqld/mysqld.sock' \
+      'pdo_mysql.default_socket = /run/mysqld/mysqld.sock' 'opcache.memory_consumption = 128' \
+      'opcache.max_accelerated_files = 20000' 'apc.shm_size = 32M' 'max_input_vars = 3000' \
+      > /etc/opt/remi/php${TAG}/php.d/99-ultrapanel.ini
+# All that sites need, or the build fails.
+RUN set -e; for m in redis mysqli pdo_mysql gd intl mbstring xml dom zip sodium curl 'Zend OPcache'; do \
+      php-fpm -m | grep -qix "$m" || { echo "PHP lacks $m" >&2; exit 1; }; done
 # Places for the container's mounts: its root is read-only.
-RUN mkdir -p /srv/tenants /etc/ultrapanel/relay
+RUN mkdir -p /srv/tenants /etc/ultrapanel/relay /run/php-fpm && touch /etc/ultrapanel/php-fpm.conf

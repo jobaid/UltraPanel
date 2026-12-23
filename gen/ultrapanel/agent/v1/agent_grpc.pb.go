@@ -50,6 +50,7 @@ const (
 	NodeAgent_RotateCertificate_FullMethodName  = "/ultrapanel.agent.v1.NodeAgent/RotateCertificate"
 	NodeAgent_CreateWebmailLogin_FullMethodName = "/ultrapanel.agent.v1.NodeAgent/CreateWebmailLogin"
 	NodeAgent_Pull_FullMethodName               = "/ultrapanel.agent.v1.NodeAgent/Pull"
+	NodeAgent_PurgeVarnishCache_FullMethodName  = "/ultrapanel.agent.v1.NodeAgent/PurgeVarnishCache"
 )
 
 // NodeAgentClient is the client API for NodeAgent service.
@@ -84,6 +85,10 @@ type NodeAgentClient interface {
 	// an open move ticket. The first message names the move and the command; after that the
 	// caller sends the command's stdin and gets its stdout.
 	Pull(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[PullData, PullData], error)
+	// PurgeVarnishCache drops cached pages of one tenant (web role, ADR-033). It names the
+	// tenant, never a purge token: the agent uses the token it stored with the tenant's spec,
+	// and refuses hosts that aren't the tenant's.
+	PurgeVarnishCache(ctx context.Context, in *PurgeVarnishCacheRequest, opts ...grpc.CallOption) (*PurgeVarnishCacheResponse, error)
 }
 
 type nodeAgentClient struct {
@@ -226,6 +231,16 @@ func (c *nodeAgentClient) Pull(ctx context.Context, opts ...grpc.CallOption) (gr
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type NodeAgent_PullClient = grpc.BidiStreamingClient[PullData, PullData]
 
+func (c *nodeAgentClient) PurgeVarnishCache(ctx context.Context, in *PurgeVarnishCacheRequest, opts ...grpc.CallOption) (*PurgeVarnishCacheResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PurgeVarnishCacheResponse)
+	err := c.cc.Invoke(ctx, NodeAgent_PurgeVarnishCache_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NodeAgentServer is the server API for NodeAgent service.
 // All implementations must embed UnimplementedNodeAgentServer
 // for forward compatibility.
@@ -258,6 +273,10 @@ type NodeAgentServer interface {
 	// an open move ticket. The first message names the move and the command; after that the
 	// caller sends the command's stdin and gets its stdout.
 	Pull(grpc.BidiStreamingServer[PullData, PullData]) error
+	// PurgeVarnishCache drops cached pages of one tenant (web role, ADR-033). It names the
+	// tenant, never a purge token: the agent uses the token it stored with the tenant's spec,
+	// and refuses hosts that aren't the tenant's.
+	PurgeVarnishCache(context.Context, *PurgeVarnishCacheRequest) (*PurgeVarnishCacheResponse, error)
 	mustEmbedUnimplementedNodeAgentServer()
 }
 
@@ -303,6 +322,9 @@ func (UnimplementedNodeAgentServer) CreateWebmailLogin(context.Context, *CreateW
 }
 func (UnimplementedNodeAgentServer) Pull(grpc.BidiStreamingServer[PullData, PullData]) error {
 	return status.Error(codes.Unimplemented, "method Pull not implemented")
+}
+func (UnimplementedNodeAgentServer) PurgeVarnishCache(context.Context, *PurgeVarnishCacheRequest) (*PurgeVarnishCacheResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PurgeVarnishCache not implemented")
 }
 func (UnimplementedNodeAgentServer) mustEmbedUnimplementedNodeAgentServer() {}
 func (UnimplementedNodeAgentServer) testEmbeddedByValue()                   {}
@@ -523,6 +545,24 @@ func _NodeAgent_Pull_Handler(srv interface{}, stream grpc.ServerStream) error {
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type NodeAgent_PullServer = grpc.BidiStreamingServer[PullData, PullData]
 
+func _NodeAgent_PurgeVarnishCache_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PurgeVarnishCacheRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeAgentServer).PurgeVarnishCache(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NodeAgent_PurgeVarnishCache_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeAgentServer).PurgeVarnishCache(ctx, req.(*PurgeVarnishCacheRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // NodeAgent_ServiceDesc is the grpc.ServiceDesc for NodeAgent service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -569,6 +609,10 @@ var NodeAgent_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateWebmailLogin",
 			Handler:    _NodeAgent_CreateWebmailLogin_Handler,
+		},
+		{
+			MethodName: "PurgeVarnishCache",
+			Handler:    _NodeAgent_PurgeVarnishCache_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

@@ -11,6 +11,7 @@ package nodes
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -166,8 +167,8 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 		Disabled: "dry run: ACME not attempted"}
 	certs.Load()
 	sites := &agent.SiteReconciler{Paths: paths, Runner: dry, FS: dryFS, Specs: specs, Applied: applied, Certs: certs,
-		StateDir: stateDir, OLSUser: "nobody", OLSGroup: "nobody", DryRun: true, Log: log}
-	if err := sites.Init(); err != nil {
+		StateDir: stateDir, DryRun: true, Log: log}
+	if err := sites.Init(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	mysql := &recordingEngine{}
@@ -274,7 +275,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 		t.Fatalf("capacity = %s", facts)
 	}
 
-	// ── a site: delivered, vhost + lsphp container planned, certificate state synced back
+	// ── a site: delivered, vhosts + PHP container planned, certificate state synced back
 	siteID, err := db.CreateSite(ctx, paneldb.AllAccounts, paneldb.SiteInput{AccountID: accountID, Name: "shop.example.test",
 		Aliases: []string{"www.shop.example.test"}, PHPVersion: "8.4", HSTS: true})
 	if err != nil {
@@ -293,29 +294,69 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 	if certState != "pending" {
 		t.Fatalf("certificate %s: %s", certState, certErr)
 	}
-	vh, err := dryFS.ReadFile(paths.VhconfFile("shop.example.test"))
-	if err != nil || !strings.Contains(string(vh), "uds://run/ultrapanel/php/"+strconv.Itoa(uid)+"/lsphp84.sock") ||
+	vh, err := dryFS.ReadFile(paths.EdgeFile("shop.example.test"))
+	if err != nil || !strings.Contains(string(vh), "server_name shop.example.test www.shop.example.test;") ||
 		!strings.Contains(string(vh), "Strict-Transport-Security") {
-		t.Fatalf("vhconf: %v\n%s", err, vh)
+		t.Fatalf("edge: %v\n%s", err, vh)
 	}
-	httpd, _ := dryFS.ReadFile(paths.HTTPDConfig())
-	if !strings.Contains(string(httpd), "op-shop.example.test shop.example.test, www.shop.example.test") {
-		t.Fatalf("listener map:\n%s", httpd)
+	vh, err = dryFS.ReadFile(paths.OriginFile("apache", "shop.example.test"))
+	if err != nil || !strings.Contains(string(vh), "/run/ultrapanel/tenants/"+strconv.Itoa(uid)+"/php-fpm/php84.sock") {
+		t.Fatalf("origin: %v\n%s", err, vh)
 	}
 	if !slices.ContainsFunc(dry.Ran, func(a []string) bool {
-		return a[0] == "runuser" && a[2] == username && slices.Equal(a[len(a)-4:], []string{"systemctl", "--user", "start", "lsphp84.service"})
+		return a[0] == "runuser" && a[2] == username && slices.Equal(a[len(a)-4:], []string{"systemctl", "--user", "start", "up-php-fpm-84.service"})
 	}) {
-		t.Fatalf("lsphp not started: %q", dry.Ran)
+		t.Fatalf("PHP not started: %q", dry.Ran)
 	}
+	// ── the web stack: Nginx with rules of the site's own, Varnish, Redis
+	purge := &agentv1.PurgeVarnishCacheRequest{TenantResourceId: accountID, Target: &agentv1.PurgeVarnishCacheRequest_Everything{Everything: true}}
+	if err := mgr.PurgeCache(ctx, nodeID, purge); err == nil || !strings.Contains(err.Error(), "cache is off") {
+		t.Fatalf("cleared a cache that is off: %v", err)
+	}
+	if err := errors.Join(
+		db.SetWebServer(ctx, paneldb.AllAccounts, accountID, "nginx"),
+		db.SetVarnish(ctx, paneldb.AllAccounts, accountID, paneldb.VarnishPayload{Enabled: true, Preset: "wordpress", TTL: 600, BypassPaths: []string{"/api"}}),
+		db.SetRedis(ctx, paneldb.AllAccounts, accountID, paneldb.RedisPayload{Enabled: true, MemoryMB: 64})); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.SetSiteRules(ctx, paneldb.AllAccounts, siteID, "location /old { return 410; }"); err != nil {
+		t.Fatal(err)
+	}
+	synced := func(table, id string) (ok bool) {
+		db.Pool.QueryRow(ctx, `SELECT observed_generation = desired_generation FROM `+table+` WHERE id = $1`, id).Scan(&ok)
+		return ok
+	}
+	waitFor(t, "web stack applied", func() bool { return synced("accounts", accountID) && synced("domains", siteID) })
+	if vh, _ = dryFS.ReadFile(paths.OriginFile("nginx", "shop.example.test")); !strings.Contains(string(vh), "return 410;") {
+		t.Fatalf("Nginx origin:\n%s", vh)
+	}
+	if vh, _ = dryFS.ReadFile(paths.EdgeFile("shop.example.test")); !strings.Contains(string(vh), "ultrapanel_cached_nginx") {
+		t.Fatalf("edge:\n%s", vh)
+	}
+	// The purge token reached the node with the delivery, and is nowhere in the outbox.
+	var tenant agentv1.TenantSpec
+	if ok, err := specs.Get("tenant", accountID, &tenant); !ok || err != nil || len(tenant.GetVarnish().GetPurgeToken()) != 64 || tenant.GetRedis().GetMaxMemoryMb() != 64 {
+		t.Fatalf("stored tenant: %v %v", err, &tenant)
+	}
+	var leaked int
+	db.Pool.QueryRow(ctx, `SELECT count(*) FROM outbox o WHERE o::text LIKE '%'||$1||'%' OR o::text LIKE '%purge_token%'`, tenant.GetVarnish().GetPurgeToken()).Scan(&leaked)
+	if leaked != 0 {
+		t.Fatal("the purge token is in the outbox")
+	}
+	if err := mgr.PurgeCache(ctx, nodeID, purge); err != nil {
+		t.Fatal(err)
+	}
+	if err := mgr.PurgeCache(ctx, nodeID, &agentv1.PurgeVarnishCacheRequest{TenantResourceId: accountID, Host: "bob.example.test",
+		Target: &agentv1.PurgeVarnishCacheRequest_Url{Url: "/"}}); err == nil {
+		t.Fatal("cleared a page of a site that isn't the account's")
+	}
+
 	if _, err := db.DeleteSite(ctx, paneldb.AllAccounts, siteID); err != nil {
 		t.Fatal(err)
 	}
-	waitFor(t, "site removed", func() bool {
-		db.Pool.QueryRow(ctx, `SELECT observed_generation FROM domains WHERE id = $1`, siteID).Scan(&siteObserved)
-		return siteObserved == 2
-	})
-	if _, err := dryFS.ReadFile(paths.VhconfFile("shop.example.test")); err == nil {
-		t.Fatal("vhconf still present after delete")
+	waitFor(t, "site removed", func() bool { return synced("domains", siteID) })
+	if _, err := dryFS.ReadFile(paths.EdgeFile("shop.example.test")); err == nil {
+		t.Fatal("vhost still present after delete")
 	}
 
 	// ── a database and a user: the password reaches Percona once and is erased on the master
@@ -365,7 +406,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 	good := dial(t, lis.Addr().String(), mtls.ClientConfig(mtls.NewStatic(cpCert), ca.Pool(), nodeID))
 	resp, err := good.Apply(ctx, &agentv1.ApplyRequest{Kind: agentv1.ResourceKind_RESOURCE_KIND_TENANT, ResourceId: accountID, Generation: 1,
 		Spec: &agentv1.ApplyRequest_Tenant{Tenant: &agentv1.TenantSpec{UnixUid: uint32(uid), Username: username}}})
-	if err != nil || resp.GetOutcome() != agentv1.ApplyOutcome_APPLY_OUTCOME_STALE || resp.GetObservedGeneration() != 1 {
+	if err != nil || resp.GetOutcome() != agentv1.ApplyOutcome_APPLY_OUTCOME_STALE || resp.GetObservedGeneration() != obsGen("accounts", accountID) {
 		t.Fatalf("replay gen 1: %v %v", resp, err)
 	}
 	// An invalid spec is REJECTED (not retried); the DB state is untouched by direct calls.
@@ -411,7 +452,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, "suspension applied", func() bool { return obsGen("accounts", bobID) == 2 && obsGen("domains", bobSite) == 2 })
-	vh, _ = dryFS.ReadFile(paths.VhconfFile("bob.example.test"))
+	vh, _ = dryFS.ReadFile(paths.EdgeFile("bob.example.test"))
 	if !ran("usermod", "--expiredate", "1", bobUser) || !strings.Contains(string(vh), paths.SuspendedDir) {
 		t.Fatalf("suspension on node: ran=%v\n%s", ran("usermod", "--expiredate", "1", bobUser), vh)
 	}
@@ -419,7 +460,7 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, "unsuspension applied", func() bool { return obsGen("accounts", bobID) == 3 && obsGen("domains", bobSite) == 3 })
-	vh, _ = dryFS.ReadFile(paths.VhconfFile("bob.example.test"))
+	vh, _ = dryFS.ReadFile(paths.EdgeFile("bob.example.test"))
 	if !ran("usermod", "--expiredate", "", bobUser) || strings.Contains(string(vh), paths.SuspendedDir) {
 		t.Fatalf("unsuspension on node:\n%s", vh)
 	}
@@ -445,8 +486,8 @@ func TestIntegrationEnrollAndDispatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, "termination applied", func() bool { return obsGen("accounts", bobID) == 5 && obsGen("domains", bobSite) == 4 })
-	if _, err := dryFS.ReadFile(paths.VhconfFile("bob.example.test")); err == nil {
-		t.Fatal("terminated account's vhconf still present")
+	if _, err := dryFS.ReadFile(paths.EdgeFile("bob.example.test")); err == nil {
+		t.Fatal("terminated account's vhost still present")
 	}
 	if !ran("loginctl", "disable-linger", bobUser) {
 		t.Fatal("terminated tenant still lingers")

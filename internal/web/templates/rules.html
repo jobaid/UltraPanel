@@ -1,0 +1,70 @@
+{{define "content"}}
+{{with .Data}}
+<div class="grid-main-side">
+  <div class="stack">
+  <section class="card stack">
+    {{if ne .Site.WebServer "nginx"}}
+    <div class="alert alert-warn" role="status">This account's sites run on Apache, which doesn't use these rules. You can write them now; they start working
+      when you <a href="{{.WebURL}}">switch to Nginx</a>.</div>
+    {{else}}
+    <p><span class="badge {{if ge .Site.Observed .Site.Desired}}badge-ready{{else}}badge-enrolling{{end}}">{{sync .Site.Desired .Site.Observed}}</span></p>
+    {{end}}
+    {{with .Site.Problem}}<div class="alert alert-error" role="alert">The server refused the last change and keeps what worked before: {{.}}</div>{{end}}
+    <form method="post" action="{{$.Viewer.Base}}/sites/{{.Site.ID}}/rules" class="stack">
+      <input type="hidden" name="csrf_token" value="{{$.Viewer.CSRF}}">
+      <label for="rules">Nginx rules</label>
+      <textarea id="rules" name="rules" class="code-box" rows="18" maxlength="{{.MaxBytes}}" spellcheck="false" autocapitalize="off" autocomplete="off"
+        wrap="off" aria-describedby="rules-result" {{if .Errors}}aria-invalid="true"{{end}}>
+{{.Rules}}</textarea>
+      <div class="actions-row">
+        <button class="btn btn-primary" type="submit" name="action" value="save">Save</button>
+        <button class="btn btn-ghost" type="submit" name="action" value="check" hx-post="{{$.Viewer.Base}}/sites/{{.Site.ID}}/rules"
+          hx-target="#rules-result" hx-select="#rules-result > *" hx-swap="innerHTML">Check only</button>
+      </div>
+      <div id="rules-result" aria-live="polite">
+        {{if .Errors}}
+        <p class="err-text strong">Change this first:</p>
+        <ul class="rule-errors">
+          {{range .Errors}}<li>{{if .Line}}<span class="strong">Line {{.Line}}:</span> {{end}}{{.Msg}}{{with .Text}}<code>{{trunc . 160}}</code>{{end}}</li>{{end}}
+        </ul>
+        {{else if .Checked}}
+        <p class="ok-text strong">Nothing wrong with the rules.</p>
+        {{if .Preview}}
+        <details open><summary>What Nginx gets</summary><pre class="code" tabindex="0">{{.Preview}}</pre></details>
+        <p class="muted small">The panel adds its own lines, so that PHP runs only where it should and hidden files stay hidden.</p>
+        {{end}}
+        {{end}}
+      </div>
+    </form>
+  </section>
+  </div>
+
+  <section class="card stack">
+    <h2>What you can write</h2>
+    <p class="small">What goes inside a <code>server</code> block: <code>location</code> blocks and these directives.</p>
+    <p class="small">{{range .Directives}}<code class="tag">{{.}}</code>{{end}}</p>
+    <h2>What isn't allowed</h2>
+    <ul class="small stack-tight">
+      <li>Reading or running other files: <code>include</code>, <code>alias</code>, <code>root</code>, <code>load_module</code></li>
+      <li>Sending requests elsewhere: <code>proxy_pass</code>, <code>fastcgi_pass</code> and the like. PHP is set up already.</li>
+      <li>What the panel decides: <code>listen</code>, <code>server_name</code>, certificates, logs, limits for the whole server</li>
+      <li>Code and variables: <code>if</code>, <code>set</code>, <code>map</code>, Lua, Perl, JavaScript</li>
+      <li>Anything else that isn't in the list above</li>
+    </ul>
+    <p class="muted small">To limit a folder that has PHP files in it, write <code>location ^~ /folder/</code>. Without <code>^~</code>, PHP files follow the
+      panel's own PHP rule instead. Sites that limit who may visit by address aren't cached.</p>
+    <details>
+      <summary>Example for WordPress</summary>
+      <pre class="code" id="ex-wp" tabindex="0">{{.WordPress}}</pre>
+      <button class="btn btn-small btn-ghost" type="button" data-copy="ex-wp" aria-label="Copy the WordPress example" aria-live="polite">Copy</button>
+    </details>
+    <details>
+      <summary>Example for Drupal</summary>
+      <pre class="code" id="ex-d11" tabindex="0">{{.Drupal}}</pre>
+      <button class="btn btn-small btn-ghost" type="button" data-copy="ex-d11" aria-label="Copy the Drupal example" aria-live="polite">Copy</button>
+    </details>
+    <p><a href="{{$.Viewer.Base}}/sites">Back to sites</a></p>
+  </section>
+</div>
+{{end}}
+{{end}}

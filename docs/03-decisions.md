@@ -10,8 +10,8 @@ engineering and still open to change · **Open** = needs a decision.
 * **Control plane:** Percona Distribution for PostgreSQL 19.0 (`cmd/panel-api` only).
 * **Customer workloads:** Percona Server for MySQL 8.4 LTS plus Percona XtraBackup 8.4
   (`cmd/panel-agent` only).
-* **Removed:** Docker, Apache, Nginx, OpenResty, FTP, MySQL flavor switching
-  (MariaDB / upstream MySQL), customer PostgreSQL, MongoDB, **Redis 8**.
+* **Removed:** Docker, OpenResty, FTP, MySQL flavor switching (MariaDB / upstream MySQL),
+  customer PostgreSQL, MongoDB. Apache, Nginx and Redis were on this list until ADR-033.
 
 ### Tenant databases (implemented in Phase 2)
 
@@ -28,14 +28,15 @@ engineering and still open to change · **Open** = needs a decision.
 * **Ordering:** outbox rows of one resource go out strictly in generation order, so a later
   change can't overtake (and make "stale") a queued password change.
 * **PHP access:** on combined web + db nodes the socket folder is mounted read-only into
-  each lsphp container, and users are `@localhost`. Remote access (`%` hosts) is not offered yet.
+  each PHP container, and users are `@localhost`. Remote access (`%` hosts) is not offered yet.
 
-### Caching, sessions and queues without Redis
+### Caching, sessions and queues
 
 | Layer | Mechanism |
 | --- | --- |
-| Full-page HTTP cache | Varnish (per-domain toggle) or LSCache in OpenLiteSpeed / LSWS. Tag invalidation for Drupal 11, TYPO3, Backdrop |
-| Opcode + userland cache | PHP OPcache + APCu inside each tenant's lsphp container |
+| Full-page HTTP cache | Varnish, per account and site, with tag invalidation for Drupal (ADR-033) |
+| Opcode + userland cache | PHP OPcache + APCu inside each tenant's PHP container |
+| Object cache | the tenant's own Redis, optional, a cache only (ADR-033) |
 | App sessions and queues | Percona 8.4 (`SESSION_DRIVER=database`, `QUEUE_CONNECTION=database` for Laravel) |
 | Control-plane ephemeral state | PG 19 **UNLOGGED** tables (WebAuthn challenges, sessions, 15-minute links) |
 | Control-plane jobs | `jobs` table with `FOR UPDATE SKIP LOCKED` + `LISTEN/NOTIFY` wake-ups |
@@ -98,14 +99,17 @@ engineering and still open to change · **Open** = needs a decision.
 
 ## ADR-007 Container runtime — Default: **rootless Podman via Quadlet**
 
-"Docker removed" still leaves per-tenant containers (lsphp). EL10 ships Podman 5 and
+"Docker removed" still leaves per-tenant containers (PHP-FPM and Redis, ADR-033). EL10 ships Podman 5 and
 systemd Quadlet natively.
 * Each tenant is a Linux user (uid ≥ 100000) with rootless Podman.
 * Units are `.container` Quadlet files in a **root-owned** directory, so the tenant can't
   edit them.
 * cgroup v2 limits sit on `user-<uid>.slice`: `CPUQuota`, `MemoryMax`, `TasksMax`, `IOWeight`.
 
-## ADR-008 Web tier — Default: **OpenLiteSpeed per node, Varnish sandwich**
+## ADR-008 Web tier — **OpenLiteSpeed per node, Varnish sandwich** (superseded by ADR-033)
+
+> Kept for its reasons. The rules for certificates, injection safety, tenant files and terms of
+> service still hold; the rest is replaced.
 
 * One OLS (or LSWS Enterprise) per web node terminates TLS and serves a vhost per domain.
   PHP goes over LSAPI to the tenant's lsphp container through a unix socket in the
@@ -792,7 +796,7 @@ own.
 * The tunnel doesn't limit bandwidth, and the old node's XFS project definitions stay after
   cleanup.
 
-## ADR-029 Varnish per site: **two vhosts, one VCL, cleared by re-applying the site**
+## ADR-029 Varnish per site: **two vhosts, one VCL, cleared by re-applying the site** (superseded by ADR-033)
 
 **Context.** Phase 6 needs a cache switch per site (ADR-008). It must not take a site down on
 a node without Varnish, show one visitor's page to another, or let one site clear or read
@@ -830,6 +834,9 @@ another's cache.
 * WebSockets don't work through the cache.
 
 ## ADR-030 Firewall per site: **rules loaded once per server, mode and exceptions per site**
+
+> The engine is Apache's ModSecurity 2.9 since ADR-033, with the Core Rule Set from EL10's
+> `mod_security_crs`. Modes, exceptions, log and who may change them are as below.
 
 **Context.** Phase 6 needs a web application firewall per site: OpenLiteSpeed's ModSecurity
 module (engine 3.x) with the OWASP Core Rule Set (CRS). The rules are large, they also stop
@@ -934,7 +941,85 @@ to root, so the copy failed, and any use of the store by root made it unreadable
   them past the firewall. Setup turns WebAdmin off and keeps the sample site on loopback.
 
 **Consequences.**
-* `ULTRAPANEL_LSPHP_IMAGE` is gone; `ULTRAPANEL_LSPHP_ROOT` replaces it.
+* `ULTRAPANEL_LSPHP_IMAGE` is gone; `ULTRAPANEL_LSPHP_ROOT` replaces it (`ULTRAPANEL_PHP_ROOT` since ADR-033).
 * PHP can't be updated in place: containers use the folder while they run. Build it again, then
   restart the server (or every tenant's PHP).
 * LiteSpeed's PHP for EL10 needs libraries from Remi's repository, inside the container's folder only.
+
+## ADR-033 New web stack: **Nginx in front, Apache or Nginx behind, Varnish between, PHP-FPM and Redis per tenant** — Accepted
+
+Supersedes ADR-008, ADR-029 and the engine part of ADR-030. Amends ADR-001 (Apache, Nginx and Redis
+are used again) and ADR-032 (PHP-FPM instead of lsphp, a new SELinux module). Docker, OpenResty, FTP,
+MySQL flavor switching, customer PostgreSQL and MongoDB stay out. Valkey for Rspamd (ADR-012) is unchanged.
+
+**Context.** OpenLiteSpeed's free edition reads neither Nginx nor full Apache configuration, its
+restarts are its only way to load a change, and its cache can't be cleared by Drupal's cache tags.
+Customers ask for Nginx rules, for a cache their CMS can clear, and for Redis.
+
+**Decision.**
+
+```
+visitor ─ :80/:443 ─► edge Nginx ─┬─────────────────────────────► origin Nginx  127.0.0.1:8081 ─┐
+          TLS, HTTP→HTTPS, ACME,  │                               origin Apache 127.0.0.1:8082 ─┼─► PHP-FPM socket
+          suspended page          └─► Varnish 127.0.0.1:6081 ──► the account's origin ──────────┘   of the tenant
+                                      (accounts and sites with the cache on)
+```
+
+* **One edge.** The server's Nginx is the only program on 80 and 443. It ends TLS and sets every header the
+  inner servers trust (visitor's address, scheme, account, host, origin); what a visitor sends under those
+  names is dropped. Origin Nginx is the same process on another port, not a second service.
+* **Origin per account:** Apache (the default, and the one with the firewall) or Nginx (with rules per
+  site). A switch writes the new origin, tests and loads it, moves the edge over, and removes the old one last.
+* **Nginx rules are parsed, not filtered.** `internal/webstack/nginxval` reads a site's rules into a tree,
+  allows a short list of directives with typed arguments, and writes the configuration again from the tree.
+  The customer's text itself never reaches a file. The panel checks for quick answers, the agent checks again, and
+  `nginx -t` has the last word. Everything not on the list is refused: files, upstreams, logs, variables, `if`, Lua.
+  The agent adds PHP's block, the guards for hidden files and the security headers itself.
+* **`.htaccess` isn't read** (`AllowOverride None`), on either origin. It is code from the customer's folder that runs in
+  a server shared by all, and it costs file lookups on every request. `FallbackResource` gives
+  WordPress and Drupal their clean addresses.
+* **One VCL, and one generated file with the accounts** (`default.vcl`, `tenants.vcl`). Settings are typed (preset, time,
+  folders, cookie names); there is no VCL from customers and inline C is off. The cache key includes the account.
+  A change is compiled first (`varnishd -C`), then loaded under a name made from its content, then used. The
+  two before it stay loaded for a quick way back. Varnish is never restarted for it.
+* **Clearing** needs the account's token, 32 random bytes made by the panel. It is stored sealed, added
+  to the change on its way to the node and never written to the outbox, the log or a page. A clear always
+  carries the account's id into the ban, so a token can only ever clear its own account. The panel asks
+  the agent (`PurgeVarnishCache`), which asks Varnish. PHP can do it too: containers reach
+  a second Varnish listener (127.0.0.1:6083), which takes `PURGE` and `BAN` and nothing else.
+* **Varnish away?** Edge Nginx goes to the origin by itself while Varnish doesn't answer. If it can't be set up at all, the
+  account is served without it, and the panel says so.
+* **PHP-FPM and Redis are the tenant's own**, as rootless Podman Quadlets in a root-owned folder (ADR-007). Read-only
+  root, no capabilities, no new privileges, limits for memory, processes and time, and a health check that restarts them. Redis has no network and
+  no password: only a unix socket that the tenant's PHP sees. Commands that change its settings or write files are removed.
+* **SELinux keeps tenants apart a second time.** Every tenant has its own pair of MCS categories, computed from the uid
+  so that no two can share one, on the containers, the home and the sockets. One tenant's process that reached another's file by mistake in modes would still be refused.
+  `ultrapanel_web.te` adds what the servers need, and no boolean such as `httpd_can_network_connect` is turned on.
+* **The group `up-web`** (Nginx's and Apache's users) may pass through homes (0710). Tenants aren't in it.
+* **Every change can be undone.** The agent writes each file through a journal, tests, loads, and puts everything back when a step fails.
+  Phases go in an order that keeps sites served: containers, origins, Varnish, edge, then what is no longer
+  needed. At its start and every hour it goes through all tenants one by one, so one tenant's
+  broken settings hold up nobody else. If it finds a site it has no record of, it changes nothing and says so.
+
+**Different from the brief, on purpose.**
+* `Rootfs=` with one read-only folder per version instead of `Image=`: an image would be copied into each tenant's
+  quota (ADR-032). Images are still built from pinned digests, then exported.
+* `runuser … systemctl --user` instead of `systemctl --user --machine=`: SELinux refuses the latter for a service (ADR-032).
+* Homes are `0710 <tenant>:up-web` instead of `0750 <tenant>:<tenant>` with ACLs: one group, nothing to keep in step.
+* Unit names carry the PHP version (`up-php-fpm-84`), because an account can use several.
+* HSTS, HTTP→HTTPS, suspended pages and ACME challenges stay at the edge, so they never depend on an origin.
+
+**Consequences.**
+* Sites that relied on `.htaccess` need Nginx rules, or settings in their application. Say so before migrating customers.
+* The firewall works with an Apache origin only. EL10's ModSecurity is built without JSON support, so request bodies in
+  JSON aren't checked.
+* Sites that limit visitors by address are never cached: the cache would show their pages to everyone.
+* `return 444` in a customer's rules shows as 502, as the edge sits in between.
+* Redis holds a cache only: it writes nothing to disk and starts empty.
+* The bundled Redis is 7.4 (RSALv2/SSPLv1). That licence limits offering Redis itself as a service to others. Whoever sells
+  hosting should have that checked, or build the image from Valkey: `REDIS_IMAGE=docker.io/valkey/valkey@sha256:… ./setup.sh`.
+* Tenants' PHP can reach the internet and Varnish's clearing port, and no other port of the server's loopback.
+* Changes to sites on a node go one at a time. A tenant whose containers stop slowly, because it has used up its CPU limit say, holds up the
+  next change by up to two minutes. Its own site and others stay up meanwhile, except while its PHP restarts.
+* One account per comparison in `tenants.vcl`: fine for hundreds of accounts on a server, to be split beyond that.
+* Going back to OpenLiteSpeed is possible while its files are there: see [the runbooks](04-runbooks.md#go-back-to-openlitespeed).

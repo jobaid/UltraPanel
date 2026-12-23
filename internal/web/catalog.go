@@ -58,7 +58,7 @@ func (s *Server) renderPlans(w http.ResponseWriter, r *http.Request, status int,
 	if d.Form == nil {
 		d.Form = map[string]string{"disk_gb": "10", "inodes": "250000", "cpu": "1", "memory_gb": "1",
 			"max_domains": "10", "max_databases": "10", "max_mailboxes": "25", "mailbox_quota_mb": "2048", "max_hourly_email": "200", "max_db_connections": "0",
-			"max_backup_destinations": "1", "backup_retention_days": "14"}
+			"max_backup_destinations": "1", "backup_retention_days": "14", "php_max_children": "10", "max_upload_mb": "64", "redis_max_mb": "128"}
 		d.PHPForm = phpChoices
 	}
 	if d.FSForm == nil {
@@ -72,7 +72,7 @@ func (s *Server) renderPlans(w http.ResponseWriter, r *http.Request, status int,
 
 var planKeys = []string{"name", "description", "feature_set", "disk_gb", "inodes", "cpu", "memory_gb",
 	"max_domains", "max_databases", "max_mailboxes", "mailbox_quota_mb", "max_hourly_email", "max_db_connections",
-	"max_backup_destinations", "backup_retention_days"}
+	"max_backup_destinations", "backup_retention_days", "php_max_children", "max_upload_mb", "redis_max_mb"}
 
 // parsePlanForm reads and checks the plan form. msg is set when it isn't valid.
 func parsePlanForm(r *http.Request) (form map[string]string, php []string, in paneldb.PlanInput, msg string) {
@@ -110,7 +110,8 @@ func parsePlanForm(r *http.Request) (form map[string]string, php []string, in pa
 	mbx, ok7 := num("max_mailboxes", 1e6)
 	conns, ok8 := num("max_db_connections", 10_000)
 	// Newer than the other limits: older forms and clients leave them out.
-	for k, v := range map[string]string{"mailbox_quota_mb": "0", "max_hourly_email": "0", "max_backup_destinations": "1", "backup_retention_days": "14"} {
+	for k, v := range map[string]string{"mailbox_quota_mb": "0", "max_hourly_email": "0", "max_backup_destinations": "1", "backup_retention_days": "14",
+		"php_max_children": "10", "max_upload_mb": "64", "redis_max_mb": "128"} {
 		if form[k] == "" {
 			form[k] = v
 		}
@@ -122,6 +123,12 @@ func parsePlanForm(r *http.Request) (form map[string]string, php []string, in pa
 	if !(ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10 && ok11 && ok12) {
 		return form, php, in, "Limits must be numbers of 0 or more (0 = unlimited)."
 	}
+	children, err1 := strconv.Atoi(form["php_max_children"])
+	upload, err2 := strconv.Atoi(form["max_upload_mb"])
+	redis, err3 := strconv.Atoi(form["redis_max_mb"])
+	if err1 != nil || err2 != nil || err3 != nil || children < 1 || children > 200 || upload < 1 || upload > 128 || redis < minRedisMB || redis > 4096 {
+		return form, php, in, "PHP processes are 1 to 200, uploads 1 to 128 MB, and Redis memory 32 to 4096 MB."
+	}
 	if bdays < 1 || bdest != float64(int(bdest)) || bdays != float64(int(bdays)) {
 		return form, php, in, "Own backup destinations is a whole number (0 = none); backups are kept 1 to 3650 days."
 	}
@@ -132,6 +139,7 @@ func parsePlanForm(r *http.Request) (form map[string]string, php []string, in pa
 		MaxDomains: int(dom), MaxDatabases: int(dbs), MaxMailboxes: int(mbx), MaxDBConnections: int(conns),
 		MailboxQuotaMB: int(mbxMB), MaxHourlyEmail: int(hourly),
 		MaxBackupDestinations: int(bdest), BackupRetentionDays: int(bdays),
+		PHPMaxChildren: children, MaxUploadMB: upload, RedisMaxMB: redis,
 		PHPVersions: php,
 	}
 	return form, php, in, ""
@@ -190,6 +198,7 @@ func (s *Server) renderPlan(w http.ResponseWriter, r *http.Request, status int, 
 			"max_mailboxes": strconv.Itoa(plan.MaxMailboxes), "max_db_connections": strconv.Itoa(plan.MaxDBConnections),
 			"mailbox_quota_mb": strconv.Itoa(plan.MailboxQuotaMB), "max_hourly_email": strconv.Itoa(plan.MaxHourlyEmail),
 			"max_backup_destinations": strconv.Itoa(plan.MaxBackupDestinations), "backup_retention_days": strconv.Itoa(plan.BackupRetentionDays),
+			"php_max_children": strconv.Itoa(plan.PHPMaxChildren), "max_upload_mb": strconv.Itoa(plan.MaxUploadMB), "redis_max_mb": strconv.Itoa(plan.RedisMaxMB),
 		}
 		php = plan.PHPVersions
 	}

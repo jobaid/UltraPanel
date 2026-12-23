@@ -146,8 +146,8 @@ func (t *TenantReconciler) plan(s *agentv1.TenantSpec, deleted bool) (tenantPlan
 		expire = "1" // account expired on 1970-01-02: no logins, SFTP or cron
 	}
 	p.Steps = [][]string{
-		// The web server (group nobody) may pass through to the sites, but not list the folder.
-		{"install", "-d", "-m", "0710", "-o", uid, "-g", "nobody", home},
+		// The web servers (group up-web) may pass through to the sites, but not list the folder.
+		{"install", "-d", "-m", "0710", "-o", uid, "-g", "up-web", home},
 		slice,
 		{"loginctl", "enable-linger", user},
 		{"usermod", "--expiredate", expire, user},

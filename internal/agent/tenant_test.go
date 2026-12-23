@@ -28,7 +28,7 @@ func TestTenantPlan(t *testing.T) {
 	if !slices.Equal(p.Steps[1], wantSlice) {
 		t.Fatalf("slice step = %q", p.Steps[1])
 	}
-	if !slices.Equal(p.Steps[0], []string{"install", "-d", "-m", "0710", "-o", "100001", "-g", "nobody", "/srv/tenants/100001"}) {
+	if !slices.Equal(p.Steps[0], []string{"install", "-d", "-m", "0710", "-o", "100001", "-g", "up-web", "/srv/tenants/100001"}) {
 		t.Fatalf("home step = %q", p.Steps[0])
 	}
 	// Both: otherwise a uid this high gets no subordinate ids, and a group with another number.
